@@ -1,0 +1,217 @@
+{{- /*
+Bundled Keycloak (Agent IdP Phase 4, 2026-11-29) - an optional sign-in for PEOPLE, for trials,
+demos and installs with no IdP of their own. Not a bank's IdP: a customer with Okta, Entra or
+Auth0 uses theirs. Enable with install.sh --enable-keycloak --keycloak-url <url>.
+
+Realm "magertron", imported once at first start (never overwritten after):
+  magertron-console   people sign in to the console (redirects to the console's public URL)
+  magertron-agent     an agent signs a person in through itself, so the person's token names the
+                      agent (azp) - what Magertron's bound delegation checks at token exchange
+Secrets (<release>-keycloak, kept across upgrades and uninstall): admin-password,
+console-client-secret, agent-client-secret, demo-password.
+Exposed on a NodePort: browsers must reach it at keycloak.publicUrl.
+*/}}
+{{- if .Values.keycloak.enabled }}
+{{- if not .Values.keycloak.publicUrl }}
+{{- fail "keycloak.enabled needs keycloak.publicUrl: the address people's browsers reach Keycloak at (install.sh --keycloak-url)" }}
+{{- end }}
+{{- $name := printf "%s-keycloak" (include "mcp.fullname" .) }}
+{{- $ns := include "mcp.namespace" . }}
+{{- $old := lookup "v1" "Secret" $ns $name }}
+{{- $keep := dict }}
+{{- range $k := list "admin-password" "console-client-secret" "agent-client-secret" "demo-password" }}
+{{- if and $old (index $old.data $k) }}
+{{- $_ := set $keep $k (index $old.data $k | b64dec) }}
+{{- else }}
+{{- $_ := set $keep $k (randAlphaNum 32) }}
+{{- end }}
+{{- end }}
+{{- $console := .Values.keycloak.consoleUrl | default .Values.orchestrator.env.apiPublicUrl | trimSuffix "/" }}
+{{- $demo := .Values.keycloak.demoUser | default dict }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  annotations:
+    # Same rule as the platform secrets: a new value on upgrade would break every client
+    # configured with the old one.
+    helm.sh/resource-policy: keep
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+type: Opaque
+stringData:
+  admin-password: {{ index $keep "admin-password" | quote }}
+  console-client-secret: {{ index $keep "console-client-secret" | quote }}
+  agent-client-secret: {{ index $keep "agent-client-secret" | quote }}
+  demo-password: {{ index $keep "demo-password" | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-realm
+  namespace: {{ $ns }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+data:
+  # ${...} are filled from the pod's environment at import (Keycloak placeholders): no secret
+  # is written into this ConfigMap.
+  magertron-realm.json: |
+    {
+      "realm": "magertron",
+      "displayName": "Magertron",
+      "enabled": true,
+      "sslRequired": "external",
+      "clients": [
+        {
+          "clientId": "magertron-console",
+          "name": "Magertron console",
+          "enabled": true,
+          "protocol": "openid-connect",
+          "publicClient": false,
+          "secret": "${KC_CONSOLE_SECRET}",
+          "standardFlowEnabled": true,
+          "directAccessGrantsEnabled": false,
+          "redirectUris": [{{ printf "%s/*" ($console | default "http://localhost:8080") | quote }}],
+          "webOrigins": ["+"]
+        },
+        {
+          "clientId": "magertron-agent",
+          "name": "Agents acting for a person",
+          "enabled": true,
+          "protocol": "openid-connect",
+          "publicClient": false,
+          "secret": "${KC_AGENT_SECRET}",
+          "standardFlowEnabled": true,
+          "serviceAccountsEnabled": true,
+          "directAccessGrantsEnabled": false,
+          "redirectUris": ["http://127.0.0.1/*", "http://localhost/*"]
+        }
+      ]{{- if $demo.username }},
+      "users": [
+        {
+          "username": {{ $demo.username | quote }},
+          "email": {{ $demo.email | default "" | quote }},
+          "emailVerified": true,
+          "enabled": true,
+          "credentials": [{"type": "password", "value": "${KC_DEMO_PASSWORD}", "temporary": true}]
+        }
+      ]{{- end }}
+    }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-data
+  namespace: {{ $ns }}
+  annotations:
+    helm.sh/resource-policy: keep   # people and their passwords live here
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.keycloak.storage.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.keycloak.storage.size | default "1Gi" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+    app: {{ $name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # one pod owns the RWO volume
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: keycloak
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      {{- with .Values.keycloak.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: keycloak
+          image: "{{ .Values.keycloak.image.repository }}:{{ .Values.keycloak.image.tag }}"
+          args: ["start", "--import-realm"]
+          env:
+            - {name: KC_HOSTNAME, value: {{ .Values.keycloak.publicUrl | trimSuffix "/" | quote }}}
+            - {name: KC_HTTP_ENABLED, value: "true"}
+            - {name: KC_PROXY_HEADERS, value: "xforwarded"}
+            - {name: KC_HEALTH_ENABLED, value: "true"}
+            # A file database on the volume: enough for a trial or a demo, not for production.
+            - {name: KC_DB, value: "dev-file"}
+            - {name: KC_BOOTSTRAP_ADMIN_USERNAME, value: "admin"}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $name }}, key: admin-password}}
+            - name: KC_CONSOLE_SECRET
+              valueFrom: {secretKeyRef: {name: {{ $name }}, key: console-client-secret}}
+            - name: KC_AGENT_SECRET
+              valueFrom: {secretKeyRef: {name: {{ $name }}, key: agent-client-secret}}
+            - name: KC_DEMO_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ $name }}, key: demo-password}}
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: management, containerPort: 9000}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 9000}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: 9000}
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            failureThreshold: 4
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+            - {name: data, mountPath: /opt/keycloak/data/h2}
+          resources:
+            {{- toYaml .Values.keycloak.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+      volumes:
+        - name: realm
+          configMap: {name: {{ $name }}-realm}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ $name }}-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+spec:
+  type: NodePort
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      nodePort: {{ .Values.keycloak.nodePort | default 30880 }}
+{{- end }}

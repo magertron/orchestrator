@@ -116,6 +116,11 @@ spec:
                   key: MCP_JWT_PRIVATE_KEY
             - name: MCP_INVENTORY_JWT_AUDIENCE
               value: "mcp-inventory"
+            # Verify-only keys (Agent IdP, 2026-11-29): tokens signed by the previous key keep
+            # working after a rotation - the laptops' MDM tokens above all. Same Secret as the
+            # orchestrator's (jwt.verifyKeysSecret).
+            - name: MCP_JWT_VERIFY_KEYS_DIR
+              value: /etc/mcp-jwt-verify-keys
 
             # ── Pipeline tuning ─────────────────────────────────────────
             - name: MCP_INVENTORY_QUEUE_SIZE
@@ -207,12 +212,15 @@ spec:
               value: /etc/mcp/catalog-ingest-token
             {{- end }}
 
-          {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
           volumeMounts:
+            - name: jwt-verify-keys
+              mountPath: /etc/mcp-jwt-verify-keys
+              readOnly: true
+            {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
             - name: catalog-ingest-token
               mountPath: /etc/mcp
               readOnly: true
-          {{- end }}
+            {{- end }}
 
           resources:
             {{- toYaml .Values.inventory.resources | nindent 12 }}
@@ -230,8 +238,13 @@ spec:
             initialDelaySeconds: 3
             periodSeconds: 5
 
-      {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
       volumes:
+        # JWT verify-only keys (Agent IdP, 2026-11-29). optional: no Secret = no extra keys.
+        - name: jwt-verify-keys
+          secret:
+            secretName: {{ .Values.jwt.verifyKeysSecret | default (printf "%s-jwt-verify-keys" (include "mcp.fullname" .)) }}
+            optional: true
+      {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
         - name: catalog-ingest-token
           secret:
             # Created out of band, because minting a service account is an

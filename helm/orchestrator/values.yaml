@@ -466,6 +466,13 @@ orchestrator:
     # the feature off, leave this empty and use the toggle.
     pinTurnEntitlements: ""    # "" = Settings governs · "1"/"true" = force on · "0" = force off
 
+    # ── Agent IdP (2026-11-29): the two warn/enforce switches ────────────
+    # Empty = the binary's default, warn: refusals are audited (AgentNotApproved,
+    # TokenExchangeUnbound) and nothing is refused. Switch to enforce only after a
+    # week of the Audit Log shows no such rows for agents that should keep working.
+    agentRegistry: ""        # MCP_AGENT_REGISTRY       off | warn | enforce
+    stsSubjectBinding: ""    # MCP_STS_SUBJECT_BINDING  off | warn | enforce
+
     # ── Unity Catalog: data-object governance ────────────────────────────
     # Tool RBAC decides which TOOLS a principal may invoke. Unity Catalog
     # decides which DATA OBJECTS those tools may reach — the second question,
@@ -2203,6 +2210,11 @@ jwt:
   audience: "mcp-orchestrator"
   clockSkew: 30
   tokenTTL: 3600
+  # Old (or next) public keys accepted beside the signing key, for rotating it (Agent IdP,
+  # 2026-11-29). A Secret with one PEM public key per entry, mounted read-only at
+  # /etc/mcp-jwt-verify-keys. Empty = <release>-jwt-verify-keys. No Secret = no extra keys.
+  # Restart the orchestrator after changing it.
+  verifyKeysSecret: ""
 
 # ─── Observability ───────────────────────────────────────────────────────────
 observability:
@@ -2584,6 +2596,34 @@ presidio:
   resources:
     requests: {cpu: 250m, memory: 1536Mi}
     limits: {memory: 2560Mi}
+
+# ─── Bundled Keycloak (Agent IdP, 2026-11-29) ────────────────────────────────
+# An optional sign-in for PEOPLE: trials, demos, installs with no IdP. A customer with Okta,
+# Entra or Auth0 uses theirs. Realm "magertron" with clients magertron-console and
+# magertron-agent (templates/keycloak.yaml). install.sh --enable-keycloak --keycloak-url <url>.
+keycloak:
+  enabled: false
+  image:
+    repository: quay.io/keycloak/keycloak
+    tag: "26.6.4"            # third-party: pinned, does not track the chart's version
+  # Where people's browsers reach Keycloak - REQUIRED when enabled. It is also the token issuer
+  # (<publicUrl>/realms/magertron), so it must not change after people have signed in.
+  publicUrl: ""
+  nodePort: 30880
+  # Where the console is, for the sign-in redirect. Empty = orchestrator.env.apiPublicUrl.
+  consoleUrl: ""
+  # One person to try it with (password in the <release>-keycloak Secret, changed at first
+  # sign-in). Empty username = none.
+  demoUser:
+    username: ""
+    email: ""
+  nodeSelector: {}
+  storage:
+    size: 1Gi
+    storageClassName: ""
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "1", memory: 1Gi}
 
 # ─── Czartup(TM) ─────────────────────────────────────────────────────────────
 # Served at <magertron>/czartup/, next to the console, like /portal. It acts as

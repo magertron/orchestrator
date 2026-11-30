@@ -303,6 +303,11 @@ spec:
             # the version needs to change at release time — no code edits.
             - name: MCP_VERSION
               value: {{ .Chart.AppVersion | quote }}
+            # ── JWT verify-only keys (Agent IdP, 2026-11-29) ───────────────
+            # Tokens signed by these are accepted too, so a signing-key rotation
+            # does not cut off tokens already issued. See jwt.verifyKeysSecret.
+            - name: MCP_JWT_VERIFY_KEYS_DIR
+              value: /etc/mcp-jwt-verify-keys
             # ── V3 ADS gRPC server (experimental) ──────────────────────────
             # Default disabled. When enabled, starts a parallel xDS gRPC
             # server on a separate port for the new v3 path. See
@@ -381,6 +386,15 @@ spec:
             # and the platform_config refresh is skipped entirely. Setting it
             # unconditionally, even to "0", nailed the flag to false on every
             # install and made the Settings toggle inert with no error to say so.
+            # ── Agent IdP (2026-11-29): emitted only when set; empty = warn ──
+            {{- with .Values.orchestrator.env.agentRegistry }}
+            - name: MCP_AGENT_REGISTRY
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.orchestrator.env.stsSubjectBinding }}
+            - name: MCP_STS_SUBJECT_BINDING
+              value: {{ . | quote }}
+            {{- end }}
             {{- if .Values.orchestrator.env.pinTurnEntitlements }}
             - name: MCP_PIN_TURN_ENTITLEMENTS
               value: {{ .Values.orchestrator.env.pinTurnEntitlements | quote }}
@@ -687,6 +701,10 @@ spec:
             - name: license
               mountPath: /etc/mcp-license
               readOnly: true
+            # Not under /etc/mcp: that is a ConfigMap mount. See jwt.verifyKeysSecret.
+            - name: jwt-verify-keys
+              mountPath: /etc/mcp-jwt-verify-keys
+              readOnly: true
           resources:
             {{- toYaml .Values.orchestrator.resources | nindent 12 }}
           livenessProbe:
@@ -892,6 +910,11 @@ spec:
         - name: license
           secret:
             secretName: {{ .Values.license.secretName }}
+            optional: true
+        # JWT verify-only keys (Agent IdP, 2026-11-29). optional: no Secret = no extra keys.
+        - name: jwt-verify-keys
+          secret:
+            secretName: {{ .Values.jwt.verifyKeysSecret | default (printf "%s-jwt-verify-keys" (include "mcp.fullname" .)) }}
             optional: true
       topologySpreadConstraints:
         - maxSkew: 1
