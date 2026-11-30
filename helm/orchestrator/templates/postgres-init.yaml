@@ -2203,6 +2203,30 @@ data:
     CREATE INDEX IF NOT EXISTS magertron_holds_fp ON magertron_holds (fingerprint, state);
     CREATE INDEX IF NOT EXISTS magertron_holds_ns ON magertron_holds (namespace, created_at DESC);
 
+    -- ── Agent registry (Agent IdP 6b, 2026-11-30) ────────────────────────────────
+    -- Who each agent is FOR: one row per service-account subject. Only an ACTIVE agent inside
+    -- its review date gets a token (MCP_AGENT_REGISTRY). doc holds the whole entry as the
+    -- orchestrator reads it; the other columns are the same facts, for SQL and auditors.
+    -- The orchestrator creates the same table on upgrade and moves the old platform_config
+    -- "agents.registry" object in once (platform_config "agents.registry.moved_to_table").
+    CREATE TABLE IF NOT EXISTS agent_registry (
+        subject      TEXT        PRIMARY KEY,
+        owner        TEXT        NOT NULL DEFAULT '',
+        purpose      TEXT        NOT NULL DEFAULT '',
+        needs        JSONB       NOT NULL DEFAULT '[]'::jsonb,
+        ticket       TEXT        NOT NULL DEFAULT '',
+        state        TEXT        NOT NULL DEFAULT 'draft',
+        review_days  INTEGER     NOT NULL DEFAULT 90,
+        approved_by  TEXT        NOT NULL DEFAULT '',
+        approved_at  BIGINT      NOT NULL DEFAULT 0,
+        review_by    BIGINT      NOT NULL DEFAULT 0,
+        doc          JSONB       NOT NULL DEFAULT '{}'::jsonb,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS agent_registry_owner_idx  ON agent_registry (owner);
+    CREATE INDEX IF NOT EXISTS agent_registry_review_idx ON agent_registry (review_by) WHERE state = 'active';
+
   02-cost-metering.sql: |
     -- ════════════════════════════════════════════════════════════════════════
     -- Magertron Cost Metering & Contract Rating (v1)
