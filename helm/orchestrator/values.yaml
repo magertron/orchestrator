@@ -472,6 +472,7 @@ orchestrator:
     # week of the Audit Log shows no such rows for agents that should keep working.
     agentRegistry: ""        # MCP_AGENT_REGISTRY       off | warn | enforce
     stsSubjectBinding: ""    # MCP_STS_SUBJECT_BINDING  off | warn | enforce
+    agentNeeds: ""           # MCP_AGENT_NEEDS          off | warn | enforce: an agent may call only its Needs
 
     # ── Unity Catalog: data-object governance ────────────────────────────
     # Tool RBAC decides which TOOLS a principal may invoke. Unity Catalog

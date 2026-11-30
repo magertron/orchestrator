@@ -425,6 +425,10 @@ spec:
             - name: MCP_STS_SUBJECT_BINDING
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.orchestrator.env.agentNeeds }}
+            - name: MCP_AGENT_NEEDS
+              value: {{ . | quote }}
+            {{- end }}
             {{- if .Values.orchestrator.env.pinTurnEntitlements }}
             - name: MCP_PIN_TURN_ENTITLEMENTS
               value: {{ .Values.orchestrator.env.pinTurnEntitlements | quote }}
