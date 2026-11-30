@@ -308,6 +308,36 @@ spec:
             # does not cut off tokens already issued. See jwt.verifyKeysSecret.
             - name: MCP_JWT_VERIFY_KEYS_DIR
               value: /etc/mcp-jwt-verify-keys
+            {{- if (eq (.Values.jwt.signer | default "pem") "vault-transit") }}
+            # ── Key custody (#4, 2026-11-30): tokens are signed in Vault Transit ──────
+            # No JWT private key in this pod (jwt.signer). See jwt.vault in values.yaml.
+            - name: MCP_JWT_SIGNER
+              value: vault-transit
+            - name: MCP_VAULT_ADDR
+              value: {{ required "jwt.vault.addr is required when jwt.signer=vault-transit" .Values.jwt.vault.addr | quote }}
+            - name: MCP_VAULT_TRANSIT_MOUNT
+              value: {{ .Values.jwt.vault.transitMount | default "transit" | quote }}
+            - name: MCP_VAULT_TRANSIT_KEY
+              value: {{ .Values.jwt.vault.transitKey | default "magertron-jwt" | quote }}
+            - name: MCP_VAULT_AUTH
+              value: {{ .Values.jwt.vault.auth | default "kubernetes" | quote }}
+            - name: MCP_VAULT_K8S_MOUNT
+              value: {{ .Values.jwt.vault.kubernetesMount | default "kubernetes" | quote }}
+            - name: MCP_VAULT_K8S_ROLE
+              value: {{ .Values.jwt.vault.kubernetesRole | default "magertron-orchestrator" | quote }}
+            {{- if .Values.jwt.vault.namespace }}
+            - name: MCP_VAULT_NAMESPACE
+              value: {{ .Values.jwt.vault.namespace | quote }}
+            {{- end }}
+            {{- if .Values.jwt.vault.caSecret }}
+            - name: MCP_VAULT_CACERT
+              value: /etc/mcp-vault-ca/ca.crt
+            {{- end }}
+            {{- if eq (.Values.jwt.vault.auth | default "kubernetes") "token" }}
+            - name: MCP_VAULT_TOKEN_FILE
+              value: /etc/mcp-vault-token/token
+            {{- end }}
+            {{- end }}
             # ── V3 ADS gRPC server (experimental) ──────────────────────────
             # Default disabled. When enabled, starts a parallel xDS gRPC
             # server on a separate port for the new v3 path. See
@@ -705,6 +735,16 @@ spec:
             - name: jwt-verify-keys
               mountPath: /etc/mcp-jwt-verify-keys
               readOnly: true
+            {{- if and (eq (.Values.jwt.signer | default "pem") "vault-transit") .Values.jwt.vault.caSecret }}
+            - name: vault-ca
+              mountPath: /etc/mcp-vault-ca
+              readOnly: true
+            {{- end }}
+            {{- if and (eq (.Values.jwt.signer | default "pem") "vault-transit") (eq (.Values.jwt.vault.auth | default "kubernetes") "token") }}
+            - name: vault-token
+              mountPath: /etc/mcp-vault-token
+              readOnly: true
+            {{- end }}
           resources:
             {{- toYaml .Values.orchestrator.resources | nindent 12 }}
           livenessProbe:
@@ -916,6 +956,18 @@ spec:
           secret:
             secretName: {{ .Values.jwt.verifyKeysSecret | default (printf "%s-jwt-verify-keys" (include "mcp.fullname" .)) }}
             optional: true
+        {{- if and (eq (.Values.jwt.signer | default "pem") "vault-transit") .Values.jwt.vault.caSecret }}
+        # Key custody (#4): Vault's CA certificate (key ca.crt).
+        - name: vault-ca
+          secret:
+            secretName: {{ .Values.jwt.vault.caSecret }}
+        {{- end }}
+        {{- if and (eq (.Values.jwt.signer | default "pem") "vault-transit") (eq (.Values.jwt.vault.auth | default "kubernetes") "token") }}
+        # Key custody (#4), lab only: a Vault token (key token). Production: auth: kubernetes.
+        - name: vault-token
+          secret:
+            secretName: {{ required "jwt.vault.tokenSecret is required when jwt.vault.auth=token" .Values.jwt.vault.tokenSecret }}
+        {{- end }}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

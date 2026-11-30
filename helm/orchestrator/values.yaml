@@ -2215,6 +2215,27 @@ jwt:
   # /etc/mcp-jwt-verify-keys. Empty = <release>-jwt-verify-keys. No Secret = no extra keys.
   # Restart the orchestrator after changing it.
   verifyKeysSecret: ""
+  # Key custody (Agent IdP #4, 2026-11-30): where tokens are SIGNED.
+  #   pem            the RSA key in <release>-secrets (MCP_JWT_PRIVATE_KEY). The default.
+  #   vault-transit  HashiCorp Vault's Transit engine. The private key is created in Vault and
+  #                  never leaves it; this chart then generates and stores NO JWT private key
+  #                  (an existing one is dropped from <release>-secrets on upgrade - put its
+  #                  public key in verifyKeysSecret first, so tokens it signed keep working).
+  #                  Verification stays local; if Vault is down, new tokens cannot be issued.
+  signer: pem
+  vault:
+    addr: ""                        # https://vault.example:8200 (required for vault-transit)
+    transitMount: transit
+    transitKey: magertron-jwt       # type rsa-2048, rsa-3072 or rsa-4096
+    auth: kubernetes                # kubernetes (the pod's service account) | token (lab only)
+    kubernetesMount: kubernetes
+    kubernetesRole: magertron-orchestrator
+    namespace: ""                   # Vault Enterprise / HCP namespace
+    caSecret: ""                    # Secret with ca.crt for Vault's TLS certificate ("" = system CAs)
+    tokenSecret: ""                 # auth: token only - Secret with key "token"
+    # The Transit key's CURRENT public key (PEM); mcp-inventory verifies tokens with it. After a
+    # Vault rotation, add the new public key to verifyKeysSecret (or update this) and restart.
+    publicKey: ""
 
 # ─── Observability ───────────────────────────────────────────────────────────
 observability:
