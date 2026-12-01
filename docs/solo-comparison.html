@@ -15,14 +15,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="/favicon.png">
-<title>AI Orchestrator vs Solo.io agentgateway — AI Agent and MCP Governance Compared | Magertron</title>
-<meta name="description" content="A side-by-side comparison of Magertron&#x27;s AI Orchestrator and Solo.io&#x27;s agent stack (agentgateway, agentregistry, kagent, Agent Substrate). Infrastructure to run and connect agents, and a platform built for agent governance and spend: what each is for, and where each fits.">
+<title>AI Orchestrator vs Solo.io — Agent Identity, Laptops and MCP Governance Compared | Magertron</title>
+<meta name="description" content="Magertron&#x27;s AI Orchestrator, Solo.io&#x27;s agent stack (agentgateway, agentdesktop, agentregistry, kagent) and Certiv compared: agent identity with owners, approvals and Stop, AI agents on employee laptops, and governance and spend for APIs, MCP servers and models.">
 
 <link rel="canonical" href="https://magertron.com/solo-comparison.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://magertron.com/solo-comparison.html">
-<meta property="og:title" content="AI Orchestrator vs Solo.io: AI agent and MCP governance compared">
-<meta property="og:description" content="A side-by-side comparison of Magertron&#x27;s AI Orchestrator and Solo.io&#x27;s agent stack (agentgateway, agentregistry, kagent, Agent Substrate). Infrastructure to run and connect agents, and a platform built for agent governance and spend: what each is for, and where each fits.">
+<meta property="og:title" content="AI Orchestrator vs Solo.io: agent identity, laptops and MCP governance compared">
+<meta property="og:description" content="Magertron&#x27;s AI Orchestrator, Solo.io&#x27;s agent stack (agentgateway, agentdesktop, agentregistry, kagent) and Certiv compared: agent identity with owners, approvals and Stop, AI agents on employee laptops, and governance and spend for APIs, MCP servers and models.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -476,7 +476,7 @@ body { overflow-x: clip; }
       "name": "What is the difference between Magertron and Solo.io?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Both run on Kubernetes and put a gateway in front of AI agents. They aim at different jobs. Solo.io builds the infrastructure to run and connect agents: Agent Substrate (with Google) runs them, kagent builds them, agentgateway carries their MCP, LLM and agent-to-agent traffic, and agentregistry catalogs them. Magertron governs what agents may do and what they spend: every call is checked for the agent and the person it acts for, judged by your own policy engine if you want, rated on your contracts with chargeback, and held for a named approver when it is risky."
+        "text": "Both run on Kubernetes and put a gateway in front of AI agents. They aim at different jobs. Solo.io builds the infrastructure to run and connect agents: Agent Substrate (with Google) runs them, kagent builds them, agentgateway carries their MCP, LLM and agent-to-agent traffic, and agentregistry catalogs them. Magertron knows who every agent is and governs what it may do and what it spends: each agent has an owner and an approval, every call is checked for the agent and the person it acts for, spend is charged back, and any agent can be stopped in seconds, on servers and on laptops."
       }
     },
     {
@@ -484,7 +484,7 @@ body { overflow-x: clip; }
       "name": "Should I use Solo.io or Magertron?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "If you are building your agent platform on Solo's open-source stack and want the runtime, the mesh and the gateway from one vendor, Solo fits. If you want APIs, MCP tools, models and event streams governed and metered the same way, with spend charged back to people and departments, approvals and tool discovery on employee laptops, Magertron is built for that."
+        "text": "If you are building your agent platform on Solo's open-source stack and want the runtime, the mesh and the gateway from one vendor, Solo fits. If you want every agent registered, approved and stoppable, with APIs, MCP tools, models, event streams and employee laptops governed and metered the same way, Magertron is built for that."
       }
     },
     {
@@ -493,6 +493,22 @@ body { overflow-x: clip; }
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Yes. Agents that run on Agent Substrate or kagent can send their tool and model calls through Magertron, and an API behind agentgateway can be registered in Magertron like any other REST API."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Solo.io find MCP servers on employee laptops?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, since September 2026: Solo's open-source agentdesktop inventories AI tools and MCP servers on desktops and routes model traffic through agentgateway. MCP connections are inventoried but not proxied. Magertron finds them through the MDM you already run, puts laptop and server traffic under the same rules, and can stop one agent on one laptop."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Magertron compare with Certiv?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Certiv secures AI agents on employee laptops. Magertron covers the laptop too, and also governs the APIs, MCP servers and models those agents reach, gives every agent an owner and an approval, and charges spend back to people and departments."
       }
     },
     {
@@ -574,7 +590,7 @@ body { overflow-x: clip; }
   <div class="container">
     <div class="hero-eyebrow">Comparison</div>
     <h1 style="font-size: clamp(36px, 5.4vw, 60px);">AI Orchestrator vs <em>Solo.io</em></h1>
-    <p style="line-height: 1.5;">Both are Kubernetes-native and both put a gateway in front of AI agents. Solo.io builds the infrastructure that runs and connects agents. Magertron<sup style="font-size:0.5em">™</sup> AI Orchestrator governs what they may do and what they spend, across APIs, MCPs, LLMs and streaming events.</p>
+    <p style="line-height: 1.5;">Both are Kubernetes-native and both put a gateway in front of AI agents. Solo.io builds the infrastructure that runs and connects agents. Magertron<sup style="font-size:0.5em">™</sup> AI Orchestrator knows who every agent is, governs what it may do and what it spends, and stops it in seconds: on your servers and on your laptops.</p>
   </div>
 </section>
 <section class="content">
@@ -587,21 +603,45 @@ body { overflow-x: clip; }
 </section>
 <section class="content">
   <div class="container">
-    <div class="section-eyebrow">MCP servers</div>
-    <h2>A registry lists the servers you know about. ToolScout&#8482; finds the ones you don't.</h2>
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Developers add MCP servers to Claude, Cursor, VS Code and Devin on their own laptops. Most run locally, so they never pass through a gateway or get registered anywhere.</p>
-    <style>.cmp-t{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:15px;line-height:1.5}.cmp-t th,.cmp-t td{border-top:1px solid var(--border);padding:12px 14px;text-align:left;vertical-align:top}.cmp-t thead th{border-top:none;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-tertiary)}.cmp-t td:first-child{color:var(--text);font-weight:600;width:34%}.cmp-t td{color:var(--text-secondary)}.cmp-t .win td{background:var(--bg-card)}@media(max-width:640px){.cmp-t{font-size:14px}.cmp-t th,.cmp-t td{padding:10px 8px}}</style>
+    <div class="section-eyebrow">Agent identity</div>
+    <h2>Every agent has an owner, an approval and a Stop button.</h2>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">A gateway can tell you which credential made a call. Magertron&#8482; tells you which agent it was, who owns it, who approved it, what it is allowed to reach, and lets you stop it. Agent identity is built in, and works with the Okta or Entra you already run.</p>
+    <style>.cmp-t{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:15px;line-height:1.5}.cmp-t th,.cmp-t td{border-top:1px solid var(--border);padding:12px 14px;text-align:left;vertical-align:top}.cmp-t thead th{border-top:none;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-tertiary)}.cmp-t td:first-child{color:var(--text);font-weight:600;width:30%}.cmp-t td{color:var(--text-secondary)}.cmp-t .win td{background:var(--bg-card)}@media(max-width:640px){.cmp-t{font-size:14px}.cmp-t th,.cmp-t td{padding:10px 8px}}</style>
     <div style="overflow-x:auto">
     <table class="cmp-t">
       <thead><tr><th></th><th>Magertron&#8482;</th><th>Solo.io</th></tr></thead>
       <tbody>
         <tr><td>Catalog of approved MCP servers</td><td>&#10003; Inventory with review and approval</td><td>&#10003; agentregistry: review and approval before publishing (enterprise)</td></tr>
-        <tr><td>Agent acts for a named person</td><td>&#10003; RFC 8693 token exchange; both on every audit row</td><td>&#10003; RFC 8693 on-behalf-of token exchange (Solo Enterprise for agentgateway 2.3)</td></tr>
-        <tr class="win"><td>Finds MCP servers on employee laptops</td><td>&#10003; ToolScout&#8482; reads MCP configs through the MDM you already run</td><td>Not advertised: servers are published to the registry or routed through the gateway</td></tr>
+        <tr><td>Agent acts for a named person</td><td>&#10003; Agent and person on every audit row</td><td>&#10003; On-behalf-of token exchange (Solo Enterprise for agentgateway)</td></tr>
+        <tr class="win"><td>Every agent registered with a named owner</td><td>&#10003; Owner, purpose and review date; owners can&#8217;t approve their own</td><td>Not described</td></tr>
+        <tr><td>Each agent reaches only what it was approved for</td><td>&#10003; Per-agent approved servers, warn first, then enforce</td><td>&#10003; Per-agent tool access policy on the gateway</td></tr>
+        <tr class="win"><td>Stop one agent, everywhere, in seconds</td><td>&#10003; Tools, models and APIs refuse it, with your reason on the record. Resume when you&#8217;re ready</td><td>Not described</td></tr>
+        <tr><td>Works with your identity provider</td><td>&#10003; Okta, Entra and other OIDC providers</td><td>&#10003; OIDC and JWT validation, SPIFFE for workloads</td></tr>
       </tbody>
     </table>
     </div>
-    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Solo.io's public documentation as of November 2026. <a href="solutions-shadow-ai.html">How ToolScout&#8482; works</a></p>
+  </div>
+</section>
+<section class="content">
+  <div class="container">
+    <div class="section-eyebrow">Laptops</div>
+    <h2>Solo governs the network. Certiv watches the laptop. Magertron&#8482; does both.</h2>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Developers run Claude Code, Cursor, Codex and Copilot on their own laptops, with MCP servers that never pass through a gateway. Solo.io now inventories those laptops with agentdesktop. Certiv, an endpoint-only startup, secures them. Magertron&#8482; puts the laptop and the gateway under one set of rules, one map and one Stop button.</p>
+    <div style="overflow-x:auto">
+    <table class="cmp-t">
+      <thead><tr><th></th><th>Magertron&#8482;</th><th>Solo.io</th><th>Certiv</th></tr></thead>
+      <tbody>
+        <tr><td>Finds AI agents and MCP servers on laptops</td><td>&#10003; ToolScout&#8482;, through the MDM you already run</td><td>&#10003; agentdesktop (open source, September 2026)</td><td>&#10003; Endpoint agent, deployed by MDM</td></tr>
+        <tr><td>Holds every agent to your rules before it acts</td><td>&#10003; AgentColonel&#8482; and Agent Hooks, per laptop</td><td>Writes policy into each tool&#8217;s own sandbox settings</td><td>&#10003; Intercepts before execution</td></tr>
+        <tr class="win"><td>Stop one agent on one laptop, or the whole laptop</td><td>&#10003; From the map, with your reason on the record</td><td>Not described</td><td>Blocks or pauses actions by policy</td></tr>
+        <tr class="win"><td>Laptop MCP traffic under the same rules as servers</td><td>&#10003; One policy, one audit log</td><td>Inventoried, not proxied</td><td>Endpoint only; no gateway</td></tr>
+        <tr class="win"><td>One live map: people, agents, laptops, servers, models, data</td><td>&#10003; Live, with refusals and the busiest agents now</td><td>Inventory and reports</td><td>Inventory and dashboard</td></tr>
+        <tr><td>Spend charged back to people and departments</td><td>&#10003; Priced on your contracts, charged back</td><td>Token budgets per user, as rate limits</td><td>Token usage and cost attribution</td></tr>
+        <tr><td>Runs in your own cluster</td><td>&#10003; Any cloud, on-premises, air-gapped, or Magertron&#8482; Cloud</td><td>&#10003; Kubernetes or standalone</td><td>Not stated</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Solo.io&#8217;s and Certiv&#8217;s public documentation as of November 2026. &#8220;Not described&#8221; means we found no mention of it. <a href="agentcolonel.html">AgentColonel&#8482;</a> &middot; <a href="solutions-shadow-ai.html">ToolScout&#8482;</a></p>
   </div>
 </section>
 <section class="content">
@@ -609,7 +649,8 @@ body { overflow-x: clip; }
     <div class="section-eyebrow">The honest take</div>
     <h2>Which one fits</h2>
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;"><strong>Choose Solo.io</strong> when you are building your agent platform on its open-source stack and want the runtime, the mesh and the gateway from one vendor.</p>
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;"><strong>Choose Magertron</strong> when you want APIs, MCP tools, models and event streams managed in one place, with developer portal, tool discovery, chargeback, approvals and your own policy engine, inside your cluster.</p>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;"><strong>Choose Certiv</strong> when you only need to secure agents on laptops and have nothing server-side to govern.</p>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;"><strong>Choose Magertron</strong> when you want every agent to have an owner, an approval and a Stop button, with APIs, MCP tools, models, event streams and laptops governed in one place, spend charged back, and your own policy engine, inside your cluster.</p>
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;"><strong>Or use both.</strong> Agents running on Agent Substrate or kagent can send their tool and model calls through Magertron, so they get its permissions, policy and metering.</p>
   </div>
 </section>
@@ -630,15 +671,23 @@ body { overflow-x: clip; }
     </style>
     <details class="faq-item">
       <summary><span class="faq-chev">&#9656;</span>What is the difference between Magertron and Solo.io?</summary>
-      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Both run on Kubernetes and put a gateway in front of AI agents. They aim at different jobs. Solo.io builds the infrastructure to run and connect agents: Agent Substrate (with Google) runs them, kagent builds them, agentgateway carries their MCP, LLM and agent-to-agent traffic, and agentregistry catalogs them. Magertron governs what agents may do and what they spend: every call is checked for the agent and the person it acts for, judged by your own policy engine if you want, rated on your contracts with chargeback, and held for a named approver when it is risky.</p>
+      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Both run on Kubernetes and put a gateway in front of AI agents. They aim at different jobs. Solo.io builds the infrastructure to run and connect agents: Agent Substrate (with Google) runs them, kagent builds them, agentgateway carries their MCP, LLM and agent-to-agent traffic, and agentregistry catalogs them. Magertron knows who every agent is and governs what it may do and what it spends: each agent has an owner and an approval, every call is checked for the agent and the person it acts for, spend is charged back, and any agent can be stopped in seconds, on servers and on laptops.</p>
     </details>
     <details class="faq-item">
       <summary><span class="faq-chev">&#9656;</span>Should I use Solo.io or Magertron?</summary>
-      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">If you are building your agent platform on Solo's open-source stack and want the runtime, the mesh and the gateway from one vendor, Solo fits. If you want APIs, MCP tools, models and event streams governed and metered the same way, with spend charged back to people and departments, approvals and tool discovery on employee laptops, Magertron is built for that.</p>
+      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">If you are building your agent platform on Solo's open-source stack and want the runtime, the mesh and the gateway from one vendor, Solo fits. If you want every agent registered, approved and stoppable, with APIs, MCP tools, models, event streams and employee laptops governed and metered the same way, Magertron is built for that.</p>
     </details>
     <details class="faq-item">
       <summary><span class="faq-chev">&#9656;</span>Can Magertron and Solo.io be used together?</summary>
       <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Yes. Agents that run on Agent Substrate or kagent can send their tool and model calls through Magertron, and an API behind agentgateway can be registered in Magertron like any other REST API.</p>
+    </details>
+    <details class="faq-item">
+      <summary><span class="faq-chev">&#9656;</span>Does Solo.io find MCP servers on employee laptops?</summary>
+      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Yes, since September 2026: Solo&#8217;s open-source agentdesktop inventories AI tools and MCP servers on desktops and routes model traffic through agentgateway. MCP connections are inventoried but not proxied. Magertron finds them through the MDM you already run, puts laptop and server traffic under the same rules, and can stop one agent on one laptop.</p>
+    </details>
+    <details class="faq-item">
+      <summary><span class="faq-chev">&#9656;</span>How does Magertron compare with Certiv?</summary>
+      <p style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">Certiv secures AI agents on employee laptops. Magertron covers the laptop too, and also governs the APIs, MCP servers and models those agents reach, gives every agent an owner and an approval, and charges spend back to people and departments.</p>
     </details>
     <details class="faq-item">
       <summary><span class="faq-chev">&#9656;</span>Where does each one run?</summary>
@@ -658,7 +707,23 @@ body { overflow-x: clip; }
       <li><a href="https://www.solo.io/press-releases/announcing-kagent-1-0-ga" target="_blank" rel="noopener">Solo.io press release: enterprise Agent Substrate and kagent GA (Nov 2026)</a></li>
       <li><a href="https://docs.cloud.google.com/kubernetes-engine/ai-ml/about-agent-substrate" target="_blank" rel="noopener">Google Cloud docs: About Agent Substrate</a></li>
       <li><a href="https://www.solo.io/blog/aaif-announcement-agentgateway" target="_blank" rel="noopener">Solo.io blog: agentgateway and the Agentic AI Foundation (Dec 2025)</a></li>
+      <li><a href="https://www.solo.io/blog/introducing-agentdesktop" target="_blank" rel="noopener">Solo.io blog: Introducing agentdesktop (Sep 2026)</a></li>
+      <li><a href="https://www.solo.io/press-releases/extends-agentic-governance-any-environment-agentgateway" target="_blank" rel="noopener">Solo.io press release: standalone mode for Solo Enterprise for agentgateway (Sep 2026)</a></li>
+      <li><a href="https://certiv.ai/product/" target="_blank" rel="noopener">Certiv: Product</a></li>
     </ul>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>See every agent. Stop any of them.</h2>
+      <p>Your own Magertron&#8482;, running today, with agents, laptops and traffic already in it.</p>
+      <div class="cta-actions">
+        <a href="https://signup.magertron.com/" class="btn-primary">Try it now</a>
+        <a href="#" class="btn-secondary" onclick="openDemoModal(event)">Get a live instance</a>
+      </div>
+    </div>
   </div>
 </section>
 
