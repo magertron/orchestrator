@@ -629,6 +629,12 @@ Common options:
                               as the PII detector: names, places and ID numbers on
                               LLM prompts and replies. Needs ~2 GB of memory. Can
                               also be deployed later from Governance -> PII.
+  --enable-keycloak           Deploy Keycloak as a sign-in for people (trials, demos,
+                              installs with no IdP). Needs --keycloak-url.
+  --keycloak-url <url>        Where people's browsers reach Keycloak (implies
+                              --enable-keycloak). Also its token issuer: keep it stable.
+  --keycloak-node-port <n>    NodePort for Keycloak (default 30880).
+  --keycloak-demo-user <name> One person to try it with (password in the Secret).
   --otel-endpoint <host:port> Send gateway traces to your OpenTelemetry collector
                               (OTLP/gRPC, e.g. otel-collector.observability:4317).
                               Off unless given.
@@ -743,6 +749,10 @@ while [ $# -gt 0 ]; do
         --opa-data)            OPA_DATA="$2"; ENABLE_OPA=1; shift 2 ;;
         --app-policies)        APP_POLICIES="$2"; shift 2 ;;
         --enable-presidio)     ENABLE_PRESIDIO=1; shift ;;
+        --enable-keycloak)     ENABLE_KEYCLOAK=1; shift ;;
+        --keycloak-url)        KEYCLOAK_URL="$2"; ENABLE_KEYCLOAK=1; shift 2 ;;
+        --keycloak-node-port)  KEYCLOAK_NODE_PORT="$2"; shift 2 ;;
+        --keycloak-demo-user)  KEYCLOAK_DEMO_USER="$2"; shift 2 ;;
         --enable-czartup)      ENABLE_CZARTUP=1; shift ;;
         --czartup-vault)       CZARTUP_VAULT="$2"; ENABLE_CZARTUP=1; shift 2 ;;
         --czartup-vault-skip-verify) CZARTUP_VAULT_SKIP_VERIFY=1; shift ;;
@@ -881,6 +891,7 @@ case "$MODE" in
         ;;
 esac
 [ "$SERVICE_TYPE" = "nodeport" ] && STEP_TOTAL=$((STEP_TOTAL + 1))  # NodePort pin
+[ "${ENABLE_KEYCLOAK:-0}" = "1" ] && STEP_TOTAL=$((STEP_TOTAL + 1))  # Keycloak
 
 banner
 
@@ -1733,6 +1744,26 @@ if [ "${ENABLE_PRESIDIO:-0}" = "1" ]; then
     note "Bundled Presidio: PII detection for names, places and ID numbers (~2 GB memory)"
 fi
 
+# ── Bundled Keycloak (--enable-keycloak, Agent IdP 2026-11-29) ───────────────
+# A sign-in for people on installs with no IdP: trials and demos. ⚠ Like --enable-presidio: an
+# upgrade without the flag removes it (its Secret and volume are kept, so turning it back on
+# loses no one).
+if [ "${ENABLE_KEYCLOAK:-0}" = "1" ]; then
+    if [ -z "${KEYCLOAK_URL:-}" ]; then
+        echo "ERROR: --enable-keycloak needs --keycloak-url <url>: where people's browsers reach it" >&2
+        echo "       (e.g. https://id.example.com, or http://<node-ip>:${KEYCLOAK_NODE_PORT:-30880})." >&2
+        exit 1
+    fi
+    if ! KEYCLOAK_URL=$(validate_public_url "$KEYCLOAK_URL"); then
+        echo "ERROR: invalid --keycloak-url." >&2
+        exit 1
+    fi
+    HELM_VALUES+=( --set "keycloak.enabled=true" --set-string "keycloak.publicUrl=$KEYCLOAK_URL" )
+    [ -n "${KEYCLOAK_NODE_PORT:-}" ] && HELM_VALUES+=( --set "keycloak.nodePort=$KEYCLOAK_NODE_PORT" )
+    [ -n "${KEYCLOAK_DEMO_USER:-}" ] && HELM_VALUES+=( --set-string "keycloak.demoUser.username=$KEYCLOAK_DEMO_USER" )
+    note "Bundled Keycloak at $KEYCLOAK_URL (realm magertron)"
+fi
+
 # ── External PDP (--enable-opa / --opa-policy / --pdp-url) ───────────────────
 # Maps to opa.* and orchestrator.pdp.* in the chart. No flag = PDP off.
 if [ -n "${PDP_FAIL:-}" ] && [ "$PDP_FAIL" != "open" ] && [ "$PDP_FAIL" != "closed" ]; then
@@ -1946,6 +1977,23 @@ APPCLEAN
         done
         info "    kubectl get configmap -n $NAMESPACE -l magertron.io/czarter"
     fi
+fi
+
+# ─── Bundled Keycloak: how to connect it (Agent IdP, 2026-11-29) ─────────────
+if [ "${ENABLE_KEYCLOAK:-0}" = "1" ]; then
+    section "Keycloak"
+    if kubectl rollout status -n "$NAMESPACE" deploy/mcp-orchestrator-keycloak --timeout=180s >/dev/null 2>&1; then
+        ok "Keycloak is up at ${KEYCLOAK_URL}"
+    else
+        warn "Keycloak is not ready yet (it can take a few minutes on first start)."
+        info "    kubectl get pods -n $NAMESPACE -l app=mcp-orchestrator-keycloak"
+    fi
+    note "Add it in the console: Security -> Identity Providers -> OIDC"
+    info "    Issuer         ${KEYCLOAK_URL}/realms/magertron"
+    info "    Client ID      magertron-console"
+    info "    Client secret  kubectl get secret -n $NAMESPACE mcp-orchestrator-keycloak -o jsonpath='{.data.console-client-secret}' | base64 -d"
+    note "Agents sign people in through client magertron-agent (secret: key agent-client-secret)."
+    note "Keycloak admin: ${KEYCLOAK_URL}/admin  (user admin, key admin-password in the same Secret)"
 fi
 
 # ─── Pin NodePort (only if service-type=nodeport) ────────────────────────────
