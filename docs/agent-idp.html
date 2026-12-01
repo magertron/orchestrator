@@ -113,7 +113,7 @@ nav .container { display: flex; justify-content: space-between; align-items: cen
 /* Section structure */
 section.content { padding: 60px 0; }
 section.content .container { max-width: 920px; }
-@media (min-width: 769px) { section.content .container { padding-left: 20px; } }  /* left edge out 12px */
+@media (min-width: 769px) { section.content .container { padding-left: 8px; } }  /* left edge out 24px; right edge unchanged */
 .section-eyebrow {
   font-family: var(--mono); font-size: 12px; text-transform: uppercase;
   letter-spacing: 0.1em; color: var(--accent-text); margin-bottom: 12px;
@@ -606,6 +606,11 @@ body { overflow-x: clip; }
       <div class="idp-row"><dt>Stopped for cause</dt><dd>Any agent, in seconds, with the reason on record. Started again the same way.</dd></div>
       <div class="idp-row"><dt>Evidence</dt><dd>Every call, by agent and by person, ready for your auditor.</dd></div>
     </dl>
+  </div>
+</section>
+<section class="content">
+  <div class="container" style="max-width:856px">
+    <img src="img/ai-by-department-heatmap.png" alt="Agents active by department over the last 12 weeks, in Magertron&#8482;" width="2192" height="788" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px">
   </div>
 </section>
 <section class="content">
