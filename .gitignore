@@ -26,3 +26,8 @@ docs/charts-dev/
 *.bak[0-9]*
 docs/*.py
 docs/img/logos/
+
+# Never publish backups or scripts from the website
+docs/**/*.bak*
+docs/**/*.py
+docs/**/patch-*
