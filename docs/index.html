@@ -726,7 +726,11 @@ body { overflow-x: clip; }
 .doors { padding: 24px 0 72px; }
 .doors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .door { display: flex; flex-direction: column; padding: 36px 34px 30px; border-radius: 16px;
-  background: var(--bg-card); border: 1px solid var(--border); }
+  background: var(--bg-card); border: 1px solid var(--border);
+  transition: border-color 180ms ease, box-shadow 180ms ease; }
+.door:hover, .door:focus-within { border-color: rgba(37, 99, 235, 0.45);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25), 0 8px 32px rgba(37, 99, 235, 0.12); }
+@media (prefers-reduced-motion: reduce) { .door { transition: none; } }
 .door h2 { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700;
   letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
 .door > p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; }
