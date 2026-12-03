@@ -731,6 +731,11 @@ body { overflow-x: clip; }
 .door:hover, .door:focus-within { border-color: rgba(37, 99, 235, 0.45);
   box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25), 0 8px 32px rgba(37, 99, 235, 0.12); }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
+/* The live console glows on hover like the two cards above it. */
+.live-demo-frame { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.live-demo-frame:hover, .live-demo-frame:focus-within { border-color: rgba(37, 99, 235, 0.45);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(37, 99, 235, 0.25), 0 8px 32px rgba(37, 99, 235, 0.12); }
+@media (prefers-reduced-motion: reduce) { .live-demo-frame { transition: none; } }
 .door h2 { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700;
   letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
 .door > p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; }
