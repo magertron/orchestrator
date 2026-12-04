@@ -545,6 +545,47 @@ data:
                     # design decision, not a header patch.
                     local_reply_config:
                       mappers:
+                        # ── x-magertron-outcome (2026-12-04) ──────────────────────
+                        # Tells the caller whether the upstream could have acted.
+                        # UF/UH: never reached it -> not-forwarded (safe to retry).
+                        # UT/UC: sent, then timed out or cut -> unknown (check
+                        # before retrying). The FIRST matching mapper wins, so
+                        # these sit before the catch-all and repeat its security
+                        # headers. DC can't be signalled: the client has gone.
+                        # Metering (als_server.cpp) is unchanged.
+                        - filter:
+                            response_flag_filter:
+                              flags: ["UF", "UH"]
+                          headers_to_add:
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "x-magertron-outcome", value: "not-forwarded" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        - filter:
+                            response_flag_filter:
+                              flags: ["UT", "UC"]
+                          headers_to_add:
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "x-magertron-outcome", value: "unknown" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        # Catch-all: security headers on every other local reply.
                         - filter:
                             status_code_filter:
                               comparison:
@@ -816,6 +857,47 @@ data:
                     # full rationale.
                     local_reply_config:
                       mappers:
+                        # ── x-magertron-outcome (2026-12-04) ──────────────────────
+                        # Tells the caller whether the upstream could have acted.
+                        # UF/UH: never reached it -> not-forwarded (safe to retry).
+                        # UT/UC: sent, then timed out or cut -> unknown (check
+                        # before retrying). The FIRST matching mapper wins, so
+                        # these sit before the catch-all and repeat its security
+                        # headers. DC can't be signalled: the client has gone.
+                        # Metering (als_server.cpp) is unchanged.
+                        - filter:
+                            response_flag_filter:
+                              flags: ["UF", "UH"]
+                          headers_to_add:
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "x-magertron-outcome", value: "not-forwarded" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        - filter:
+                            response_flag_filter:
+                              flags: ["UT", "UC"]
+                          headers_to_add:
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "x-magertron-outcome", value: "unknown" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                        # Catch-all: security headers on every other local reply.
                         - filter:
                             status_code_filter:
                               comparison:
