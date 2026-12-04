@@ -399,6 +399,11 @@ data:
                   "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
                   common_tls_context:
                     alpn_protocols: ["h2", "http/1.1"]
+                    # Post-quantum hybrid first (X25519 + ML-KEM-768), then classical.
+                    # TLS 1.3 clients that offer it get it; others are unaffected.
+                    # Cipher suites and TLS versions stay at Envoy's defaults.
+                    tls_params:
+                      ecdh_curves: ["X25519MLKEM768", "X25519", "P-256", "P-384"]
                     tls_certificates:
                       - certificate_chain:
                           filename: /etc/envoy/tls/tls.crt
@@ -836,6 +841,11 @@ data:
                   "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
                   common_tls_context:
                     alpn_protocols: ["h2", "http/1.1"]
+                    # Post-quantum hybrid first (X25519 + ML-KEM-768), then classical.
+                    # TLS 1.3 clients that offer it get it; others are unaffected.
+                    # Cipher suites and TLS versions stay at Envoy's defaults.
+                    tls_params:
+                      ecdh_curves: ["X25519MLKEM768", "X25519", "P-256", "P-384"]
                     tls_certificates:
                       - certificate_chain:
                           filename: /etc/envoy/tls/tls.crt
