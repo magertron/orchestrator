@@ -127,6 +127,11 @@ spec:
             - name: MCP_MERCHANT_KEY_HEADERS
               value: {{ . | quote }}
             {{- end }}
+            {{- if hasKey .Values "auditCaptureHeaders" }}
+            # Audit header capture, both ext_authz planes (values.yaml: auditCaptureHeaders).
+            - name: MCP_AUDIT_CAPTURE_HEADERS
+              value: {{ .Values.auditCaptureHeaders | default "none" | quote }}
+            {{- end }}
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:

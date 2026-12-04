@@ -2524,6 +2524,12 @@ journal:
 # Everpay: x-everpay-api-key
 merchantKeyHeaders: ""
 
+# Request headers ext_authz copies onto every audit row (unmapped.headers), on
+# the MCP and REST planes. Comma-separated, at most 16; credential headers are
+# refused. "none" records nothing. Values are cut at 256 bytes. Changes need a
+# restart. (MCP_AUDIT_CAPTURE_HEADERS; binary default: x-hold-mission,x-hold-attempt)
+auditCaptureHeaders: "x-hold-mission,x-hold-attempt,x-decision-id,x-decision-attempt,idempotency-key"
+
 # ── Audit retention (2026-11-03) ────────────────────────────────────────────
 # Rendered into the orchestrator's config.yaml (templates/configmap.yaml).
 # A policy listed here REPLACES the code default for that table; one left out
