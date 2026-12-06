@@ -581,7 +581,7 @@ body { overflow-x: clip; }
       <summary>
         <span class="cmp-chevron">&#9656;</span>
         <span class="cmp-label"><span class="when-closed">Show the full comparison</span><span class="when-open">Hide the full comparison</span></span>
-        <span class="cmp-count">18 dimensions</span>
+        <span class="cmp-count">19 dimensions</span>
       </summary>
       <div class="cmp-body">
     <table>
@@ -652,6 +652,11 @@ body { overflow-x: clip; }
           <th>Auth and identity</th>
           <td>Bring your own OAuth/OIDC provider. JWT validation at the Envoy data plane.</td>
           <td>AgentCore Identity (Cognito or external OAuth). Federated identity for tool targets.</td>
+        </tr>
+        <tr>
+          <th>Quantum-safe in transit, gateway to models and tools</th>
+          <td><span class="pill good">Yes</span> Both sides of the gateway, no client changes</td>
+          <td>Not documented</td>
         </tr>
         <tr>
           <th>MCP discovery and inventory</th>
