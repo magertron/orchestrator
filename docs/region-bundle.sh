@@ -16,6 +16,10 @@
 #
 # What the bundle carries:
 #   * the six platform keys from mcp-orchestrator-secrets
+#   * the Postgres TLS material, when EAST has postgresql.tls on: the CA
+#     CERTIFICATE (never the CA key) and the server and replication
+#     certificates with their keys, so WEST trusts EAST and EAST trusts WEST,
+#     in either direction after a failover
 #   * the external PDP settings, if EAST has one: bundled OPA (with its policy
 #     and its data file, if one was installed with --opa-data, and the apps'
 #     own policies - the ConfigMaps labelled magertron.io/czarter)
@@ -36,6 +40,10 @@ set -euo pipefail
 NS="${NAMESPACE:-mcp-system}"
 SECRET="${SECRET_NAME:-mcp-orchestrator-secrets}"
 RELEASE="${RELEASE_NAME:-mcp}"
+# Postgres TLS Secrets (chart: postgresql.tls). The CA Secret travels WITHOUT
+# ca.key: only the primary region issues certificates.
+PG_TLS_CA="${PG_TLS_CA_SECRET:-mcp-orchestrator-postgres-ca}"
+read -r -a PG_TLS_LEAVES <<<"${PG_TLS_SECRETS:-mcp-orchestrator-postgres-tls mcp-orchestrator-inventory-postgres-tls mcp-orchestrator-postgres-replication-tls}"
 OPA_CM="mcp-orchestrator-opa-policy"
 ORCH_STS="mcp-orchestrator"
 KEYS=(MCP_JWT_PRIVATE_KEY MCP_JWT_PUBLIC_KEY MCP_EVIDENCE_PRIVATE_KEY
@@ -69,6 +77,21 @@ get_pass() {   # $1 = confirm (1/0)
 }
 
 keys_json() { printf '%s\n' "${KEYS[@]}" | jq -R . | jq -s .; }
+
+# This region's Postgres TLS Secrets as JSON, or "null" when postgresql.tls is off.
+#   {ca: {name, type, annotations, data:{ca.crt}}, leaves: [{name, type, annotations, data}]}
+pg_tls_json() {
+    local ca leaves="[]" s
+    ca="$(kc get secret "$PG_TLS_CA" -o json 2>/dev/null)" || { echo null; return; }
+    for s in "${PG_TLS_LEAVES[@]}"; do
+        local j; j="$(kc get secret "$s" -o json 2>/dev/null)" || continue
+        leaves="$(jq -c --argjson j "$j" '. + [$j | {name: .metadata.name, type: .type,
+            annotations: ((.metadata.annotations // {}) | with_entries(select(.key | startswith("magertron.io/")))),
+            data: (.data | {"tls.crt", "tls.key", "ca.crt"})}]' <<<"$leaves")"
+    done
+    jq -c --argjson l "$leaves" '{ca: {name: .metadata.name, type: .type, annotations: {},
+        data: {"ca.crt": .data["ca.crt"]}}, leaves: $l}' <<<"$ca"
+}
 
 # The PDP settings this region runs with, as JSON (or "null" when there is none).
 #   {mode: "bundled"|"external", url, namespaces, fail, policy_b64, data_b64}
@@ -107,10 +130,11 @@ do_export() {
             || die "$k is missing from $NS/$SECRET — upgrade this region to a chart that generates it, then retry"
     done
     local pdp; pdp="$(pdp_json)"
+    local pgtls; pgtls="$(pg_tls_json)"
     get_pass 1
     local payload
-    payload="$(jq -c --argjson ks "$(keys_json)" --argjson pdp "$pdp" \
-        '{v:1, secret:.metadata.name, data: (.data as $d | reduce $ks[] as $k ({}; . + {($k): ($d[$k] // "")})), pdp: $pdp}' <<<"$sj")"
+    payload="$(jq -c --argjson ks "$(keys_json)" --argjson pdp "$pdp" --argjson pgtls "$pgtls" \
+        '{v:1, secret:.metadata.name, data: (.data as $d | reduce $ks[] as $k ({}; . + {($k): ($d[$k] // "")})), pdp: $pdp, pg_tls: $pgtls}' <<<"$sj")"
     ( umask 077; printf '%s' "$payload" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:RB_PASS -out "$out" )
     unset RB_PASS
     note "exported ${#KEYS[@]} keys from ${KUBE_CONTEXT:-current context} $NS/$SECRET -> $out"
@@ -120,6 +144,11 @@ do_export() {
         external) note "  + external PDP: your own at $(jq -r .url <<<"$pdp") (namespaces $(jq -r .namespaces <<<"$pdp"), fail-$(jq -r .fail <<<"$pdp"))" ;;
         *)        note "  (no external PDP configured here — none carried)" ;;
     esac
+    if [ "$pgtls" = "null" ]; then
+        note "  (Postgres TLS is off here — no certificates carried)"
+    else
+        note "  + Postgres TLS: CA certificate (not its key) and $(jq -r '.leaves | map(.name) | join(", ")' <<<"$pgtls")"
+    fi
     note "move $out to the replica region; delete it after the install."
 }
 
@@ -154,6 +183,7 @@ do_import() {
             || die "create of $NS/$SECRET failed (does namespace $NS exist?)"
         note "created $NS/$SECRET with the primary's keys (Helm will adopt it)"
     fi
+    import_pg_tls "$payload"
     do_verify_payload "$payload" keys || true
     if [ "$(jq -r '.pdp.mode // "none"' <<<"$payload")" != "none" ]; then
         note "the bundle also carries the primary's external PDP settings —"
@@ -162,6 +192,28 @@ do_import() {
     note "restart inventory and the orchestrator if they are already running:"
     note "  kubectl -n $NS rollout restart deploy/mcp-orchestrator-inventory"
     note "  kubectl -n $NS rollout restart statefulset/mcp-orchestrator"
+}
+
+# Replace this region's Postgres TLS Secrets with the bundle's, so the chart's
+# lookup reuses them. Owned by Helm on the next install, kept on uninstall.
+import_pg_tls() {
+    local payload="$1" items
+    [ "$(jq -c '.pg_tls // null' <<<"$payload")" = "null" ] && return 0
+    items="$(jq -c '.pg_tls | [.ca] + .leaves | .[]' <<<"$payload")"
+    while IFS= read -r it; do
+        local n; n="$(jq -r .name <<<"$it")"
+        kc delete secret "$n" --ignore-not-found >/dev/null || die "could not replace $NS/$n"
+        jq -c --arg ns "$NS" --arg rel "$RELEASE" '{
+            apiVersion: "v1", kind: "Secret", type: .type,
+            metadata: {name: .name, namespace: $ns,
+              labels: {"app.kubernetes.io/managed-by": "Helm"},
+              annotations: (.annotations + {"meta.helm.sh/release-name": $rel,
+                            "meta.helm.sh/release-namespace": $ns,
+                            "helm.sh/resource-policy": "keep"})},
+            data: .data}' <<<"$it" | kc create -f - >/dev/null || die "create of $NS/$n failed"
+    done <<<"$items"
+    note "Postgres TLS: imported the primary's CA certificate and $(jq -r '.pg_tls.leaves | length' <<<"$payload") certificates"
+    note "  restart both postgres deployments if they are already running"
 }
 
 do_verify_payload() {   # $1 = payload, $2 = "keys" to skip the PDP comparison
@@ -174,6 +226,17 @@ do_verify_payload() {   # $1 = payload, $2 = "keys" to skip the PDP comparison
         [ -z "$want" ] && continue
         if [ "$want" = "$have" ]; then echo "MATCH   $k"; else echo "DIFFER  $k"; bad=1; fi
     done
+    # Postgres TLS: same CA certificate and the same certificates (and keys).
+    if [ "$(jq -c '.pg_tls // null' <<<"$payload")" != "null" ]; then
+        local it
+        while IFS= read -r it; do
+            local n want have
+            n="$(jq -r .name <<<"$it")"
+            want="$(jq -cS .data <<<"$it")"
+            have="$(kc get secret "$n" -o json 2>/dev/null | jq -cS --argjson w "$want" '.data | with_entries(select(.key as $k | $w | has($k)))' 2>/dev/null)"
+            if [ "$want" = "$have" ]; then echo "MATCH   PG_TLS $n"; else echo "DIFFER  PG_TLS $n"; bad=1; fi
+        done <<<"$(jq -c '.pg_tls | [.ca] + .leaves | .[]' <<<"$payload")"
+    fi
     # External PDP: same mode, scope, fail mode — and, for bundled OPA, same policy.
     local want_pdp have_pdp
     want_pdp="$(jq -c '.pdp // null' <<<"$payload")"

@@ -406,6 +406,8 @@ INVENTORY_NODE_PORT="${INVENTORY_NODE_PORT:-30348}"
 CHART_VERSION="${CHART_VERSION:-}"
 NAMESPACE="${NAMESPACE:-mcp-system}"
 SKIP_NODE_LABEL="${SKIP_NODE_LABEL:-0}"
+PG_TLS_MODE="${PG_TLS_MODE:-}"     # --postgres-tls; empty = decide from the install (see "Postgres TLS")
+PG_TLS_SANS=(); PG_REPL_PEERS=(); PG_HBA_LINES=()
 LABEL_NODES="${LABEL_NODES:-0}"   # Session 2.13: opt-IN to labeling. Chart's default
                                   # values.yaml no longer sets nodeSelector on postgres
                                   # pods, so labeling isn't required for the pods to
@@ -597,6 +599,28 @@ Common options:
                               installing. PDP options on this command line win.
                               Prompts once for the bundle passphrase
                               (or set REGION_BUNDLE_PASSPHRASE).
+  --postgres-tls <mode>       Encrypt every database connection (TLS 1.3):
+                                off      no TLS
+                                prefer   TLS on; clients use it when offered
+                                verify   clients check the server certificate
+                                enforce  verify, and anything without TLS is
+                                         refused; DR replication needs the
+                                         replication certificate
+                              Default: enforce for a new database; on an
+                              upgrade, whatever the previous release had
+                              (off if it had none). Raise it one step at a
+                              time on a live install: see "Postgres TLS" in
+                              the operators guide.
+  --postgres-tls-san <addr>   Add a host name or IP to the database
+                              certificates: each address the OTHER region
+                              dials (DR NodePort node addresses, the
+                              --replica-of host). Repeatable. Give both
+                              regions the same list.
+  --postgres-repl-peer <cidr> With enforce: addresses allowed to replicate
+                              (default any, still needing the certificate
+                              and password). Repeatable.
+  --postgres-hba-line "<line>" With enforce: an extra pg_hba.conf line, e.g.
+                              for a reporting tool. Repeatable.
   --enable-opa                Deploy the bundled OPA policy decision point and
                               point Magertron's external-PDP gate at it. Starts
                               with an allow-all policy.
@@ -767,6 +791,10 @@ while [ $# -gt 0 ]; do
         --region)              REGION="$2"; shift 2 ;;
         --replica-of)          REPLICA_OF="$2"; shift 2 ;;
         --region-bundle)       REGION_BUNDLE="$2"; shift 2 ;;
+        --postgres-tls)        PG_TLS_MODE="$2"; shift 2 ;;
+        --postgres-tls-san)    PG_TLS_SANS+=("$2"); shift 2 ;;
+        --postgres-repl-peer)  PG_REPL_PEERS+=("$2"); shift 2 ;;
+        --postgres-hba-line)   PG_HBA_LINES+=("$2"); shift 2 ;;
         --journal-storage-class) JOURNAL_STORAGE_CLASS="$2"; shift 2 ;;
         --discard-journal)     DISCARD_JOURNAL=1; shift ;;
         --require-drained)     REQUIRE_DRAINED=1; shift ;;
@@ -1124,6 +1152,20 @@ print(json.dumps({"apiVersion": "v1", "kind": "List", "items": [
      "metadata": {"name": i["metadata"]["name"], "labels": i["metadata"].get("labels", {})},
      "data": i.get("data", {})} for i in d.get("items", [])]}, indent=1))' > "$APP_POLICIES_SNAPSHOT"
     note "App policies live now: $(grep -c '"kind": "ConfigMap"' "$APP_POLICIES_SNAPSHOT") (saved to $APP_POLICIES_SNAPSHOT)"
+fi
+
+# ─── Snapshot Postgres TLS settings BEFORE teardown (2026-12-06) ─────────────
+# The release's values go with `helm uninstall`. An upgrade without
+# --postgres-tls keeps what the previous release had, so read it now. A
+# database volume that already exists means this is not a new database.
+PG_TLS_PREV="$(helm get values "$RELEASE_NAME" -n "$NAMESPACE" -o json 2>/dev/null \
+    | python3 -c 'import json,sys
+d = json.load(sys.stdin) or {}
+print(json.dumps((d.get("postgresql") or {}).get("tls") or {}))' 2>/dev/null || echo '{}')"
+PG_DB_EXISTS=0
+if [ "$MODE" != "reinstall" ] && \
+   kubectl get pvc -n "$NAMESPACE" -l component=postgresql -o name 2>/dev/null | grep -q .; then
+    PG_DB_EXISTS=1
 fi
 
 # ─── Teardown (both modes) ───────────────────────────────────────────────────
@@ -1701,6 +1743,78 @@ if [ -n "${REGION_BUNDLE:-}" ]; then
         note "  (the bundle carries no external PDP settings)"
     fi
     unset REGION_BUNDLE_PASSPHRASE
+fi
+
+# ── Postgres TLS (postgresql.tls) ────────────────────────────────────────────
+# Default: enforce on a new database; on an existing one, the previous
+# release's settings (off when it had none), so an upgrade never changes how
+# a running database is reached. --postgres-tls overrides either.
+if [ -z "$PG_TLS_MODE" ]; then
+    if [ "$PG_DB_EXISTS" = "0" ]; then
+        PG_TLS_MODE=enforce
+    elif [ "$(printf '%s' "$PG_TLS_PREV" | python3 -c 'import json,sys; print(bool(json.load(sys.stdin).get("enabled")))' 2>/dev/null)" = "True" ]; then
+        PG_TLS_MODE=keep
+    else
+        PG_TLS_MODE=off
+    fi
+fi
+pg_json_list() { python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "$@"; }
+case "$PG_TLS_MODE" in
+    off)
+        if [ "$PG_DB_EXISTS" = "1" ] && [ "$PG_TLS_PREV" != "{}" ] && \
+           [ "$(printf '%s' "$PG_TLS_PREV" | python3 -c 'import json,sys; print(bool(json.load(sys.stdin).get("enabled")))')" = "True" ]; then
+            warn "Postgres TLS was ON in the previous release; --postgres-tls off turns it OFF."
+        fi
+        note "Postgres TLS: off" ;;
+    keep)
+        HELM_VALUES+=( --set-json "postgresql.tls=$PG_TLS_PREV" )
+        note "Postgres TLS: as before ($(printf '%s' "$PG_TLS_PREV" | python3 -c 'import json,sys
+t = json.load(sys.stdin); h = t.get("hba") or {}
+print("clients " + t.get("clientSslMode", "verify-full") + (", enforced" if h.get("managed") and h.get("enforce") else ""))'))" ;;
+    prefer|verify|enforce)
+        HELM_VALUES+=( --set "postgresql.tls.enabled=true" )
+        case "$PG_TLS_MODE" in
+            prefer)  HELM_VALUES+=( --set "postgresql.tls.clientSslMode=prefer" ) ;;
+            *)       HELM_VALUES+=( --set "postgresql.tls.clientSslMode=verify-full" ) ;;
+        esac
+        if [ "$PG_TLS_MODE" = "enforce" ]; then
+            HELM_VALUES+=( --set "postgresql.tls.hba.managed=true" --set "postgresql.tls.hba.enforce=true" )
+        fi
+        note "Postgres TLS: $PG_TLS_MODE" ;;
+    *)
+        echo "ERROR: --postgres-tls must be off, prefer, verify or enforce (got: $PG_TLS_MODE)" >&2
+        exit 1 ;;
+esac
+if [ "$PG_TLS_MODE" != "off" ]; then
+    # Not given here: keep the previous release's lists. A dropped SAN would
+    # re-issue the certificates without the other region's address.
+    for k in extraSANs hba.replicationPeers hba.extraLines; do
+        v="$(printf '%s' "$PG_TLS_PREV" | python3 -c 'import json,sys
+t = json.load(sys.stdin); k = sys.argv[1].split(".")
+for p in k: t = (t or {}).get(p) if isinstance(t, dict) else None
+print(json.dumps(t) if t else "")' "$k")"
+        [ -n "$v" ] && HELM_VALUES+=( --set-json "postgresql.tls.$k=$v" )
+    done
+    [ ${#PG_TLS_SANS[@]} -gt 0 ]   && HELM_VALUES+=( --set-json "postgresql.tls.extraSANs=$(pg_json_list "${PG_TLS_SANS[@]}")" )
+    [ ${#PG_REPL_PEERS[@]} -gt 0 ] && HELM_VALUES+=( --set-json "postgresql.tls.hba.replicationPeers=$(pg_json_list "${PG_REPL_PEERS[@]}")" )
+    [ ${#PG_HBA_LINES[@]} -gt 0 ]  && HELM_VALUES+=( --set-json "postgresql.tls.hba.extraLines=$(pg_json_list "${PG_HBA_LINES[@]}")" )
+fi
+# A replica region writes to the primary over this TLS and checks its
+# certificate: the --replica-of host must be on the certificate the bundle
+# carried, or every write fails after the install. Stop here instead.
+if [ -n "${REPLICA_OF:-}" ] && [ "$PG_TLS_MODE" != "off" ] && [ "$PG_TLS_MODE" != "prefer" ]; then
+    PG_CRT="$(kubectl get secret "${PG_TLS_PLATFORM_SECRET:-mcp-orchestrator-postgres-tls}" -n "$NAMESPACE" \
+        -o jsonpath='{.data.tls\.crt}' 2>/dev/null | base64 -d 2>/dev/null)"
+    if [ -n "$PG_CRT" ] && command -v openssl >/dev/null 2>&1; then
+        if [[ "$PRIMARY_HOST" =~ ^[0-9.]+$|: ]]; then PG_CHK=(-checkip "$PRIMARY_HOST"); else PG_CHK=(-checkhost "$PRIMARY_HOST"); fi
+        if ! printf '%s\n' "$PG_CRT" | openssl x509 -noout "${PG_CHK[@]}" 2>/dev/null | grep -q "does match"; then
+            echo "ERROR: the primary's database certificate does not cover $PRIMARY_HOST (from --replica-of)." >&2
+            echo "  Add it on the PRIMARY (install.sh ... --postgres-tls-san $PRIMARY_HOST), export a fresh" >&2
+            echo "  region bundle, and run this again. Nothing was installed." >&2
+            exit 1
+        fi
+        note "  the primary's database certificate covers $PRIMARY_HOST"
+    fi
 fi
 
 # live_opa_policy() and the snapshot are above the teardown: by now helm
