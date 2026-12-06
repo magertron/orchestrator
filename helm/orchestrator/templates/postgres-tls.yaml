@@ -1,0 +1,177 @@
+{{- $tls := .Values.postgresql.tls | default dict }}
+{{- $generate := ternary $tls.generate true (hasKey $tls "generate") }}
+{{- $invPg := and .Values.inventory.enabled .Values.inventory.postgresql.enabled }}
+{{- if and $tls.enabled $generate (or .Values.postgresql.enabled $invPg) }}
+{{/* ─────────────────────────────────────────────────────────────────────────────
+     Postgres TLS certificates (postgresql.tls.generate=true)
+
+     One private CA, and three certificates it signs:
+       <release>-postgres-tls              platform Postgres server
+       <release>-inventory-postgres-tls    inventory Postgres server
+       <release>-postgres-replication-tls  DR replication client, CN = replicationUser
+
+     Both server certificates carry the in-cluster service names AND
+     postgresql.tls.extraSANs (what the other region dials), so one set of
+     certificates works in EAST and WEST and in either direction after a
+     failover. The replica region receives them, and the CA certificate but
+     NOT the CA key, in the region bundle (region-bundle.sh).
+
+     Reuse, like the platform keys in secrets.yaml:
+       * an existing CA is always reused;
+       * an existing certificate is reused unless its SAN list changed or it is
+         within 30 days of expiry, and then only if the CA key is here to sign a
+         new one. A replica region has no CA key, so it keeps what the bundle
+         gave it; re-issue in the primary region and carry a fresh bundle.
+     `helm template` (no cluster) cannot look up, so it renders new material.
+   ───────────────────────────────────────────────────────────────────────── */}}
+{{- $ns := include "mcp.namespace" . }}
+{{- $full := include "mcp.fullname" . }}
+{{- $caName := include "mcp.pgTls.caSecret" . }}
+{{- $renewBefore := mul 30 86400 }}
+{{- $leafDays := 825 }}
+
+{{- /* ── CA ─────────────────────────────────────────────────────────────── */}}
+{{- $caCrt := "" }}{{- $caKey := "" }}
+{{- $caExisting := lookup "v1" "Secret" $ns $caName }}
+{{- if and $caExisting $caExisting.data (index $caExisting.data "ca.crt") }}
+  {{- $caCrt = index $caExisting.data "ca.crt" | b64dec }}
+  {{- $caKey = (index $caExisting.data "ca.key" | default "") | b64dec }}
+{{- else }}
+  {{- $gen := genCAWithKey "magertron-postgres-ca" 3650 (genPrivateKey "ecdsa") }}
+  {{- $caCrt = $gen.Cert }}{{- $caKey = $gen.Key }}
+{{- end }}
+{{- $ca := "" }}
+{{- if $caKey }}{{- $ca = buildCustomCert ($caCrt | b64enc) ($caKey | b64enc) }}{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $caName }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: postgresql-tls
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  ca.crt: {{ $caCrt | b64enc | quote }}
+  {{- if $caKey }}
+  ca.key: {{ $caKey | b64enc | quote }}
+  {{- end }}
+
+{{- /* ── leaves ─────────────────────────────────────────────────────────── */}}
+{{- $extraIPs := list }}{{- $extraDNS := list }}
+{{- range ($tls.extraSANs | default list) }}
+  {{- if regexMatch "^[0-9.]+$|:" (toString .) }}{{- $extraIPs = append $extraIPs (toString .) }}
+  {{- else }}{{- $extraDNS = append $extraDNS (toString .) }}{{- end }}
+{{- end }}
+{{- $svcNames := list (printf "%s-postgres" $full) }}
+{{- $leaves := list }}
+{{- $platDNS := list "localhost" }}
+{{- range $svcNames }}
+  {{- $platDNS = concat $platDNS (list . (printf "%s.%s" . $ns) (printf "%s.%s.svc" . $ns) (printf "%s.%s.svc.cluster.local" . $ns)) }}
+{{- end }}
+{{- if .Values.postgresql.enabled }}
+{{- $leaves = append $leaves (dict "name" (include "mcp.pgTls.platformSecret" .) "cn" (printf "%s-postgres" $full)
+      "dns" (concat $platDNS $extraDNS) "ips" (concat (list "127.0.0.1" "::1") $extraIPs) "component" "postgresql-tls") }}
+{{- end }}
+{{- if $invPg }}
+  {{- $inv := printf "%s-inventory-postgres" $full }}
+  {{- $leaves = append $leaves (dict "name" (include "mcp.pgTls.inventorySecret" .) "cn" $inv
+        "dns" (concat (list "localhost" $inv (printf "%s.%s" $inv $ns) (printf "%s.%s.svc" $inv $ns) (printf "%s.%s.svc.cluster.local" $inv $ns)) $extraDNS)
+        "ips" (concat (list "127.0.0.1" "::1") $extraIPs) "component" "inventory-postgresql-tls") }}
+{{- end }}
+{{- $leaves = append $leaves (dict "name" (include "mcp.pgTls.replicationSecret" .) "cn" ($tls.replicationUser | default "replicator")
+      "dns" (list) "ips" (list) "component" "postgresql-replication-tls") }}
+
+{{- range $leaves }}
+{{- $want := (dict "cn" .cn "dns" .dns "ips" .ips) | toJson | sha256sum | trunc 16 }}
+{{- $crt := "" }}{{- $key := "" }}{{- $notAfter := "" }}{{- $sans := "" }}
+{{- $old := lookup "v1" "Secret" $ns .name }}
+{{- $oldOk := and $old $old.data (index $old.data "tls.crt") (index $old.data "tls.key") }}
+{{- $stale := true }}
+{{- if $oldOk }}
+  {{- $ann := $old.metadata.annotations | default dict }}
+  {{- $na := index $ann "magertron.io/not-after" | default "0" }}
+  {{- $fresh := gt (sub (int64 $na) (now | unixEpoch)) (int64 $renewBefore) }}
+  {{- $stale = or (ne (index $ann "magertron.io/sans" | default "") $want) (not $fresh) }}
+{{- end }}
+{{- if and $oldOk (or (not $stale) (not $ca)) }}
+  {{- $crt = index $old.data "tls.crt" | b64dec }}{{- $key = index $old.data "tls.key" | b64dec }}
+  {{- $notAfter = index ($old.metadata.annotations | default dict) "magertron.io/not-after" | default "0" }}
+  {{- $sans = index ($old.metadata.annotations | default dict) "magertron.io/sans" | default "" }}
+{{- else if $ca }}
+  {{- $c := genSignedCertWithKey .cn .ips .dns $leafDays $ca (genPrivateKey "ecdsa") }}
+  {{- $crt = $c.Cert }}{{- $key = $c.Key }}
+  {{- $notAfter = now | dateModify (printf "+%dh" (mul $leafDays 24)) | unixEpoch | toString }}
+  {{- $sans = $want }}
+{{- else }}
+  {{- fail (printf "postgresql.tls: Secret %s has no certificate and there is no CA key in %s to issue one. In a replica region, import the primary's region bundle first (region-bundle.sh import)." .name $caName) }}
+{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "mcp.labels" $ | nindent 4 }}
+    component: {{ .component }}
+  annotations:
+    helm.sh/resource-policy: keep
+    magertron.io/not-after: {{ $notAfter | quote }}
+    magertron.io/sans: {{ $sans | quote }}
+type: kubernetes.io/tls
+data:
+  tls.crt: {{ $crt | b64enc | quote }}
+  tls.key: {{ $key | b64enc | quote }}
+  ca.crt: {{ $caCrt | b64enc | quote }}
+{{- end }}
+{{- end }}
+
+{{- if and $tls.enabled ($tls.hba | default dict).managed }}
+{{- $hba := $tls.hba }}
+{{- $user := $tls.replicationUser | default "replicator" }}
+---
+# pg_hba.conf for both chart Postgres instances (postgresql.tls.hba.managed).
+# Outside the data directory: a pg_basebackup can't overwrite it, and EAST and
+# WEST run the same rules, so either can be the primary after a failover.
+# A change here reaches the pods within a minute; then SELECT pg_reload_conf().
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mcp.fullname" . }}-postgres-hba
+  namespace: {{ include "mcp.namespace" . }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: postgresql-tls
+data:
+  pg_hba.conf: |
+    # TYPE    DATABASE     USER         ADDRESS        METHOD
+    # In-pod tools (pg_isready, kubectl exec psql, drctl.sh) use the Unix socket.
+    local     all          all                         trust
+    # Loopback is also where `kubectl port-forward` lands: password, never trust.
+    host      all          all          127.0.0.1/32   scram-sha-256
+    host      all          all          ::1/128        scram-sha-256
+    {{- range ($hba.replicationPeers | default list) }}
+    {{- if $hba.enforce }}
+    hostssl   replication  {{ $user }}   {{ . }}   scram-sha-256 clientcert=verify-full
+    {{- else }}
+    host      replication  {{ $user }}   {{ . }}   scram-sha-256
+    {{- end }}
+    {{- end }}
+    {{- range ($hba.extraLines | default list) }}
+    {{ . }}
+    {{- end }}
+    {{- if $hba.enforce }}
+    hostssl   all          all          0.0.0.0/0      scram-sha-256
+    hostssl   all          all          ::/0           scram-sha-256
+    # Anything without TLS is refused.
+    hostnossl all          all          0.0.0.0/0      reject
+    hostnossl all          all          ::/0           reject
+    hostnossl replication  all          0.0.0.0/0      reject
+    hostnossl replication  all          ::/0           reject
+    {{- else }}
+    host      all          all          all            scram-sha-256
+    {{- end }}
+{{- end }}

@@ -91,6 +91,14 @@ spec:
                   key: MCP_INVENTORY_DB_PASSWORD
             - name: MCP_INVENTORY_DB_POOL_SIZE
               value: {{ .Values.inventory.dbPoolSize | quote }}
+            {{- /* postgresql.tls. Unset = the Go default, sslmode=disable, so an
+                   older chart with a newer image behaves as before. */}}
+            {{- if (.Values.postgresql.tls | default dict).enabled }}
+            - name: MCP_INVENTORY_DB_SSLMODE
+              value: {{ .Values.postgresql.tls.clientSslMode | default "prefer" | quote }}
+            - name: MCP_INVENTORY_DB_SSLROOTCERT
+              value: /etc/postgres-ca/ca.crt
+            {{- end }}
 
             # ── Auth ────────────────────────────────────────────────────
             # Same RS256 keypair the orchestrator uses for data-plane auth.
@@ -216,6 +224,11 @@ spec:
             - name: jwt-verify-keys
               mountPath: /etc/mcp-jwt-verify-keys
               readOnly: true
+            {{- if (.Values.postgresql.tls | default dict).enabled }}
+            - name: postgres-ca
+              mountPath: /etc/postgres-ca
+              readOnly: true
+            {{- end }}
             {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
             - name: catalog-ingest-token
               mountPath: /etc/mcp
@@ -244,6 +257,14 @@ spec:
           secret:
             secretName: {{ .Values.jwt.verifyKeysSecret | default (printf "%s-jwt-verify-keys" (include "mcp.fullname" .)) }}
             optional: true
+        {{- if (.Values.postgresql.tls | default dict).enabled }}
+        # postgresql.tls: the CA that signed the inventory Postgres certificate.
+        - name: postgres-ca
+          secret:
+            secretName: {{ include "mcp.pgTls.inventorySecret" . }}
+            items:
+              - { key: ca.crt, path: ca.crt }
+        {{- end }}
       {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
         - name: catalog-ingest-token
           secret:

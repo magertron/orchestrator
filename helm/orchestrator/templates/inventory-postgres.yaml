@@ -93,6 +93,11 @@ spec:
         - name: postgres
           image: "{{ .Values.inventory.postgresql.image.repository }}:{{ .Values.inventory.postgresql.image.tag }}"
           imagePullPolicy: IfNotPresent
+          {{- if (.Values.postgresql.tls | default dict).enabled }}
+          # postgresql.tls: same server flags as the platform instance.
+          args:
+            {{- include "mcp.pgTls.serverArgs" . | nindent 12 }}
+          {{- end }}
           ports:
             - name: postgres
               containerPort: 5432
@@ -120,6 +125,9 @@ spec:
             #   "could not resize shared memory segment ... No space left on device"
             - name: dshm
               mountPath: /dev/shm
+            {{- if (.Values.postgresql.tls | default dict).enabled }}
+            {{- include "mcp.pgTls.serverMounts" . | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.inventory.postgresql.resources | nindent 12 }}
           livenessProbe:
@@ -145,6 +153,9 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: {{ .Values.inventory.postgresql.shmSize | default "256Mi" }}
+        {{- if (.Values.postgresql.tls | default dict).enabled }}
+        {{- include "mcp.pgTls.serverVolume" (dict "root" . "server" (include "mcp.pgTls.inventorySecret" .)) | nindent 8 }}
+        {{- end }}
 
 ---
 apiVersion: v1

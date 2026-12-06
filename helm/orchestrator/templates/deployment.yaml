@@ -164,6 +164,16 @@ spec:
               value: {{ .dbWritePoolSize | toString | quote }}
             {{- end }}
             {{- end }}
+            {{- /* ── postgresql.tls: libpq reads these for every connection
+                   the orchestrator opens (local pool, and a replica region's
+                   write pool to the primary). The conninfo sets no sslmode,
+                   so these apply. */}}
+            {{- if (.Values.postgresql.tls | default dict).enabled }}
+            - name: PGSSLMODE
+              value: {{ .Values.postgresql.tls.clientSslMode | default "prefer" | quote }}
+            - name: PGSSLROOTCERT
+              value: /etc/postgres-ca/ca.crt
+            {{- end }}
             {{- /* ── External PDP: orchestrator.pdp.* (or the bundled OPA) -> MCP_PDP_*.
                    Nothing set = nothing rendered. */}}
             {{- $pdp := .Values.orchestrator.pdp | default dict }}
@@ -735,6 +745,11 @@ spec:
             - name: tls
               mountPath: /etc/tls
               readOnly: true
+            {{- if (.Values.postgresql.tls | default dict).enabled }}
+            - name: postgres-ca
+              mountPath: /etc/postgres-ca
+              readOnly: true
+            {{- end }}
             - name: audit-log
               mountPath: /var/log/mcp
             - name: license
@@ -928,6 +943,14 @@ spec:
         - name: config
           configMap:
             name: {{ include "mcp.fullname" . }}-config
+        {{- if (.Values.postgresql.tls | default dict).enabled }}
+        # postgresql.tls: the CA that signed the Postgres server certificates.
+        - name: postgres-ca
+          secret:
+            secretName: {{ include "mcp.pgTls.platformSecret" . }}
+            items:
+              - { key: ca.crt, path: ca.crt }
+        {{- end }}
         # ── v1.7 close-out: SchemaGuard schema source ──────────────────
         # Reuses the postgres-init ConfigMap (which already has the
         # canonical schema for first-install Postgres bootstrap). Mounting

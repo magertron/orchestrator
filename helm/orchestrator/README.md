@@ -661,6 +661,39 @@ To pin a specific value (e.g. for off-cluster Postgres or shared
 credential management), pass `--set secrets.dbPassword=<value>` at
 install OR pre-create the Secret externally.
 
+### Postgres TLS
+
+`postgresql.tls` encrypts every database connection with TLS 1.3: the
+orchestrator and inventory service, a replica region's writes to the
+primary, and replication between regions (which also proves itself with a
+client certificate). `install.sh` turns it on for a new database
+(`--postgres-tls enforce`) and keeps the previous release's setting on an
+upgrade. With plain `helm upgrade`, it stays as it was (default off).
+
+| Value | Meaning |
+|---|---|
+| `postgresql.tls.enabled` | Server certificates, `ssl=on`, TLS 1.3 minimum, clients use TLS |
+| `postgresql.tls.clientSslMode` | `prefer`, `require`, `verify-ca` or `verify-full` (default) |
+| `postgresql.tls.extraSANs` | Addresses the other region dials. Same list in both regions |
+| `postgresql.tls.hba.managed` / `.enforce` | The chart's pg_hba; with enforce, nothing without TLS is accepted |
+| `postgresql.tls.generate=false` + `postgresql.tls.secrets.*` | Bring your own certificates (for example cert-manager): each Secret needs `tls.crt`, `tls.key`, `ca.crt` |
+
+The chart makes a private CA (10 years) and certificates (825 days, re-issued
+on the first `helm upgrade` in the last 30 days, or when `extraSANs` changes).
+A replica region gets the CA certificate (never the CA key) and the
+certificates in the region bundle.
+
+Turning it on for a running install, one step at a time (each step is safe
+to stop after):
+
+1. `--postgres-tls prefer`: TLS on, clients use it. One Postgres restart.
+2. `--postgres-tls verify`: clients check the certificate. DR standbys:
+   `./drctl.sh conninfo` (no rebuild).
+3. Check that every session is TLS (`SELECT ssl, count(*) FROM pg_stat_ssl
+   JOIN pg_stat_activity USING (pid) WHERE client_addr IS NOT NULL GROUP BY 1`),
+   carry any hand-made pg_hba lines into `--postgres-hba-line`, then
+   `--postgres-tls enforce`.
+
 ### Admin bootstrap password
 
 The chart auto-generates a 24-character random password for the seeded

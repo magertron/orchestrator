@@ -1608,6 +1608,68 @@ postgresql:
   database: mcp_platform
   username: mcp
   # Password is read from the secret (key: MCP_DB_PASSWORD)
+  # ── TLS for both chart Postgres instances (platform + inventory) ──────────
+  # Encrypts every database session: the orchestrator and inventory service
+  # connections, a replica region's writes to the primary, and DR replication
+  # between regions (with a client certificate, both directions).
+  #
+  # ⚠ DEFAULT OFF so `helm upgrade` of an existing install changes nothing.
+  # install.sh turns it on for a NEW install (verify-full + enforced pg_hba)
+  # and keeps whatever the previous release had on an upgrade. See
+  # "Postgres TLS" in the chart README for the phased rollout.
+  tls:
+    enabled: false
+    # true: the chart makes a private CA (10 years) and the certificates
+    # (825 days, re-issued on the first `helm upgrade` within 30 days of
+    # expiry, or when the SAN list changes). Generated once and reused.
+    # false: you supply the Secrets below (for example cert-manager
+    # Certificates); each needs tls.crt, tls.key and ca.crt.
+    generate: true
+    # Secret names. Empty = <release>-postgres-ca, <release>-postgres-tls,
+    # <release>-inventory-postgres-tls, <release>-postgres-replication-tls.
+    # With an external Postgres (postgresql.enabled=false) only `platform` is
+    # read, and only its ca.crt.
+    secrets:
+      ca: ""
+      platform: ""
+      inventory: ""
+      replication: ""
+    # Extra names and addresses on BOTH server certificates: whatever the
+    # OTHER region dials (the replication NodePort node addresses or a DNS
+    # name for them, and the replica region's --replica-of host). In-cluster
+    # service names are always included. Use the SAME list in both regions.
+    # IPs and DNS names may be mixed.
+    extraSANs: []
+    # TLS 1.3 only. Every Magertron client (libpq 18, pgx) speaks it.
+    minProtocolVersion: TLSv1.3
+    # How the orchestrator and inventory service connect:
+    #   prefer      TLS when the server offers it (rollout phase 1)
+    #   require     TLS, server not checked
+    #   verify-ca   TLS, server certificate signed by the CA
+    #   verify-full TLS, signed by the CA AND the host name is on it
+    clientSslMode: verify-full
+    # The login role DR replication uses (CN of the replication certificate).
+    replicationUser: replicator
+    # pg_hba.conf managed by the chart (a ConfigMap, outside the data
+    # directory, so a pg_basebackup can't overwrite it and both regions run
+    # the same rules). OFF: the pg_hba.conf in the data volume is used as is.
+    # ⚠ Turning this on REPLACES that file's rules: any line added by hand
+    # (Splunk, a monitoring host, older replication rules) must be carried
+    # into extraLines first.
+    hba:
+      managed: false
+      # true: only TLS. Replication needs the client certificate AND the
+      # password; applications need the password; anything without TLS is
+      # refused. false: TLS optional (rollout phases 1-2).
+      enforce: false
+      # Addresses allowed to replicate. Narrow these to the other region's
+      # node range. With a NodePort the source is often SNAT'd to a node or
+      # pod address, so include those.
+      replicationPeers:
+        - 0.0.0.0/0
+        - ::/0
+      # Extra lines, placed before the catch-all rules.
+      extraLines: []
 
 # ─── Inventory (federation/discovery plane, 2.2.4+) ──────────────────────────
 # mcp-inventory accepts observations from endpoint agents and writes a
