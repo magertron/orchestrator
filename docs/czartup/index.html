@@ -290,6 +290,12 @@ footer { padding: 64px 0 32px; border-top: 1px solid var(--border); margin-top: 
 @media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } .msg { transition: none; } }
 </style>
 <style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-solutions-groups">
+.nav-drop-menu .mag-sol-group { padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
+.nav-drop-menu .mag-sol-group ~ .mag-sol-group { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+.footer-col h4.mag-foot-sub { margin-top: 24px; }
+</style>
 </head>
 <body>
 
@@ -418,14 +424,18 @@ czartup commands</div>
       </div>
 
       <div class="footer-col">
-        <h4>Solutions</h4>
+        <h4>Industries</h4>
         <ul>
           <li><a href="/solutions-banking.html">Banking</a></li>
           <li><a href="/solutions-accounts-payable.html">Accounts payable</a></li>
           <li><a href="/solutions-crm.html">Sales &amp; CRM</a></li>
           <li><a href="/solutions-network-operations.html">Network operations</a></li>
-          <li><a href="/solutions-saas.html">Across SaaS platforms</a></li>
+        </ul>
+        <h4 class="mag-foot-sub">Use cases</h4>
+        <ul>
+          <li><a href="/solutions-underwriting.html">Insurable AI agents</a></li>
           <li><a href="/solutions-shadow-ai.html">Shadow AI discovery</a></li>
+          <li><a href="/solutions-saas.html">Across SaaS platforms</a></li>
         </ul>
       </div>
 

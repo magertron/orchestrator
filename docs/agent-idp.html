@@ -508,6 +508,12 @@ body { overflow-x: clip; }
 }
 </script>
 <style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-solutions-groups">
+.nav-drop-menu .mag-sol-group { padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
+.nav-drop-menu .mag-sol-group ~ .mag-sol-group { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+.footer-col h4.mag-foot-sub { margin-top: 24px; }
+</style>
 </head>
 <body>
 
@@ -530,12 +536,15 @@ body { overflow-x: clip; }
       <div class="nav-drop">
         <button type="button" class="nav-drop-btn" aria-haspopup="true" onclick="var d=this.parentNode;document.querySelectorAll('.nav-drop.open').forEach(function(x){if(x!==d)x.classList.remove('open')});d.classList.toggle('open')">Solutions<span>&#9662;</span></button>
         <div class="nav-drop-menu">
+          <div class="mag-sol-group">Industries</div>
           <a href="solutions-banking.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5 12 5.5l7 4"/><path d="M5.5 9.5h13"/><path d="M7.5 11.5v5M12 11.5v5M16.5 11.5v5"/><path d="M5 18.5h14"/></g></svg><span>Banking</span></a>
           <a href="solutions-accounts-payable.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7l3.5 3.5v11.5H7z"/><path d="M14 4.5V8h3.5"/><path d="M9.5 11h5"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></g></svg><span>Accounts payable</span></a>
           <a href="solutions-crm.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.5h14"/><path d="M7.5 15.5v-3M11.5 15.5v-5.5M15.5 15.5v-8"/><path d="m6.5 9 3.5-2.5 3 1.5 4.5-3"/></g></svg><span>Sales &amp; CRM</span></a>
           <a href="solutions-network-operations.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2"/><circle cx="6.5" cy="17" r="2"/><circle cx="17.5" cy="17" r="2"/><path d="m11 7.8-3.6 7.4M13 7.8l3.6 7.4M8.5 17h7"/></g></svg><span>Network operations</span></a>
-          <a href="solutions-saas.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17.5h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.3 9.8 3.9 3.9 0 0 0 8 17.5z"/></g></svg><span>Across SaaS platforms</span></a>
+          <div class="mag-sol-group">Use cases</div>
+          <a href="solutions-underwriting.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 6 6.8v4.7c0 3.8 2.6 6.6 6 7.9 3.4-1.3 6-4.1 6-7.9V6.8z"/><path d="m9.3 12 1.9 1.9 3.6-3.6"/></g></svg><span>Insurable AI agents</span></a>
           <a href="solutions-shadow-ai.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5"/><path d="m14.2 14.2 4.6 4.6"/><circle cx="10.5" cy="10.5" r="1.4" fill="#60a5fa"/></g></svg><span>Shadow AI discovery</span></a>
+          <a href="solutions-saas.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17.5h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.3 9.8 3.9 3.9 0 0 0 8 17.5z"/></g></svg><span>Across SaaS platforms</span></a>
           <a href="/agent-idp.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="13" rx="2"/><path d="M10.5 4.5h3"/><circle cx="12" cy="11" r="1.8"/><path d="M8.8 16.2c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3"/></g></svg><span>Agent identity</span></a>
           <a href="/agent-identity-small-teams.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="13" rx="2"/><path d="M10.5 4.5h3"/><circle cx="12" cy="11" r="1.8"/><path d="M8.8 16.2c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3"/><circle cx="18" cy="6" r="1.6" fill="#60a5fa"/></g></svg><span>Agent identity for small business</span></a>
         </div>
@@ -684,14 +693,18 @@ body { overflow-x: clip; }
       </div>
 
       <div class="footer-col">
-        <h4>Solutions</h4>
+        <h4>Industries</h4>
         <ul>
           <li><a href="/solutions-banking.html">Banking</a></li>
           <li><a href="/solutions-accounts-payable.html">Accounts payable</a></li>
           <li><a href="/solutions-crm.html">Sales &amp; CRM</a></li>
           <li><a href="/solutions-network-operations.html">Network operations</a></li>
-          <li><a href="/solutions-saas.html">Across SaaS platforms</a></li>
+        </ul>
+        <h4 class="mag-foot-sub">Use cases</h4>
+        <ul>
+          <li><a href="/solutions-underwriting.html">Insurable AI agents</a></li>
           <li><a href="/solutions-shadow-ai.html">Shadow AI discovery</a></li>
+          <li><a href="/solutions-saas.html">Across SaaS platforms</a></li>
         </ul>
       </div>
 
