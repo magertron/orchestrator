@@ -1061,8 +1061,9 @@ envoy:
     # Magertron build: Wolfi envoy 1.38.1 on wolfi-base, uid 65532, 0 Trivy findings.
     # Source: images/envoy/Dockerfile. Replaces envoyproxy/envoy distroless (Debian 12).
     repository: curtismager20/mcp-envoy
-    tag: "1.38.9-r1"   # 2026-11-03: Chainguard envoy 1.38.9 (CVE-2026-111497 critical,
+    tag: "1.38.9-r2"   # 2026-11-03: Chainguard envoy 1.38.9 (CVE-2026-111497 critical,
                        # CVE-2026-111943 high, in 1.38.1). Built from images/envoy/Dockerfile.
+                       # r2 (2026-12-08): same envoy, rebuilt on the current base (glibc).
   # ⚠️ limits.cpu: 4 — kept in LOCKSTEP with envoyV3.resources.limits.cpu.
   # (2026-07-17)
   #
@@ -1505,7 +1506,8 @@ postgresql:
     # Magertron build: postgres:17-alpine minus gosu (25 HIGH/CRITICAL), runs as uid 70.
     # Source: images/postgres/Dockerfile in the orchestrator repo.
     repository: curtismager20/mcp-postgres
-    tag: "17.12-alpine-nogosu-r1"
+    # r2 (2026-12-08): rebuilt with current Alpine fixes; r1 had 13 HIGH (busybox, openssl, libxml2).
+    tag: "17.12-alpine-nogosu-r2"
   # ── Server settings (3.7.x) ──────────────────────────────────────────────
   # ⚠ maxConnections was the REAL ceiling on orchestrator.dbPoolSize, not the
   # pool. Stock Postgres allows 100 and roughly 63 are consumed at idle
@@ -1893,7 +1895,7 @@ inventory:
       # Magertron build: postgres:17-alpine minus gosu (25 HIGH/CRITICAL), runs as uid 70.
       # Source: images/postgres/Dockerfile in the orchestrator repo.
       repository: curtismager20/mcp-postgres
-      tag: "17.12-alpine-nogosu-r1"
+      tag: "17.12-alpine-nogosu-r2"
     nodeSelector:
       node-role.kubernetes.io/control-plane: "true"
     tolerations: []

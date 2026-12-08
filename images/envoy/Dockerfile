@@ -6,7 +6,11 @@
 # ⚠ Pulling it needs `docker login cgr.dev` with the magertron.com pull token.
 # ⚠ Stay on 1.38 (same xDS as before) until a regression run on a newer minor.
 #   1.38 end of life: 2027-04-23.
-# Rebuild with --pull --no-cache under a new tag whenever Artifact Hub drops a grade.
+# Rebuilt with OS updates at every release (2026-12-08). The image has no apk:
+# Chainguard republishes the same 1.38.9 tag with newer packages, so a rebuild
+# with --pull --no-cache picks them up. r1 had 4 MEDIUM + 2 LOW glibc CVEs
+# (2.44-r13); r2 is on the current base. Always under a new -rN tag:
+#   docker build --pull --no-cache -t curtismager20/mcp-envoy:1.38.9-rN images/envoy
 FROM cgr.dev/magertron.com/envoy:1.38.9
 # 65532 = the user envoyproxy/envoy distroless runs as (also this image's default).
 USER 65532
