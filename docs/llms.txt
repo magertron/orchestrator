@@ -29,6 +29,13 @@ Key facts:
 - [Accounts payable](https://magertron.com/solutions-accounts-payable.html): Maker-checker when the maker is an AI agent
 - [Sales & CRM](https://magertron.com/solutions-crm.html): Agents that abide by the deal desk
 - [Network operations](https://magertron.com/solutions-network-operations.html): Network agents with an operator on every change
+- [Human approval](https://magertron.com/human-approval.html): Hold a single AI agent action for named approvers; bound to the exact request, no self-approval
+- [Traceability](https://magertron.com/traceability.html): OpenTelemetry traces, the audit log, a signed record per agent turn, OCSF rows for SIEMs
+
+## Comparisons
+
+- [Magertron vs Obot](https://magertron.com/obot-comparison.html): MCP gateway and AI orchestrator compared (December 2026)
+- [Magertron vs Solo.io](https://magertron.com/solo-comparison.html): Agent identity, laptops and MCP governance compared
 
 ## Developers
 
