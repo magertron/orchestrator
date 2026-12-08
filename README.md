@@ -1,6 +1,6 @@
 # Magertron™ — the self-hosted AI orchestrator with human approval and audit
 
-Command your AI estate. Magertron™ sees every AI agent on the laptops you manage — Claude Code, Cursor, Codex — and governs everything it reaches, from the MCP server and the model to the data. Risky actions wait for a named approver. Every decision is signed and kept.
+Command your AI estate. Magertron™ sees every AI agent on the laptops you manage — Claude Code, Cursor, Codex — and governs everything it reaches, from the MCP server and the model to the data. Risky actions wait for a named approver. Every decision is on record, and each agent turn can be exported as a signed record.
 
 - **Gateway:** MCP, LLM, REST and event traffic, with per-tool rules for the person *and* the agent
 - **Laptops:** AgentColonel™ enforces your rules below the agent, pushed through your MDM
