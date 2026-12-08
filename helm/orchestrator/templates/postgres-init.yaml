@@ -3063,6 +3063,27 @@ data:
         PRIMARY KEY (namespace, name)
     );
 
+    -- Assistant proposals (2026-12-08, PR #363). One row per card the Assistant
+    -- proposes: bound to the person, the chat turn, the action and a SHA-256 of
+    -- the exact request; single use, 10-minute expiry. A working table, not audit:
+    -- the trail is AssistantProposed / AssistantApplied / AssistantProposalRefused
+    -- in audit_events. The orchestrator also creates this at runtime; same
+    -- idempotent form.
+    CREATE TABLE IF NOT EXISTS assistant_proposals (
+        id          TEXT        PRIMARY KEY,
+        subject     TEXT        NOT NULL,
+        turn_id     TEXT        NOT NULL DEFAULT '',
+        action      TEXT        NOT NULL,
+        risk        TEXT        NOT NULL DEFAULT 'low',
+        req_hash    TEXT        NOT NULL DEFAULT '',
+        params      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at  TIMESTAMPTZ NOT NULL,
+        used_at     TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS assistant_proposals_subject_idx
+        ON assistant_proposals (subject, created_at DESC);
+
     -- ── Default vulnerability policy (secure-by-default, non-blocking) ──────────
     -- Ships ENABLED across ALL namespaces so every governed internal server is
     -- evaluated against a critical-vulnerability rule on day one — the premise
