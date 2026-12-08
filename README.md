@@ -1,44 +1,16 @@
-# MCP Orchestrator — Helm Chart
+# Magertron™ — the self-hosted AI orchestrator with human approval and audit
 
-**Current release:** the 4.1.x family — Helm chart on [magertron.com/charts](https://magertron.com/charts).
-For the exact version being served: `helm repo update magertron && helm search repo magertron/mcp-orchestrator --versions | head -3`
+Command your AI estate. Magertron™ sees every AI agent on the laptops you manage — Claude Code, Cursor, Codex — and governs everything it reaches, from the MCP server and the model to the data. Risky actions wait for a named approver. Every decision is signed and kept.
 
-Install guide for the MCP Orchestrator Helm chart, focused on **on-prem and
-private-cloud Kubernetes deployments**. If you're on a managed cloud
-(EKS / GKE / AKS), the chart works there too — see the last appendix.
+- **Gateway:** MCP, LLM, REST and event traffic, with per-tool rules for the person *and* the agent
+- **Laptops:** AgentColonel™ enforces your rules below the agent, pushed through your MDM
+- **Human approval:** hold one action for a named approver; nobody approves their own request
+- **Evidence:** signed audit records, OpenTelemetry traces, SIEM export (OCSF)
+- **Self-hosted** on your Kubernetes. SOC 2 Type 2.
 
-> **Sizing.** The core platform requests just under 4 cores of CPU and about
-> 4.5 GB of memory — orchestrator, three Envoy replicas, two PostgreSQL
-> instances, the inventory service, and the two bundled MCP servers. Memory is
-> not the constraint; CPU *requests* are, and a 4-core node has no room left for
-> a server of your own. **8 cores is the practical floor** unless you trim
-> replica counts. Add roughly 5 GB and a GPU-free core if you enable the local
-> LLM (Ollama), and more again for the embedded GRC service (Probo) — both are
-> off by default.
+Live demo, no sign-up: https://magertron.com/explore/
 
----
-
-## Quickstart
-
-The fastest path to a working install is the bundled script. It does
-everything below (preflight, license setup, node labeling, `helm install`,
-post-install verification) with one command:
-
-```
-git clone https://github.com/magertron/orchestrator.git
-cd orchestrator
-./install.sh --license /path/to/your-license.json
-```
-
-The script supports both fresh installs and upgrade-in-place. Pass
-`--mode reinstall` for a destructive fresh start (it requires typing
-'destroy' to confirm); the default `--mode upgrade` preserves data.
-
-The rest of this README walks through the same install **manually** — use
-it to understand exactly what the script is doing, or when your
-environment needs custom values the script doesn't expose.
-
----
+Current release: `helm repo update magertron && helm search repo magertron/mcp-orchestrator`
 
 ## Installing the CLI
 
