@@ -474,10 +474,18 @@ body { overflow-x: clip; }
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Does it replace Okta, Entra or Google?",
+      "name": "Is Magertron™ an insurer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Your people keep signing in with the identity provider you have. Magertron™ Agent IdP adds the agents they run, and keeps the two together on every call."
+        "text": "No. Your insurer decides what to cover and at what price. Magertron™ keeps your agents in scope and gives you the evidence to show it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does running Magertron™ guarantee cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It helps you meet the conditions policies set and makes your agents easier to underwrite. The policy terms are your insurer’s."
       }
     },
     {
@@ -493,15 +501,7 @@ body { overflow-x: clip; }
       "name": "Where does it run?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In your own Kubernetes cluster, or hosted in Magertron™ Cloud."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which plan includes it?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The complete Agent IdP comes with Enterprise. The basics (named agents with owners, the Map, stop and start, and activity export) come with Business and Magertron™ Cloud Endpoint."
+        "text": "In your own Kubernetes cluster, or hosted in Magertron™ Cloud. Magertron™ is SOC 2 Type II."
       }
     }
   ]
@@ -645,7 +645,7 @@ body { overflow-x: clip; }
     <dl class="idp-list">
       <div class="idp-row"><dt>Price on behaviour</dt><dd>What insured agents actually did, not only what they did in a test.</dd></div>
       <div class="idp-row"><dt>Fewer surprises</dt><dd>Out-of-scope actions are refused before they become claims.</dd></div>
-      <div class="idp-row"><dt>Faster claims</dt><dd>A tamper-evident record of what happened, who approved it and when.</dd></div>
+      <div class="idp-row"><dt>Faster claims</dt><dd>An append-only record of what happened, who approved it and when.</dd></div>
     </dl>
     <div class="cta-actions" style="margin-top:28px">
       <a href="#" class="btn-primary" onclick="openDemoModal(event,'contact')">Become an underwriting partner</a>
