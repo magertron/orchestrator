@@ -11,8 +11,10 @@ name: Release Helm Chart
 #   - the tag's commit is on main (an ancestor of origin/main), and
 #   - Chart.yaml at that commit says version and appVersion = the tag's version,
 # and refuses with a clear message otherwise. It then packages the chart FROM
-# THE TAGGED COMMIT, regenerates the Helm-repo index, and pushes docs/charts/
-# to main. GitHub Pages serves it at magertron.com/charts about a minute later.
+# THE TAGGED COMMIT, regenerates the Helm-repo index, moves the home page's
+# "Now available — v<version>" badge up to it, and pushes docs/charts/ and
+# docs/index.html to main in one commit. GitHub Pages serves it at
+# magertron.com/charts about a minute later.
 #
 # Manual run (workflow_dispatch): give the tag, e.g. chart-v4.4.73. It is
 # checked exactly like a pushed tag. Use it to retry a publish that failed.
@@ -121,6 +123,35 @@ jobs:
             --url https://magertron.com/charts \
             --merge docs/charts/index.yaml
 
+      # The home page's "Now available — v<version>" badge. push.sh did this
+      # until #365 moved publishing here; nothing did it after (stuck at 4.4.62).
+      # Matches the badge text, not a line number. Fails the job if the badge
+      # isn't there exactly once, so it can't silently stop again. Never lowers
+      # the badge: a page already showing a newer version is left alone.
+      - name: Update the home-page badge
+        if: steps.chart.outputs.published == 'new'
+        env:
+          VERSION: ${{ steps.chart.outputs.version }}
+        run: |
+          set -euo pipefail
+          PAGE=docs/index.html
+          BADGE='Now available — v[0-9]+\.[0-9]+\.[0-9]+'
+          [ -f "$PAGE" ] || { echo "::error title=Badge not updated::$PAGE not found."; exit 1; }
+          N="$(grep -cE "$BADGE" "$PAGE" || true)"
+          [ "$N" = 1 ] || { echo "::error title=Badge not updated::expected the 'Now available — v<version>' badge once in $PAGE, found it $N times. Fix the page or this step."; exit 1; }
+          SHOWN="$(grep -oE "$BADGE" "$PAGE" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+$')"
+          NEWER="$(printf '%s\n%s\n' "$SHOWN" "$VERSION" | sort -V | tail -n1)"
+          if [ "$SHOWN" = "$VERSION" ]; then
+            echo "Badge already shows v${VERSION}."
+          elif [ "$NEWER" = "$SHOWN" ]; then
+            echo "::notice title=Badge left alone::the page shows v${SHOWN}, newer than v${VERSION}."
+          else
+            sed -i -E "s/${BADGE}/Now available — v${VERSION}/" "$PAGE"
+            grep -qF "Now available — v${VERSION}" "$PAGE" \
+              || { echo "::error title=Badge not updated::the edit did not take."; exit 1; }
+            echo "Badge: v${SHOWN} → v${VERSION}"
+          fi
+
       - name: Commit and push
         if: steps.chart.outputs.published == 'new'
         env:
@@ -132,7 +163,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add docs/charts/
+          git add docs/charts/ docs/index.html
           if git diff --cached --quiet; then
             echo "No chart changes to commit."
             exit 0
