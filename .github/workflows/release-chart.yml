@@ -1,20 +1,36 @@
 name: Release Helm Chart
 
-# Triggers whenever helm/orchestrator/Chart.yaml changes on main — so bumping
-# the chart version is the only edit needed to ship a release. The workflow
-# packages the chart, regenerates the Helm-repo index, and pushes the
-# resulting docs/charts/ tree back to the repo. GitHub Pages serves it from
-# magertron.com/charts within ~1 minute of the push completing.
+# Publishes a chart ONLY from a chart-v<version> tag (2026-12-09).
 #
-# Manual trigger (workflow_dispatch) is kept so you can re-run the workflow
-# without bumping the version — useful if you need to recover from a bad
-# index or test workflow changes themselves.
+# The tag is made by push.sh in the release repo, after every release gate has
+# passed (regression receipt, reviewed commit, human confirmation). Nothing
+# else publishes: pushing Chart.yaml to main no longer does (that old trigger
+# put an untested chart online when a release was only started, 4.4.63).
+#
+# Before publishing, this checks that:
+#   - the tag's commit is on main (an ancestor of origin/main), and
+#   - Chart.yaml at that commit says version and appVersion = the tag's version,
+# and refuses with a clear message otherwise. It then packages the chart FROM
+# THE TAGGED COMMIT, regenerates the Helm-repo index, and pushes docs/charts/
+# to main. GitHub Pages serves it at magertron.com/charts about a minute later.
+#
+# Manual run (workflow_dispatch): give the tag, e.g. chart-v4.4.73. It is
+# checked exactly like a pushed tag. Use it to retry a publish that failed.
 on:
   push:
-    branches: [main]
-    paths:
-      - 'helm/orchestrator/Chart.yaml'
+    tags:
+      - 'chart-v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The chart-v<version> tag to publish (e.g. chart-v4.4.73)'
+        required: true
+        type: string
+
+# One publish at a time: two runs regenerating index.yaml would race on main.
+concurrency:
+  group: release-chart
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -22,9 +38,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Check out repo
+      # main, not the tag: the published chart and index are committed to main.
+      # The chart itself is taken from the tagged commit below.
+      - name: Check out main
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Helm
@@ -32,21 +51,69 @@ jobs:
         with:
           version: v3.14.0
 
-      - name: Read chart version
+      - name: Verify the tag
         id: chart
+        env:
+          # Through env, never ${{ }} inside the script: the input is user text.
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
-          VERSION=$(grep '^version:' helm/orchestrator/Chart.yaml | awk '{print $2}' | tr -d '"')
-          APP_VERSION=$(grep '^appVersion:' helm/orchestrator/Chart.yaml | awk '{print $2}' | tr -d '"')
-          echo "version=$VERSION"         >> "$GITHUB_OUTPUT"
-          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Chart version detected: $VERSION (appVersion $APP_VERSION)"
+          set -euo pipefail
+          refuse() { echo "::error title=Not published::$*"; echo "REFUSED: $*" >&2; exit 1; }
 
-      - name: Package chart
+          [[ "$TAG" =~ ^chart-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] \
+            || refuse "'$TAG' is not a chart-v<major>.<minor>.<patch> tag."
+          VERSION="${BASH_REMATCH[1]}"
+
+          git fetch --quiet --force origin "+refs/tags/${TAG}:refs/tags/${TAG}" \
+            || refuse "tag $TAG does not exist in this repo."
+          COMMIT="$(git rev-parse --verify --quiet "refs/tags/${TAG}^{commit}")" \
+            || refuse "tag $TAG does not point at a commit."
+
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$COMMIT" origin/main \
+            || refuse "tag $TAG is at ${COMMIT:0:12}, which is not on main. Only reviewed commits on main are published."
+
+          CHART_YAML="$(git show "${COMMIT}:helm/orchestrator/Chart.yaml" 2>/dev/null)" \
+            || refuse "helm/orchestrator/Chart.yaml does not exist at ${COMMIT:0:12}."
+          field() { sed -nE "s/^$1:[[:space:]]*[\"']?([^\"' ]*)[\"']?[[:space:]]*\$/\1/p" <<<"$CHART_YAML" | head -n1; }
+          CHART_VERSION="$(field version)"
+          APP_VERSION="$(field appVersion)"
+          CHART_NAME="$(field name)"
+          [ -n "$CHART_NAME" ] || refuse "Chart.yaml at ${COMMIT:0:12} has no name."
+          [ "$CHART_VERSION" = "$VERSION" ] \
+            || refuse "Chart.yaml at ${COMMIT:0:12} says version ${CHART_VERSION:-<none>}, but the tag is $TAG."
+          [ "$APP_VERSION" = "$VERSION" ] \
+            || refuse "Chart.yaml at ${COMMIT:0:12} says appVersion ${APP_VERSION:-<none>}, but the tag is $TAG."
+
+          # A published version is never replaced: re-packaging would change its
+          # .tgz under customers who already pinned it.
+          if [ -f "docs/charts/${CHART_NAME}-${VERSION}.tgz" ]; then
+            echo "::notice title=Already published::${CHART_NAME}-${VERSION}.tgz is already in docs/charts. Nothing to do."
+            echo "published=already" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=new" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "tag=$TAG"         >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT"   >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Verified: $TAG at ${COMMIT:0:12} is on main; Chart.yaml version and appVersion are $VERSION."
+
+      - name: Package chart from the tagged commit
+        if: steps.chart.outputs.published == 'new'
+        env:
+          COMMIT: ${{ steps.chart.outputs.commit }}
         run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/tagged"
+          rm -rf "$SRC" && mkdir -p "$SRC"
+          git archive "$COMMIT" helm/orchestrator | tar -x -C "$SRC"
+          helm lint "$SRC/helm/orchestrator"
           mkdir -p docs/charts
-          helm package helm/orchestrator -d docs/charts/
+          helm package "$SRC/helm/orchestrator" -d docs/charts/
 
       - name: Regenerate Helm repo index
+        if: steps.chart.outputs.published == 'new'
         # --merge keeps history of older versions in the index so customers
         # pinned to a specific chart version can still install it.
         run: |
@@ -55,33 +122,49 @@ jobs:
             --merge docs/charts/index.yaml
 
       - name: Commit and push
+        if: steps.chart.outputs.published == 'new'
+        env:
+          TAG: ${{ steps.chart.outputs.tag }}
+          VERSION: ${{ steps.chart.outputs.version }}
+          COMMIT: ${{ steps.chart.outputs.commit }}
         run: |
+          set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git add docs/charts/
-
-          # Skip the commit if nothing changed — happens when the workflow
-          # is manually re-run without a chart version bump.
           if git diff --cached --quiet; then
             echo "No chart changes to commit."
             exit 0
           fi
 
-          git commit -m "chart: publish v${{ steps.chart.outputs.version }} (appVersion ${{ steps.chart.outputs.app_version }})"
-          git push
+          git commit -m "chart: publish v${VERSION} (from ${TAG}, ${COMMIT:0:12})"
+          git push origin HEAD:main
 
       - name: Summary
+        env:
+          TAG: ${{ steps.chart.outputs.tag }}
+          VERSION: ${{ steps.chart.outputs.version }}
+          COMMIT: ${{ steps.chart.outputs.commit }}
+          PUBLISHED: ${{ steps.chart.outputs.published }}
         run: |
-          echo "### Helm chart published" >> "$GITHUB_STEP_SUMMARY"
-          echo ""                          >> "$GITHUB_STEP_SUMMARY"
-          echo "- Chart version: \`${{ steps.chart.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- App version:   \`${{ steps.chart.outputs.app_version }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Repo URL:      https://magertron.com/charts" >> "$GITHUB_STEP_SUMMARY"
-          echo ""                          >> "$GITHUB_STEP_SUMMARY"
-          echo "Install:"                  >> "$GITHUB_STEP_SUMMARY"
-          echo '```bash'                   >> "$GITHUB_STEP_SUMMARY"
-          echo "helm repo add magertron https://magertron.com/charts" >> "$GITHUB_STEP_SUMMARY"
-          echo "helm repo update"          >> "$GITHUB_STEP_SUMMARY"
-          echo "helm install magertron magertron/orchestrator" >> "$GITHUB_STEP_SUMMARY"
-          echo '```'                       >> "$GITHUB_STEP_SUMMARY"
+          {
+            if [ "$PUBLISHED" = "already" ]; then
+              echo "### Helm chart ${VERSION} was already published"
+              echo ""
+              echo "Nothing changed. Tag \`${TAG}\` at \`${COMMIT:0:12}\`."
+            else
+              echo "### Helm chart published"
+              echo ""
+              echo "- Tag:           \`${TAG}\` at \`${COMMIT:0:12}\`"
+              echo "- Chart version: \`${VERSION}\` (appVersion \`${VERSION}\`)"
+              echo "- Repo URL:      https://magertron.com/charts"
+              echo ""
+              echo "Install:"
+              echo '```bash'
+              echo "helm repo add magertron https://magertron.com/charts"
+              echo "helm repo update"
+              echo "helm install magertron magertron/orchestrator"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
