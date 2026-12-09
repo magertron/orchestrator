@@ -615,6 +615,12 @@ body { overflow-x: clip; }
       <div class="idp-row"><dt>On each span</dt><dd>The kind of traffic, the decision and its reason, the tool, and the agent and the person it acts for. The identity tags can be switched off.</dd></div>
       <div class="idp-row"><dt>Joins your traces</dt><dd>An incoming W3C <code>traceparent</code> is continued and passed on, so gateway spans sit inside your agent&#8217;s own trace.</dd></div>
     </dl>
+    <figure style="margin:32px 0 0">
+      <img src="img/otel-netops-trace.png" width="1683" height="1185" loading="lazy"
+        alt="Grafana showing one trace for a network incident: a fibre cut, a diagnostic agent, an operator agent acting for an engineer, and an executor applying the fix, with each Magertron gateway decision as a span."
+        style="display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:12px">
+      <figcaption style="margin-top:10px;font-size:14px;color:var(--text-secondary);line-height:1.5">One network incident, one trace in Grafana: the fibre cut, every agent&#8217;s call and the fix.</figcaption>
+    </figure>
   </div>
 </section>
 <section class="content">
