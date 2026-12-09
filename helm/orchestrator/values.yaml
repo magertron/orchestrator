@@ -1959,17 +1959,13 @@ drift:
     #
     # Leave empty only if the probe SA really does live in the default org.
     #
-    # NOTE: currently set to the DEFAULT organization. The probe SA was moved
-    # there deliberately — it is platform infrastructure, not a tenant's agent,
-    # and it probes every server across every namespace. Scoping a fleet-wide
-    # daemon to one tenant is a category error, and it also kept the SA out of
-    # the delegated-authorize picker (which lists accounts for the current org).
-    #
-    # Namespaces are Magertron's real multi-tenancy axis; organizations carry
-    # no authorization weight. If organizations collapse to a single "default"
-    # per install as planned, this value becomes the only one that exists and
-    # the setting stops being a decision anyone has to make.
-    saOrgId: "f5cf7515-320b-4962-a635-7caeb52855ca"
+    # EMPTY = this install's 'default' organization, which is where the orchestrator's
+    # seeding creates the probe account (4.4.74+). Do NOT put an organization id here
+    # unless that organization exists on THIS install: ids are gen_random_uuid() per
+    # install. Charts up to 4.4.73 pinned the dev install's default-org id, which exists
+    # nowhere else, so every other install's prober searched a missing org and never ran.
+    # From 4.4.74 the prober falls back to the default org if this names a missing one.
+    saOrgId: ""
 
   # ── Probe cadence ──────────────────────────────────────────────────────────
   # How often each KIND of governed surface is re-introspected, in seconds.
