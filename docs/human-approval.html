@@ -629,13 +629,13 @@ body { overflow-x: clip; }
     <p style="font-size: 16px; line-height: 1.6;">Every step below is how the Magertron&#8482; AI orchestrator behaves today.</p>
     </div>
     <dl class="idp-list">
-      <div class="idp-row"><dt><span class="step-n">1</span>A rule matches</dt><dd>A rule you set says <em>hold</em>: for a tool, for what the call contains, or from your own policy engine.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">2</span>The call is held</dt><dd>It doesn&#8217;t run. The agent is told at once that the call is waiting for approval, by whom, with a hold id.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">3</span>Named approvers</dt><dd>Up to 20 people named in the rule or policy. If none are named, anyone allowed to deploy servers in that namespace. Approvers can be alerted by webhook, Slack included.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">4</span>No self-approval</dt><dd>The person the agent acts for can&#8217;t decide it, and neither can the agent. No admin override.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">5</span>Timeout</dt><dd>A hold expires after 15 minutes by default. An expired hold can&#8217;t be approved.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">6</span>Approve or decline</dt><dd>Approved: the agent sends the same request again and it runs, once. Declined: the agent is refused, with the approver&#8217;s name and note.</dd></div>
-      <div class="idp-row"><dt><span class="step-n">7</span>On the record</dt><dd>The held call, the decision (who, when, note) and the released call are in the append-only audit log. The calls carry their turn, so they appear in that turn&#8217;s <a href="traceability.html#authority-record">signed authority record</a>.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">1</span>A rule matches</dt><dd>Your rule or policy says <em>hold</em>.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">2</span>The call is held</dt><dd>It doesn&#8217;t run. The agent gets a hold id.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">3</span>Named approvers</dt><dd>Up to 20 people, alerted by webhook or Slack.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">4</span>No self-approval</dt><dd>Not the person it acts for, not the agent. No admin override.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">5</span>Timeout</dt><dd>Expires after 15 minutes by default.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">6</span>Approve or decline</dt><dd>Approved runs once. Declined is refused, with a note.</dd></div>
+      <div class="idp-row"><dt><span class="step-n">7</span>On the record</dt><dd>In the audit log and the <a href="traceability.html#authority-record">signed authority record</a>.</dd></div>
     </dl>
     <figure class="shot lc-shot">
       <div class="shot-frame">
