@@ -605,11 +605,29 @@ body { overflow-x: clip; }
       .idp-row dd code { font-size: 13px; }
       @media (max-width: 640px) { .idp-row { grid-template-columns: 1fr; gap: 4px; } }
       .step-n { display: inline-block; min-width: 22px; color: var(--accent-text); }
+      .shot-frame { border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+        box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+      .shot-frame img { display: block; width: 100%; height: auto; border: 0; }
+      .shot figcaption { font-size: 14px; color: var(--text-secondary); margin-top: 10px; text-align: center; }
+      .lc-grid { display: grid; grid-template-columns: 3fr 2fr; column-gap: 36px;
+        grid-template-areas: "head head" "steps shot"; }
+      .lc-head { grid-area: head; }
+      .lc-grid .idp-list { grid-area: steps; }
+      .lc-grid .idp-row { grid-template-columns: 150px 1fr; }
+      .lc-shot { grid-area: shot; align-self: start; margin: 22px 0 0; max-width: 363px; }
+      @media (max-width: 860px) {
+        .lc-grid { grid-template-columns: 1fr; grid-template-areas: "head" "steps" "shot"; }
+        .lc-shot { margin: 32px auto 0; width: 100%; }
+      }
+      @media (max-width: 640px) { .lc-grid .idp-row { grid-template-columns: 1fr; } }
     </style>
     <div class="sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.4 1.7"/></g></svg></div>
+    <div class="lc-grid">
+    <div class="lc-head">
     <div class="section-eyebrow">The lifecycle</div>
     <h2>Held until a person says yes.</h2>
     <p style="font-size: 16px; line-height: 1.6;">Every step below is how the Magertron&#8482; AI orchestrator behaves today.</p>
+    </div>
     <dl class="idp-list">
       <div class="idp-row"><dt><span class="step-n">1</span>A rule matches</dt><dd>A rule you set says <em>hold</em>: for a tool, for what the call contains, or from your own policy engine.</dd></div>
       <div class="idp-row"><dt><span class="step-n">2</span>The call is held</dt><dd>It doesn&#8217;t run. The agent is told at once that the call is waiting for approval, by whom, with a hold id.</dd></div>
@@ -619,6 +637,13 @@ body { overflow-x: clip; }
       <div class="idp-row"><dt><span class="step-n">6</span>Approve or decline</dt><dd>Approved: the agent sends the same request again and it runs, once. Declined: the agent is refused, with the approver&#8217;s name and note.</dd></div>
       <div class="idp-row"><dt><span class="step-n">7</span>On the record</dt><dd>The held call, the decision (who, when, note) and the released call are in the append-only audit log. The calls carry their turn, so they appear in that turn&#8217;s <a href="traceability.html#authority-record">signed authority record</a>.</dd></div>
     </dl>
+    <figure class="shot lc-shot">
+      <div class="shot-frame">
+        <img src="img/assistant-proposal.png" alt="The Magertron&#8482; Assistant, asked to raise the monthly budget cap on tidewater-slips to $400, proposes &#8220;Set the spend limit on tidewater/tidewater-slips to $400.00&#8221; with an Apply button" width="363" height="360" loading="lazy">
+      </div>
+      <figcaption>Recorded as proposed by the Assistant, applied by you.</figcaption>
+    </figure>
+    </div>
   </div>
 </section>
 <section class="content">
@@ -631,22 +656,11 @@ body { overflow-x: clip; }
       <div class="idp-row"><dt>Used once</dt><dd>The approval is spent when the call runs. Sending it again opens a new hold.</dd></div>
       <div class="idp-row"><dt>Checked again</dt><dd>On the retry, your rules are checked again before the call is released.</dd></div>
     </dl>
-  </div>
-</section>
-<section class="content">
-  <div class="container" style="max-width:856px">
-    <h2>The Assistant proposes. You apply.</h2>
-    <figure style="margin:28px auto 0;max-width:363px">
-      <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
-        <img src="img/assistant-proposal.png" alt="The Magertron&#8482; Assistant, asked to raise the monthly budget cap on tidewater-slips to $400, proposes &#8220;Set the spend limit on tidewater/tidewater-slips to $400.00&#8221; with an Apply button" width="363" height="360" loading="lazy" style="display:block;width:100%;height:auto;border:0">
+    <figure class="shot" style="margin:28px 0 0">
+      <div class="shot-frame">
+        <img src="img/cap-enforced.png" alt="The tidewater-slips vendor row expanded, showing a limit of $400.00 and &#8220;Blocks new calls at $400.00&#8221;" width="887" height="320" loading="lazy">
       </div>
-      <figcaption style="font-size:14px;color:var(--text-secondary);margin-top:10px;text-align:center">Recorded as proposed by the Assistant, applied by you.</figcaption>
-    </figure>
-    <figure style="margin:32px 0 0">
-      <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
-        <img src="img/cap-enforced.png" alt="The tidewater-slips vendor row expanded, showing a limit of $400.00 and &#8220;Blocks new calls at $400.00&#8221;" width="887" height="320" loading="lazy" style="display:block;width:100%;height:auto;border:0">
-      </div>
-      <figcaption style="font-size:14px;color:var(--text-secondary);margin-top:10px;text-align:center">The limit holds. New calls stop at $400.</figcaption>
+      <figcaption>The limit holds. New calls stop at $400.</figcaption>
     </figure>
   </div>
 </section>
