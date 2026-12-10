@@ -2,8 +2,8 @@ apiVersion: v2
 name: mcp-orchestrator
 description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
 type: application
-version: 4.4.77
-appVersion: "4.4.77"
+version: 4.4.78
+appVersion: "4.4.78"
 keywords:
   - mcp
   - model-context-protocol
