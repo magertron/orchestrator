@@ -638,6 +638,12 @@ body { overflow-x: clip; }
       <div class="idp-row"><dt>Append-only</dt><dd>Rows can&#8217;t be changed. They are removed only by the retention you set.</dd></div>
       <div class="idp-row"><dt>Prompts</dt><dd>Optional and off by default. When on, the person&#8217;s prompt is kept once per turn, apart from the audit log.</dd></div>
     </dl>
+    <figure style="margin:32px 0 0">
+      <img src="img/authority-record.png" width="1377" height="1179" loading="lazy"
+        alt="The Magertron audit log grouped by prompt, with one turn's authority record open: the roles and permissions in force at that moment, each with its content hash and the time it took effect."
+        style="display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:12px">
+      <figcaption style="margin-top:10px;font-size:14px;color:var(--text-secondary);line-height:1.5">One turn in the audit log, and the authority record behind it: the roles in force at that moment.</figcaption>
+    </figure>
   </div>
 </section>
 <section class="content" id="authority-record">
