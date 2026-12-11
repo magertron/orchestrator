@@ -132,6 +132,26 @@ spec:
             - name: MCP_AUDIT_CAPTURE_HEADERS
               value: {{ .Values.auditCaptureHeaders | default "none" | quote }}
             {{- end }}
+            {{- $ac := .Values.auditCheckpoints | default dict }}
+            {{- $tsa := $ac.tsa | default dict }}
+            # Signed audit checkpoints (values.yaml: auditCheckpoints).
+            - name: MCP_AUDIT_CHECKPOINT_SECONDS
+              value: {{ if hasKey $ac "intervalSeconds" }}{{ $ac.intervalSeconds | quote }}{{ else }}"60"{{ end }}
+            - name: MCP_AUDIT_CHECKPOINT_LAG_SECONDS
+              value: {{ $ac.lagSeconds | default 30 | quote }}
+            {{- with $tsa.urls }}
+            # Outside timestamps: the customer's opt-in (off when empty).
+            - name: MCP_TSA_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if $tsa.caConfigMap }}
+            - name: MCP_TSA_CA_FILE
+              value: /etc/mcp/tsa/ca.pem
+            {{- end }}
+            {{- with .Values.auditArgumentsNamespaces }}
+            - name: MCP_AUDIT_ARGUMENTS_NAMESPACES
+              value: {{ . | quote }}
+            {{- end }}
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:
@@ -720,6 +740,11 @@ spec:
             - name: config
               mountPath: /etc/mcp
               readOnly: true
+            {{- if ((.Values.auditCheckpoints | default dict).tsa | default dict).caConfigMap }}
+            - name: tsa-ca
+              mountPath: /etc/mcp/tsa
+              readOnly: true
+            {{- end }}
             # ── v1.7 close-out: SchemaGuard belt-and-suspenders ──────────
             # Mounts the chart's postgres-init ConfigMap into the orchestrator
             # pod so SchemaGuard::ensure_schema() can read it on every startup.
@@ -943,6 +968,13 @@ spec:
         - name: config
           configMap:
             name: {{ include "mcp.fullname" . }}-config
+        {{- with ((.Values.auditCheckpoints | default dict).tsa | default dict).caConfigMap }}
+        - name: tsa-ca
+          configMap:
+            name: {{ . }}
+            items:
+              - { key: ca.pem, path: ca.pem }
+        {{- end }}
         {{- if (.Values.postgresql.tls | default dict).enabled }}
         # postgresql.tls: the CA that signed the Postgres server certificates.
         - name: postgres-ca

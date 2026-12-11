@@ -432,6 +432,72 @@ data:
         BEFORE UPDATE OR DELETE ON audit_events
         FOR EACH ROW EXECUTE FUNCTION audit_events_immutable();
 
+    -- ── Signed audit checkpoints (2026-12-11) ─────────────────────────────────
+    -- What and why: mcp-platform-private include/mcp/audit_checkpoint.hpp. The same
+    -- SQL is in src/core/db_client_checkpoints.cpp (the leader runs it too). Change both.
+    --
+    -- audit_events.seq: one number per row from one sequence, CACHE 1 (numbers in insert
+    -- order across connections). Added WITHOUT a default first, so it is instant on any
+    -- size of table (rows written before it keep NULL and are not covered by any
+    -- checkpoint); the default then applies to new rows only. The BRIN index on seq is
+    -- built by the orchestrator leader CONCURRENTLY, partition by partition, never here:
+    -- building it here would block audit inserts on a large table.
+    --
+    -- audit_checkpoints / audit_checkpoint_timestamps: append-only (UPDATE, DELETE and
+    -- TRUNCATE refused, no exception path: retention never prunes them).
+    CREATE SEQUENCE IF NOT EXISTS audit_events_seq AS bigint CACHE 1;
+    ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS seq bigint;
+    ALTER TABLE audit_events ALTER COLUMN seq SET DEFAULT nextval('audit_events_seq');
+
+    CREATE TABLE IF NOT EXISTS audit_checkpoints (
+        no              bigint      PRIMARY KEY,
+        first_seq       bigint      NOT NULL,
+        last_seq        bigint      NOT NULL,
+        row_count       bigint      NOT NULL,
+        min_ts          timestamptz,
+        max_ts          timestamptz,
+        body            text        NOT NULL,
+        hash            text        NOT NULL UNIQUE,
+        prev_hash       text        NOT NULL,
+        signature       text        NOT NULL DEFAULT '',
+        key_id          text        NOT NULL DEFAULT '',
+        public_key_pem  text        NOT NULL DEFAULT '',
+        fields          jsonb       NOT NULL,
+        entries         jsonb       NOT NULL,
+        created_at      timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS audit_checkpoints_created_idx ON audit_checkpoints (created_at);
+    CREATE INDEX IF NOT EXISTS audit_checkpoints_ts_idx ON audit_checkpoints (min_ts, max_ts);
+
+    CREATE TABLE IF NOT EXISTS audit_checkpoint_timestamps (
+        no          bigint      NOT NULL REFERENCES audit_checkpoints (no),
+        hash        text        NOT NULL,
+        tsa_url     text        NOT NULL,
+        token       bytea       NOT NULL,
+        gen_time    text        NOT NULL,
+        created_at  timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (no, tsa_url)
+    );
+
+    CREATE OR REPLACE FUNCTION audit_checkpoints_immutable() RETURNS TRIGGER AS $$
+    BEGIN
+        RAISE EXCEPTION '% is append-only: % denied', TG_TABLE_NAME, TG_OP;
+    END;
+    $$ LANGUAGE plpgsql;
+    DROP TRIGGER IF EXISTS audit_checkpoints_immutable_trg ON audit_checkpoints;
+    CREATE TRIGGER audit_checkpoints_immutable_trg BEFORE UPDATE OR DELETE ON audit_checkpoints
+        FOR EACH ROW EXECUTE FUNCTION audit_checkpoints_immutable();
+    DROP TRIGGER IF EXISTS audit_checkpoints_truncate_trg ON audit_checkpoints;
+    CREATE TRIGGER audit_checkpoints_truncate_trg BEFORE TRUNCATE ON audit_checkpoints
+        FOR EACH STATEMENT EXECUTE FUNCTION audit_checkpoints_immutable();
+    DROP TRIGGER IF EXISTS audit_checkpoint_timestamps_immutable_trg ON audit_checkpoint_timestamps;
+    CREATE TRIGGER audit_checkpoint_timestamps_immutable_trg BEFORE UPDATE OR DELETE ON audit_checkpoint_timestamps
+        FOR EACH ROW EXECUTE FUNCTION audit_checkpoints_immutable();
+    DROP TRIGGER IF EXISTS audit_checkpoint_timestamps_truncate_trg ON audit_checkpoint_timestamps;
+    CREATE TRIGGER audit_checkpoint_timestamps_truncate_trg BEFORE TRUNCATE ON audit_checkpoint_timestamps
+        FOR EACH STATEMENT EXECUTE FUNCTION audit_checkpoints_immutable();
+
+
     -- ── Deployed Servers ───────────────────────────────────────────────────────
     CREATE TABLE IF NOT EXISTS deployed_servers (
         id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

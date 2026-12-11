@@ -2590,6 +2590,30 @@ merchantKeyHeaders: ""
 # restart. (MCP_AUDIT_CAPTURE_HEADERS; binary default: x-hold-mission,x-hold-attempt)
 auditCaptureHeaders: "x-hold-mission,x-hold-attempt,x-decision-id,x-decision-attempt,idempotency-key"
 
+# ── Signed audit checkpoints (2026-12-11) ───────────────────────────────────
+# The orchestrator leader seals audit_events into signed, chained checkpoints off the
+# write path, so an evidence export can prove a period is complete and its records
+# were fixed when written. Signed with the evidence key (MCP_EVIDENCE_PRIVATE_KEY).
+auditCheckpoints:
+  intervalSeconds: 60     # MCP_AUDIT_CHECKPOINT_SECONDS; 0 = off
+  lagSeconds: 30          # MCP_AUDIT_CHECKPOINT_LAG_SECONDS: in-flight inserts are not sealed as gaps
+  # Outside (RFC 3161) timestamps of each checkpoint's hash. OFF unless urls is set:
+  # a self-hosted Magertron never phones home, so this is the customer's explicit
+  # opt-in. Comma-separated, tried in order. A free public TSA such as
+  # https://freetsa.org/tsr works; a commercial or in-house TSA is better for audits.
+  # Each attempt sends only a 32-byte hash. HTTPS_PROXY/NO_PROXY on the pod apply.
+  # A failure never blocks a checkpoint: it stays "timestamp pending" and is retried.
+  tsa:
+    urls: ""              # MCP_TSA_URL
+    # ConfigMap holding ca.pem: the TSA's CA chain. Lets the orchestrator check each
+    # token, and goes into every export so `openssl ts -verify` works offline.
+    caConfigMap: ""       # MCP_TSA_CA_FILE=/etc/mcp/tsa/ca.pem
+
+# Namespaces whose tool calls keep their arguments on the audit row (PII-redacted),
+# comma-separated, "*" = all. Every tool call records arguments_sha256 regardless.
+# (MCP_AUDIT_ARGUMENTS_NAMESPACES; empty = hashes only)
+auditArgumentsNamespaces: ""
+
 # ── Audit retention (2026-11-03) ────────────────────────────────────────────
 # Rendered into the orchestrator's config.yaml (templates/configmap.yaml).
 # A policy listed here REPLACES the code default for that table; one left out
