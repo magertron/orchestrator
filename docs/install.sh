@@ -1004,7 +1004,22 @@ if ! helm repo list 2>/dev/null | grep -q "^${HELM_REPO_NAME}\b"; then
     exit 1
 fi
 echo "  repo $HELM_REPO_NAME is configured"
-helm repo update "$HELM_REPO_NAME" >/dev/null
+# Reading the repo index can be slow (GitHub Pages; a 23 MB dev index once took
+# 112 s), and helm's default is 2 m: allow 5 m and try 3 times before giving up.
+HELM_REPO_TIMEOUT="${HELM_REPO_TIMEOUT:-5m}"
+for try in 1 2 3; do
+    if helm repo update "$HELM_REPO_NAME" --timeout "$HELM_REPO_TIMEOUT" >/dev/null 2>helm-repo-update.err; then
+        break
+    fi
+    if [ "$try" = 3 ]; then
+        echo "ERROR: helm repo update $HELM_REPO_NAME failed 3 times:" >&2
+        tail -3 helm-repo-update.err | sed 's/^/    /' >&2
+        exit 1
+    fi
+    echo "  repo update failed (try $try of 3): $(tail -1 helm-repo-update.err) - retrying in $((try * 10)) s"
+    sleep $((try * 10))
+done
+rm -f helm-repo-update.err
 echo "  repo cache updated"
 
 # ─── Node labeling (opt-in via --label-nodes) ────────────────────────────────
@@ -2001,6 +2016,7 @@ fi
 # Wrapper function so we can pass it to spinner.
 do_helm_install() {
     helm install "$RELEASE_NAME" "${HELM_REPO_NAME}/mcp-orchestrator" \
+        --timeout "${HELM_TIMEOUT:-10m}" \
         "${HELM_VALUES[@]}" \
         > install.out 2>&1
 }
