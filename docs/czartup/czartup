@@ -138,6 +138,26 @@ def banner():
     print(file=sys.stderr)
 
 
+# Why no `resource=` (RFC 8707) on the authorize, code and refresh requests:
+# Czartup acts as you on Magertron's REST API (it checks you can manage roles, then sets up
+# roles, servers and policies as you). Since 2026-12-08 Magertron binds a token issued for a
+# resource to that one MCP server, and the REST API refuses it (401 "session has expired").
+# Without `resource=` the token is Magertron's normal one: the REST API accepts it, and the
+# gateway accepts it on the Czartup route while MCP_ACCEPT_LEGACY_MCP_AUDIENCE is on.
+# A refresh that sent `resource=` would narrow the grant to the server again, so none does.
+
+def bound_to_one_server(token):
+    """True for a token whose aud names one MCP server (<url>/mcp/<ns>/<server>): issued with
+    resource=, before this CLI stopped asking for it. Display-only decode; Magertron judges."""
+    try:
+        part = token.split(".")[1]
+        aud = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))).get("aud")
+    except Exception:  # noqa: BLE001
+        return False
+    auds = aud if isinstance(aud, list) else [aud]
+    return any(isinstance(a, str) and re.search(r"/mcp/[^/]+(/[^/]+)?/?$", a) for a in auds)
+
+
 def login(base):
     banner()
     c = load()
@@ -190,7 +210,7 @@ def login(base):
     url = asm["authorization_endpoint"] + "?" + urllib.parse.urlencode({
         "response_type": "code", "client_id": client_id, "redirect_uri": redirect, "state": state,
         "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("="),
-        "code_challenge_method": "S256", "resource": mcp_url})
+        "code_challenge_method": "S256"})
     print(f"Opening your browser to sign in to {base} ...")
     print(f"If it does not open, go to:\n  {url}")
     webbrowser.open(url)
@@ -205,7 +225,7 @@ def login(base):
 
     st, _, raw = fetch("POST", asm["token_endpoint"], {
         "grant_type": "authorization_code", "code": got["code"], "redirect_uri": redirect,
-        "client_id": client_id, "code_verifier": verifier, "resource": mcp_url}, form=True)
+        "client_id": client_id, "code_verifier": verifier}, form=True)
     if st != 200:
         sys.exit(f"could not finish sign-in (HTTP {st}): {raw[:200].decode('utf-8', 'replace')}")
     tok = json.loads(raw)
@@ -234,11 +254,14 @@ def access():
     c = load()
     if not c.get("access_token"):
         sys.exit("not signed in - run: czartup login https://your-magertron")
+    if bound_to_one_server(c["access_token"]):
+        sys.exit("this sign-in only works on the Czartup MCP route, and Czartup needs to act as you on "
+                 f"Magertron - sign in again: czartup login {c.get('base') or 'https://your-magertron'}")
     if time.time() > c.get("expires_at", 0) - 60:
         if not c.get("refresh_token"):
             sys.exit("your sign-in has ended - run: czartup login")
         st, _, raw = fetch("POST", c["token_endpoint"], {"grant_type": "refresh_token", "refresh_token": c["refresh_token"],
-                                                      "client_id": c["client_id"], "resource": c["mcp_url"]}, form=True)
+                                                      "client_id": c["client_id"]}, form=True)
         if st != 200:
             sys.exit("your sign-in has ended - run: czartup login")
         tok = json.loads(raw)
@@ -265,7 +288,11 @@ def rpc(url, token, method, params=None, notify=False):
     if hdr and hdr.get("Mcp-Session-Id"):
         _S["session"] = hdr.get("Mcp-Session-Id")
     if st == 401:
-        sys.exit("Czartup says your sign-in has ended (401) - run: czartup login")
+        try:
+            why = json.loads(raw or b"{}").get("error") or ""
+        except (ValueError, AttributeError):
+            why = ""
+        sys.exit("Czartup says your sign-in has ended (401)" + (f": {why}" if why else "") + " - run: czartup login")
     if st == 403:
         why = raw[:300].decode("utf-8", "replace")
         if "tool-approval" in why:
