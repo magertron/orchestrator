@@ -13,7 +13,8 @@
   czartup status NAME                   where it stands, and the next step
   czartup setup NAME                    preview: what setup would change (changes nothing)
   czartup setup NAME --yes              make those changes (needs a Magertron admin)
-  czartup verify NAME                   prove it against the live platform (read-only)
+  czartup verify NAME [--dir DIR]       prove it against the live platform (read-only); also warns when the
+                                        app's code (DIR, default: here) decides admin or staff from a list of usernames
   czartup build NAME [--dir DIR]        write the hand-over pack into DIR (default: here)
   czartup update NAME [--dir DIR]       the same: write the latest pack over the old one
   czartup icon NAME FILE.png [--server S]   give the app (or one server) its icon
@@ -344,6 +345,92 @@ def flag(args, name):
     return False
 
 
+# ---------- apps decide by role, never by a list of usernames (0.2.149) ----------
+# The partner portal decided its admins from ADMIN_USERS=curtismager,simonmager in .env: nobody in Czartup or
+# Magertron could see, change or audit that. Verify looks for such a list in the app's own code - cheaply: names
+# like ADMIN_USERS / STAFF_EMAILS / ADMINS set to a list, or read from the environment. Tests are left out.
+
+ALLOW_NAME = re.compile(r"^(?:[A-Z0-9]+_)*(?:(?:ADMIN|STAFF|SUPERUSER|MANAGER|APPROVER|OPERATOR|MODERATOR|OWNER)S?_"
+                        r"(?:USERS?|USERNAMES?|EMAILS?|IDS?|LIST|ALLOWLIST|WHITELIST)|ADMINS|SUPERUSERS|STAFF|MODERATORS)$")
+ALLOW_SET = re.compile(r"^\s*(?:export\s+|const\s+|let\s+|var\s+|final\s+)?([A-Z][A-Z0-9_]*)\s*(?::[^=]*)?[=:]\s*(.+?)\s*;?\s*$")
+ALLOW_READ = re.compile(r"""(?:environ(?:\.get)?\s*[\[(]\s*|getenv\s*\(\s*|\benv\s*\(\s*|process\.env\.|process\.env\[\s*)["']?([A-Z][A-Z0-9_]*)""")
+ALLOW_SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", ".next", "vendor", "tests", "test",
+                   "__tests__", "spec", "specs", ".specify"}
+ALLOW_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rb", ".java", ".cs", ".php", ".env", ".example",
+             ".sample", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".json", ".properties"}
+
+
+def _a_list(v):
+    """Does this value look like usernames or emails (not true/false, a number, a URL or an empty value)?"""
+    v = v.strip().strip("'\"")
+    if v.startswith(("{", "[", "(", "set(", "new Set(")):
+        return bool(re.search(r"""["'][\w.+@-]+["']""", v))
+    if not v or v.lower() in ("true", "false", "none", "null", "yes", "no") or re.fullmatch(r"[\d.]+", v) or "://" in v:
+        return False
+    if v.startswith(("env(", "os.", "process.", "getenv", "$")):
+        return False
+    return bool(re.fullmatch(r"[\w.+@-]+(\s*,\s*[\w.+@-]+)*,?", v))
+
+
+def find_allow_lists(text, path=""):
+    """[(line, NAME, how)] in one file: NAME=a,b set to usernames, or NAME read from the environment."""
+    out, seen = [], set()
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith(("#", "//")):
+            continue
+        m = ALLOW_SET.match(line)
+        if m and ALLOW_NAME.match(m.group(1)) and _a_list(m.group(2)) and m.group(1) not in seen:
+            seen.add(m.group(1))
+            out.append((n, m.group(1), "lists usernames"))
+            continue
+        for r in ALLOW_READ.finditer(line):
+            if ALLOW_NAME.match(r.group(1)) and r.group(1) not in seen:
+                seen.add(r.group(1))
+                out.append((n, r.group(1), "is read from the environment"))
+    return out
+
+
+def scan_allow_lists(root, limit=3000):
+    """[(relative path, line, NAME, how)] across the app's repository, tests left out."""
+    root, out, n = pathlib.Path(root), [], 0
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in ALLOW_SKIP_DIRS)
+        for f in sorted(files):
+            p = pathlib.Path(dirpath) / f
+            if not (p.suffix in ALLOW_EXT or f.startswith(".env")) or re.match(r"(test_.*|.*_test\.\w+|.*\.(test|spec)\.\w+)$", f):
+                continue
+            n += 1
+            if n > limit:
+                return out
+            try:
+                if p.stat().st_size > 256 * 1024:
+                    continue
+                text = p.read_text(errors="replace")
+            except OSError:
+                continue
+            out += [(str(p.relative_to(root)), ln, name, how) for ln, name, how in find_allow_lists(text, f)]
+    return out
+
+
+def allow_list_lines(name, folder=None):
+    """The ⚠️ lines for czartup verify: here, only when this folder is the app's (its czarter.yaml names it)."""
+    if folder is None:
+        cz = pathlib.Path("czarter.yaml")
+        if not cz.exists() or not re.search(r"(?m)^\s+name:\s*['\"]?" + re.escape(name) + r"['\"]?\s*$", cz.read_text(errors="replace")):
+            return []
+        folder = "."
+    hits = scan_allow_lists(folder)
+    if not hits:
+        return [f"✅ roles: no list of usernames decides admin or staff in {folder}"]
+    names = sorted({h[2] for h in hits})
+    lines = [f"⚠️ roles: {', '.join(names)} - the app decides admin or staff from a list of usernames. Decide from the "
+             "person's Magertron role instead (AGENTS.md: Roles decide, never a list of usernames)."]
+    lines += [f"   {path}:{ln} {nm} {how}" for path, ln, nm, how in hits[:10]]
+    if len(hits) > 10:
+        lines.append(f"   ... and {len(hits) - 10} more")
+    return lines
+
+
 def need(args, n, what):
     if len(args) < n:
         sys.exit(f"usage: czartup {what}")
@@ -400,7 +487,9 @@ IDE_COMMANDS = {
         "you changed."),
     "czartup-verify": ("Prove the app against the live platform",
         f"Run Czartup verify for {WHICH}. Show how many checks passed and failed; for each failure, what to fix and "
-        "who does it (me in the IDE, or the Magertron admin)."),
+        "who does it (me in the IDE, or the Magertron admin). Then look in this repository (tests aside) for a list of "
+        "usernames or emails that decides who is admin or staff (e.g. ADMIN_USERS in .env or config): if there is one, "
+        "show it as ⚠️ - the app must decide from the person's Magertron role (AGENTS.md: Roles decide)."),
     "czartup-approvals": ("Build or fix the app's Approvals screen",
         f"Follow the Approvals section of {WHICH} exactly: call get_handover, write the pack, and make the app's "
         "Approvals screen, Resubmit and messages match AGENTS.md and reference/approvals.py."),
@@ -510,9 +599,12 @@ def main(argv):
             print(f"\nNothing was changed. To retire it: czartup retire {name}{' --idp' if idp else ''} --yes")
         return 1 if err else 0
     if verb == "verify":
-        (name,) = need(args, 1, "verify NAME")
+        folder = opt(args, "--dir", None)
+        (name,) = need(args, 1, "verify NAME [--dir DIR]")
         blocks, err = call("verify", name=name)
         rc = say(blocks, err)
+        for line in allow_list_lines(name, folder):        # amber: never changes the exit status
+            print(line)
         failed = re.search(r"\b(\d+) failed\b", text_of(blocks))
         return 1 if rc or (failed and failed.group(1) != "0") else 0
     if verb in ("build", "update"):
