@@ -2588,7 +2588,23 @@ merchantKeyHeaders: ""
 # the MCP and REST planes. Comma-separated, at most 16; credential headers are
 # refused. "none" records nothing. Values are cut at 256 bytes. Changes need a
 # restart. (MCP_AUDIT_CAPTURE_HEADERS; binary default: x-hold-mission,x-hold-attempt)
+# Example, per install (TENIR's attempt id on every audit row):
+#   auditCaptureHeaders: "x-hold-mission,x-hold-attempt,x-decision-id,x-decision-attempt,idempotency-key,x-tenir-attempt-id"
+# A token-shaped name (*token*, *key*, *secret*, *password*, *cookie*) is refused here even when
+# listed - x-tenir-token is never copied onto audit rows. Give it to the policy with pdpHeaders.
 auditCaptureHeaders: "x-hold-mission,x-hold-attempt,x-decision-id,x-decision-attempt,idempotency-key"
+
+# ── Request headers in the External Policy input (2026-12-12) ───────────────
+# MCP_PDP_HEADERS: comma-separated request headers the policy reads as input.headers
+# (lower-case names). Add ":strip" to also remove the header before the call reaches the server -
+# for a credential meant only for the policy, e.g. a signed authorization:
+#   pdpHeaders: "x-tenir-token:strip,x-tenir-attempt-id"
+# Up to 16 names; a value over 8 KiB (or past 32 KiB for all of them) is left out and the call
+# decided without it. Never listable: authorization, proxy-authorization, cookie, set-cookie,
+# host, x-magertron-*. The values are never stored (not on audit rows, not in the decision list,
+# not logged) and are not part of a hold's fingerprint. Empty = no input.headers. Changes need a
+# restart. Guide: mcp-platform-private docs/external-policy-headers.md.
+pdpHeaders: ""
 
 # ── Signed audit checkpoints (2026-12-11) ───────────────────────────────────
 # The orchestrator leader seals audit_events into signed, chained checkpoints off the
@@ -2643,12 +2659,18 @@ billing:
 # install.sh --enable-opa [--opa-policy file.rego]
 # The policy answers data.magertron.decision with {"allow": bool, "reason": str}.
 # Input: subject, roles, on_behalf_of, namespace, server, server_id,
-#        server_type, tool, method, arguments, turn_id, request_id.
+#        server_type, tool, method, arguments, turn_id, request_id
+#        (+ headers, with pdpHeaders).
 opa:
   enabled: false
   image:
     repository: openpolicyagent/opa
-    tag: "1.0.0"
+    # 1.8.0 (2025-08-28): the first OPA with EdDSA (Ed25519) in io.jwt.decode_verify and
+    # io.jwt.verify_eddsa - signed authorizations such as TENIR's x-tenir-token. Was 1.0.0.
+    # Pinned by digest too (linux/amd64 image manifest); check both before changing:
+    #   docker manifest inspect openpolicyagent/opa:<tag>
+    tag: "1.8.0"
+    digest: "sha256:0917dda453560b65798d3c78caed0376c4db0708f1e4df5724058a5dfd412948"
   resources:
     requests: {cpu: 50m, memory: 64Mi}
     limits: {cpu: 500m, memory: 256Mi}

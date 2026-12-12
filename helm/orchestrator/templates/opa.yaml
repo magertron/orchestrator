@@ -105,7 +105,7 @@ spec:
       {{- end }}
       containers:
         - name: opa
-          image: "{{ .Values.opa.image.repository }}:{{ .Values.opa.image.tag }}"
+          image: "{{ .Values.opa.image.repository }}:{{ .Values.opa.image.tag }}{{ with .Values.opa.image.digest }}@{{ . }}{{ end }}"
           # ⚠ The FILE, not the directory: a ConfigMap mount also exposes
           # ..data/ and a timestamped copy, and OPA would load the rule 3 times.
           # With kube-mgmt: only it may change policies or data (the Secret <release>-opa-api).

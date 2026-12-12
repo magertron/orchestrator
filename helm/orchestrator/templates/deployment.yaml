@@ -132,6 +132,12 @@ spec:
             - name: MCP_AUDIT_CAPTURE_HEADERS
               value: {{ .Values.auditCaptureHeaders | default "none" | quote }}
             {{- end }}
+            {{- with .Values.pdpHeaders }}
+            # Request headers in the External Policy input; ":strip" ones never reach the server
+            # (values.yaml: pdpHeaders). Read by ext_authz and by the xDS route builder.
+            - name: MCP_PDP_HEADERS
+              value: {{ . | quote }}
+            {{- end }}
             {{- $ac := .Values.auditCheckpoints | default dict }}
             {{- $tsa := $ac.tsa | default dict }}
             # Signed audit checkpoints (values.yaml: auditCheckpoints).
