@@ -407,7 +407,7 @@ CHART_VERSION="${CHART_VERSION:-}"
 NAMESPACE="${NAMESPACE:-mcp-system}"
 SKIP_NODE_LABEL="${SKIP_NODE_LABEL:-0}"
 PG_TLS_MODE="${PG_TLS_MODE:-}"     # --postgres-tls; empty = decide from the install (see "Postgres TLS")
-PG_TLS_SANS=(); PG_REPL_PEERS=(); PG_HBA_LINES=()
+PG_TLS_SANS=(); PG_REPL_PEERS=(); PG_HBA_LINES=(); VALUES_FILES=()
 LABEL_NODES="${LABEL_NODES:-0}"   # Session 2.13: opt-IN to labeling. Chart's default
                                   # values.yaml no longer sets nodeSelector on postgres
                                   # pods, so labeling isn't required for the pods to
@@ -599,6 +599,13 @@ Common options:
                               installing. PDP options on this command line win.
                               Prompts once for the bundle passphrase
                               (or set REGION_BUNDLE_PASSPHRASE).
+  --values <file>             A Helm values file with this cluster's own settings,
+                              kept with your install command so every upgrade
+                              applies them again (an upgrade reinstalls from the
+                              chart, so settings made with a hand-run
+                              `helm upgrade --set` are lost). Repeatable; later
+                              files win. This script's own options win over a
+                              file, so don't set the same thing in both.
   --postgres-tls <mode>       Encrypt every database connection (TLS 1.3):
                                 off      no TLS
                                 prefer   TLS on; clients use it when offered
@@ -799,6 +806,7 @@ while [ $# -gt 0 ]; do
         --replica-of)          REPLICA_OF="$2"; shift 2 ;;
         --region-bundle)       REGION_BUNDLE="$2"; shift 2 ;;
         --postgres-tls)        PG_TLS_MODE="$2"; shift 2 ;;
+        --values)              VALUES_FILES+=("$2"); shift 2 ;;
         --postgres-tls-san)    PG_TLS_SANS+=("$2"); shift 2 ;;
         --postgres-repl-peer)  PG_REPL_PEERS+=("$2"); shift 2 ;;
         --postgres-hba-line)   PG_HBA_LINES+=("$2"); shift 2 ;;
@@ -819,6 +827,11 @@ while [ $# -gt 0 ]; do
 done
 
 # ─── Validate args ───────────────────────────────────────────────────────────
+for _i in ${VALUES_FILES[@]+"${!VALUES_FILES[@]}"}; do
+    _vf="${VALUES_FILES[$_i]}"
+    [ -f "$_vf" ] && [ -r "$_vf" ] || { echo "ERROR: --values file not found or not readable: $_vf" >&2; exit 1; }
+    VALUES_FILES[$_i]="$(cd "$(dirname "$_vf")" && pwd)/$(basename "$_vf")"
+done
 case "$MODE" in
     upgrade|reinstall) ;;
     *) echo "ERROR: --mode must be 'upgrade' or 'reinstall' (got: $MODE)" >&2; exit 1 ;;
@@ -1139,6 +1152,19 @@ if [ -z "$CHART_VERSION" ]; then
     exit 1
 fi
 echo "  target version: $CHART_VERSION"
+
+# A --values file that doesn't render would fail the install AFTER the old release
+# is uninstalled. Render the chart with it now, while nothing has been touched.
+if [ ${#VALUES_FILES[@]} -gt 0 ]; then
+    _vargs=(); for _vf in "${VALUES_FILES[@]}"; do _vargs+=( -f "$_vf" ); done
+    if ! _verr="$(helm template "$RELEASE_NAME" "${HELM_REPO_NAME}/mcp-orchestrator" \
+            --version "$CHART_VERSION" --devel --namespace "$NAMESPACE" "${_vargs[@]}" 2>&1 >/dev/null)"; then
+        echo "ERROR: the chart doesn't render with your --values file(s); nothing was changed:" >&2
+        echo "$_verr" | tail -5 | sed 's/^/    /' >&2
+        exit 1
+    fi
+    echo "  values file(s) render with this chart: ${VALUES_FILES[*]}"
+fi
 
 # ⚠ The bundled OPA's policy as it is live now, or nothing (fresh install).
 # helm upgrade sets opa.policy from THIS run only, so without this an upgrade
@@ -2030,6 +2056,14 @@ if [ -n "${PDP_URL:-}" ] || [ "${ENABLE_OPA:-0}" = "1" ]; then
     [ -n "${PDP_FAIL:-}" ]       && HELM_VALUES+=( --set-string "orchestrator.pdp.fail=$PDP_FAIL" )
     note "  PDP namespaces: ${PDP_NAMESPACES:-*} · when unreachable: ${PDP_FAIL:-closed}"
 fi
+
+# ── --values files: this cluster's own settings, applied on every install ────
+# Helm applies -f files first and every --set above after them, so this script's
+# options win over a file wherever both set the same value.
+for _vf in ${VALUES_FILES[@]+"${VALUES_FILES[@]}"}; do
+    HELM_VALUES+=( -f "$_vf" )
+    note "Values file: $_vf"
+done
 
 # Wrapper function so we can pass it to spinner.
 do_helm_install() {
