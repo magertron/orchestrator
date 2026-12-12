@@ -640,10 +640,15 @@ Common options:
   --enable-czartup            Serve Czartup(TM) at <your address>/czartup/: declare a
                               governed agent or app, configure it, hand it to a coding
                               assistant. Runs as whoever is signed in to the console.
-                              Needs the Secret czartup-vault (key "token") in the
-                              install namespace for its Vault.
+                              Its Vault: --czartup-vault-k8s-role (preferred), else
+                              the Secret czartup-vault (key "token") in the install
+                              namespace, mounted as a file.
   --czartup-vault <url>       Vault Czartup uses (implies --enable-czartup).
-  --czartup-vault-skip-verify Vault has a self-signed certificate.
+  --czartup-vault-ca <cm>     ConfigMap holding Vault's CA (key vault-ca.crt):
+                              Czartup verifies Vault's certificate with it.
+  --czartup-vault-k8s-role <role>  Czartup logs in to Vault's Kubernetes auth as
+                              this role with its ServiceAccount token (no stored token).
+  --czartup-vault-skip-verify Deprecated: use --czartup-vault-ca.
   --czartup-gitea <url>       Gitea for Czartup's "Push to Gitea".
   --czartup-tag <tag>         Czartup image tag (default: the chart's).
   --no-samples                Leave out the standard demo's MCP servers (Tidewater
@@ -780,6 +785,8 @@ while [ $# -gt 0 ]; do
         --enable-czartup)      ENABLE_CZARTUP=1; shift ;;
         --czartup-vault)       CZARTUP_VAULT="$2"; ENABLE_CZARTUP=1; shift 2 ;;
         --czartup-vault-skip-verify) CZARTUP_VAULT_SKIP_VERIFY=1; shift ;;
+        --czartup-vault-ca)    CZARTUP_VAULT_CA="$2"; shift 2 ;;
+        --czartup-vault-k8s-role) CZARTUP_VAULT_K8S_ROLE="$2"; shift 2 ;;
         --czartup-gitea)       CZARTUP_GITEA="$2"; shift 2 ;;
         --czartup-tag)         CZARTUP_TAG="$2"; shift 2 ;;
         --no-samples)          NO_SAMPLES=1; shift ;;
@@ -1971,10 +1978,21 @@ fi
 if [ "${ENABLE_CZARTUP:-0}" = "1" ]; then
     HELM_VALUES+=( --set "czartup.enabled=true" )
     if [ -n "${CZARTUP_VAULT:-}" ]; then
-        HELM_VALUES+=( --set-string "czartup.vault.addr=$CZARTUP_VAULT"
-                       --set-string "czartup.vault.tokenSecret=czartup-vault" )
-        [ "${CZARTUP_VAULT_SKIP_VERIFY:-0}" = "1" ] && HELM_VALUES+=( --set "czartup.vault.skipVerify=true" )
-        if ! kubectl get secret czartup-vault -n "$NAMESPACE" >/dev/null 2>&1; then
+        HELM_VALUES+=( --set-string "czartup.vault.addr=$CZARTUP_VAULT" )
+        if [ -n "${CZARTUP_VAULT_CA:-}" ]; then
+            HELM_VALUES+=( --set-string "czartup.vault.caConfigMap=$CZARTUP_VAULT_CA" )
+            kubectl get configmap "$CZARTUP_VAULT_CA" -n "$NAMESPACE" >/dev/null 2>&1 || \
+                note "  ⚠ ConfigMap $CZARTUP_VAULT_CA not found in $NAMESPACE - create it from Vault's CA: kubectl create configmap $CZARTUP_VAULT_CA -n $NAMESPACE --from-file=vault-ca.crt=<Vault CA file>"
+        elif [ "${CZARTUP_VAULT_SKIP_VERIFY:-0}" = "1" ]; then
+            HELM_VALUES+=( --set "czartup.vault.skipVerify=true" )
+        fi
+        if [ -n "${CZARTUP_VAULT_K8S_ROLE:-}" ]; then
+            HELM_VALUES+=( --set "czartup.vault.kubernetesAuth.enabled=true"
+                           --set-string "czartup.vault.kubernetesAuth.role=$CZARTUP_VAULT_K8S_ROLE" )
+        else
+            HELM_VALUES+=( --set-string "czartup.vault.tokenSecret=czartup-vault" )
+        fi
+        if [ -z "${CZARTUP_VAULT_K8S_ROLE:-}" ] && ! kubectl get secret czartup-vault -n "$NAMESPACE" >/dev/null 2>&1; then
             note "  ⚠ Secret czartup-vault not found in $NAMESPACE - Czartup cannot read Vault until it exists:"
             note "      kubectl create secret generic czartup-vault -n $NAMESPACE --from-file=token=<file with a Vault token>"
         fi

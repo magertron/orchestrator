@@ -2,6 +2,9 @@
 {{- /* Czartup may install app policies only where the admission policy below can guard it. */}}
 {{- $czPol := and .Values.opa.enabled (.Capabilities.APIVersions.Has "admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy") }}
 {{- $czSA := printf "%s-czartup" (include "mcp.fullname" .) }}
+{{- /* An upgrade with --reuse-values from an older chart has no kubernetesAuth / caKey: default them. */}}
+{{- $czK8s := .Values.czartup.vault.kubernetesAuth | default dict }}
+{{- $czVaultK8s := $czK8s.enabled }}
 # ─────────────────────────────────────────────────────────────────────────────
 # Magertron Czartup(TM) — served at <magertron>/czartup/ (like /portal)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -134,16 +137,29 @@ spec:
             - name: VAULT_ADDR
               value: {{ . | quote }}
             {{- end }}
-            {{- if .Values.czartup.vault.skipVerify }}
+            {{- if .Values.czartup.vault.caConfigMap }}
+            # Vault's own certificate is verified against its CA (ConfigMap, from /opt/vault/tls/vault.crt).
+            - name: VAULT_CACERT
+              value: /etc/vault-ca/vault-ca.crt
+            {{- else if .Values.czartup.vault.skipVerify }}
+            # Deprecated: set czartup.vault.caConfigMap instead. Ignored once it is set.
             - name: VAULT_SKIP_VERIFY
               value: "true"
             {{- end }}
-            {{- if .Values.czartup.vault.tokenSecret }}
-            - name: VAULT_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.czartup.vault.tokenSecret }}
-                  key: {{ .Values.czartup.vault.tokenKey }}
+            {{- if $czVaultK8s }}
+            # Czartup logs in to Vault itself with this pod's ServiceAccount token (vault_auth.py) and
+            # logs in again before the Vault token ends - no long-lived Vault token anywhere.
+            - name: VAULT_K8S_ROLE
+              value: {{ $czK8s.role | default "czartup" | quote }}
+            - name: VAULT_K8S_MOUNT
+              value: {{ $czK8s.mount | default "kubernetes" | quote }}
+            - name: VAULT_K8S_JWT_FILE
+              value: /var/run/secrets/vault/token
+            {{- else if .Values.czartup.vault.tokenSecret }}
+            # ⚠ A FILE, not an env var (like llm-sa below): read again on every use, so a rotated token is
+            # picked up without a restart.
+            - name: CZARTUP_VAULT_TOKEN_FILE
+              value: /var/run/secrets/vault-token/token
             {{- end }}
           volumeMounts:
             - name: data
@@ -154,6 +170,20 @@ spec:
             - name: llm-sa
               mountPath: /var/run/magertron/llm
               readOnly: true
+            {{- if .Values.czartup.vault.caConfigMap }}
+            - name: vault-ca
+              mountPath: /etc/vault-ca
+              readOnly: true
+            {{- end }}
+            {{- if $czVaultK8s }}
+            - name: vault-jwt
+              mountPath: /var/run/secrets/vault
+              readOnly: true
+            {{- else if .Values.czartup.vault.tokenSecret }}
+            - name: vault-token
+              mountPath: /var/run/secrets/vault-token
+              readOnly: true
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /api/status
@@ -179,6 +209,33 @@ spec:
             items:
               - key: MAG_SA_JWT
                 path: token
+        {{- if .Values.czartup.vault.caConfigMap }}
+        - name: vault-ca
+          configMap:
+            name: {{ .Values.czartup.vault.caConfigMap }}
+            items:
+              - key: {{ .Values.czartup.vault.caKey | default "vault-ca.crt" }}
+                path: vault-ca.crt
+        {{- end }}
+        {{- if $czVaultK8s }}
+        # The ServiceAccount token Vault's Kubernetes auth checks: short-lived, rotated by the kubelet,
+        # mounted only here (automountServiceAccountToken stays as it is). Default audience, so Vault -
+        # outside the cluster - can have the API server review it with the token itself.
+        - name: vault-jwt
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+        {{- else if .Values.czartup.vault.tokenSecret }}
+        - name: vault-token
+          secret:
+            secretName: {{ .Values.czartup.vault.tokenSecret }}
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.czartup.vault.tokenKey }}
+                path: token
+        {{- end }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -189,6 +246,27 @@ metadata:
     {{- include "mcp.labels" . | nindent 4 }}
     component: czartup
 automountServiceAccountToken: false
+{{- if and $czVaultK8s (ne (toString $czK8s.authDelegator) "false") }}
+---
+# Vault runs outside the cluster: with no reviewer token of its own, its Kubernetes auth asks the API
+# server to review Czartup's token WITH that token (TokenReview), which needs system:auth-delegator.
+# It grants only TokenReview / SubjectAccessReview - nothing in any namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $czSA }}-vault-auth-delegator
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: czartup
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: {{ $czSA }}
+    namespace: {{ include "mcp.namespace" . }}
+{{- end }}
 {{- if $czPol }}
 ---
 # ConfigMaps in this namespace - and the admission policy below narrows that to the apps' own policies.

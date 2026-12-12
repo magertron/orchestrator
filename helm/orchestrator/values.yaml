@@ -2728,10 +2728,21 @@ czartup:
     size: 1Gi
     storageClassName: ""
   # Auth0 management credentials, new apps' client secrets and the Gitea token live in Vault.
+  # Policy: Czarter repo deploy/vault/czartup-policy.hcl. Steps: Czarter repo docs/vault-hardening.md.
   vault:
     addr: ""                 # e.g. https://192.168.1.162:8200
-    skipVerify: false
-    tokenSecret: ""          # Secret holding a Vault token Czartup may use
+    # Vault's CA: a ConfigMap (e.g. vault-ca, from /opt/vault/tls/vault.crt) -> VAULT_CACERT.
+    caConfigMap: ""
+    caKey: vault-ca.crt
+    skipVerify: false        # deprecated - use caConfigMap; ignored once caConfigMap is set
+    # Kubernetes auth (preferred): Czartup logs in with its ServiceAccount token as this Vault role.
+    kubernetesAuth:
+      enabled: false
+      role: czartup
+      mount: kubernetes
+      authDelegator: true    # Vault outside the cluster reviews the token with itself (system:auth-delegator)
+    # Fallback without Kubernetes auth: a Secret holding a Vault token, mounted as a FILE (not an env var).
+    tokenSecret: ""
     tokenKey: token
   gitea:
     url: ""                  # e.g. http://192.168.1.162:3000 (Push to Gitea)
