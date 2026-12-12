@@ -9,6 +9,9 @@
   czartup list                          the saved Czarters, and whether each is valid
   czartup describe "what the app does"  draft a Czarter from plain words (saves nothing)
   czartup describe "..." --save         draft it and save it
+  czartup describe "..." --facts FILE   draft it around a facts file (czarter-facts.yaml): the draft never
+                                        changes a fact (docs/facts-file.md); "draft" is the same verb
+  czartup facts NAME                    the facts file of a saved Czarter, to keep in git
   czartup show NAME                     the Czarter, as YAML
   czartup status NAME                   where it stands, and the next step
   czartup setup NAME                    preview: what setup would change (changes nothing)
@@ -549,10 +552,17 @@ def main(argv):
         return install_commands(args)
     if verb == "list":
         return say(*call("list_czarters"))
-    if verb == "describe":
+    if verb in ("describe", "draft"):
         keep = flag(args, "--save")
-        (text,) = need(args, 1, 'describe "what the app does" [--save]')
-        blocks, err = call("describe_app", text=text)
+        ff = opt(args, "--facts", None)
+        (text,) = need(args, 1, f'{verb} "what the app does" [--facts czarter-facts.yaml] [--save]')
+        extra = {}
+        if ff:
+            try:
+                extra["facts"] = pathlib.Path(ff).expanduser().read_text()
+            except OSError as e:
+                sys.exit(f"cannot read the facts file {ff}: {e.strerror}")
+        blocks, err = call("describe_app", text=text, **extra)
         rc = say(blocks, err)
         if err or not keep:
             return rc
@@ -561,6 +571,13 @@ def main(argv):
             sys.exit("no draft to save")
         print()
         return say(*call("save_czarter", yaml=m.group(1)))
+    if verb == "facts":
+        (name,) = need(args, 1, "facts NAME")
+        blocks, err = call("get_facts", name=name)
+        text = text_of(blocks)
+        m = re.search(r"```ya?ml\n(.*?)```", text, re.S)
+        print((m.group(1) if m else text).rstrip())
+        return 1 if err else 0
     if verb == "show":
         (name,) = need(args, 1, "show NAME")
         blocks, err = call("get_czarter", name=name)
