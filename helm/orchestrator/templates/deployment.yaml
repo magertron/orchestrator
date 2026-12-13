@@ -117,12 +117,6 @@ spec:
             # Pass-through merchants whose vendor key travels in a vendor header
             # (Everpay: x-everpay-api-key). ext_authz resolves the merchant from it
             # when Authorization carries no bearer, REST ingress only. Unset = off.
-            {{- if .Values.billing.allowPurgeOnDelete }}
-            # Billing retention: allow DELETE ...?purge_billing=true. Off by
-            # default; the regression sandbox opts in (install.sh --allow-billing-purge).
-            - name: MCP_BILLING_ALLOW_PURGE
-              value: "1"
-            {{- end }}
             {{- with .Values.merchantKeyHeaders }}
             - name: MCP_MERCHANT_KEY_HEADERS
               value: {{ . | quote }}
@@ -235,6 +229,8 @@ spec:
                   key: token
                   optional: true
             {{- end }}
+            # Seeds platform_config pdp.namespaces on the first start only; ignored
+            # after that (platform builds from 2026-12-13). The scope lives in Governance > External Policy.
             - name: MCP_PDP_NAMESPACES
               value: {{ $pdp.namespaces | default "*" | toString | quote }}
             - name: MCP_PDP_TIMEOUT_MS
@@ -600,11 +596,11 @@ spec:
             # Hardcoded to the standard port 8090 (matches inventory-service.yaml
             # template). If you ever need to change the port, update both the
             # service template and this env var together.
-            # Comma-separated. Unset falls back to the same two defaults
-            # compiled in, so an older chart against a newer image is still
-            # protected — it just cannot be adjusted without one.
+            # Comma-separated. The fallback is the code's own default
+            # (include/mcp/non_delegable.hpp), so the chart and the image never
+            # disagree when the value is left out.
             - name: MCP_NON_DELEGABLE_ROLES
-              value: {{ join "," (.Values.security.nonDelegableRoles | default (list "system:platform-admin" "system:operator")) | quote }}
+              value: {{ join "," (.Values.security.nonDelegableRoles | default (list "system:platform-admin" "system:operator" "system:model-compare")) | quote }}
 
             - name: MCP_INVENTORY_URL
               value: "http://{{ include "mcp.fullname" . }}-inventory:8090"
