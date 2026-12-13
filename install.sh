@@ -432,8 +432,9 @@ API_PUBLIC_URL="${API_PUBLIC_URL:-}"
 # (probo.objectStore.endpoint) and credentials, plus a bootstrap admin token for
 # MCP registration — see --help. Without those, probod will not become ready.
 ENABLE_PROBO="${ENABLE_PROBO:-0}"
-# Billing retention: purging billed usage on server delete is OFF unless asked
-# for. Only the regression sandbox should pass --allow-billing-purge.
+# --allow-billing-purge (removed 2026-12-13): it set billing.allowPurgeOnDelete /
+# MCP_BILLING_ALLOW_PURGE, which the orchestrator never read - purging is decided by
+# DELETE ...?purge_billing=true alone. Still accepted so old command lines work; it warns.
 ALLOW_BILLING_PURGE="${ALLOW_BILLING_PURGE:-0}"
 # Opt-IN to the bundled Ollama local LLM — the "brain" of the advisory
 # assistant. Off by default because it is the heaviest optional component:
@@ -541,8 +542,8 @@ Common options:
                               chart's request-relative/localhost default).
   --non-interactive           Fail on any prompt instead of asking. Use
                               for CI / automation.
-  --allow-billing-purge       Allow DELETE ...?purge_billing=true to destroy a
-                              server's billed usage (regression sandboxes only).
+  --allow-billing-purge       (Removed: it never changed anything. Accepted and
+                              ignored, with a warning.)
   --enable-probo              Deploy the Probo GRC subsystem (probod +
                               its Postgres + headless Chrome), registered
                               as a type:internal MCP server. Off by
@@ -1662,7 +1663,7 @@ fi
 # bootstrap admin token still come from values (or a later --set); without them
 # probod stays NotReady, but the pods will deploy.
 if [ "$ALLOW_BILLING_PURGE" = "1" ]; then
-    HELM_VALUES+=( --set "billing.allowPurgeOnDelete=true" )
+    echo "WARNING: --allow-billing-purge is ignored: it never changed anything (DELETE ...?purge_billing=true is the only switch)." >&2
 fi
 if [ "$ENABLE_PROBO" = "1" ]; then
     HELM_VALUES+=( --set "probo.enabled=true" )

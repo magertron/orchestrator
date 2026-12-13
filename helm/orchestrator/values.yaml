@@ -30,7 +30,11 @@ orchestrator:
   # url empty + opa.enabled true  = the bundled OPA below is used.
   pdp:
     url: ""            # MCP_PDP_URL          e.g. http://opa.opa.svc:8181/v1/data/magertron/decision
-    namespaces: ""     # MCP_PDP_NAMESPACES   "*" (default) or "ns1,ns2"
+    namespaces: ""     # MCP_PDP_NAMESPACES   "*" (default) or "ns1,ns2" - FIRST START ONLY (platform builds from 2026-12-13):
+                       # it seeds the namespaces Magertron stores (platform_config pdp.namespaces), then
+                       # is ignored - the orchestrator log says so when it differs. Change the scope in
+                       # Governance > External Policy (or POST /api/v1/governance/pdp/namespaces/{ns});
+                       # Czartup adds each app's namespace there. A later --pdp-namespaces does nothing.
     timeoutMs: ""      # MCP_PDP_TIMEOUT_MS   default 200
     fail: ""           # MCP_PDP_FAIL         closed (default) | open
   # ── Multi-replica HA (shipped in v1.13.0-dev) ─────────────────────────────
@@ -1704,9 +1708,18 @@ security:
   # A chart value rather than a runtime policy, deliberately: changing it needs
   # cluster access and leaves a trail in git. The person best placed to abuse
   # this control is the one who would otherwise be turning it off in a console.
+  #
+  # ⚠ KEEP THIS THE SAME AS THE CODE DEFAULT (include/mcp/non_delegable.hpp,
+  # kDefault). The chart renders MCP_NON_DELEGABLE_ROLES on every install, so
+  # this list - not the compiled one - is what runs; dropping a role here drops
+  # it everywhere. system:model-compare was missing here until 2026-12-13 while
+  # the code named it: an agent could act for a person holding it, reaching
+  # every model in the estate. tests/test_non_delegable.cpp in the platform repo
+  # checks this list against the code.
   nonDelegableRoles:
     - system:platform-admin
     - system:operator
+    - system:model-compare
 
 inventory:
   enabled: true
@@ -2645,15 +2658,6 @@ retention:
     runtime_policy_audit:
       enabled: true
       retentionDays: 30
-
-# ── Billing retention ───────────────────────────────────────────────────────
-# Deleting a server never destroys its billed usage by default: a DELETE on a
-# server with billing records returns 409. allowPurgeOnDelete=true lets
-# DELETE /servers/{ns}/{name}?purge_billing=true remove them (audited as
-# ServerBillingPurged). Keep false for any installation that bills or charges
-# back; the regression sandbox sets it via install.sh --allow-billing-purge.
-billing:
-  allowPurgeOnDelete: false
 
 # ── Bundled OPA (optional, like Probo) ──────────────────────────────────────
 # install.sh --enable-opa [--opa-policy file.rego]
