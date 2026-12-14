@@ -2643,6 +2643,17 @@ auditCheckpoints:
 # (MCP_AUDIT_ARGUMENTS_NAMESPACES; empty = hashes only)
 auditArgumentsNamespaces: ""
 
+# ── Approvals: four-eyes (2026-12-14) ───────────────────────────────────────
+# false (default): a Czarter's submitter may approve their own Czarter, and a platform
+# admin may approve their own blocked console change; both audited as self-approved.
+# true (banks, regulated installs): nobody approves their own request - another person
+# does. Agents acting for someone and app holds never self-approve, either way.
+# Seeds platform_config approvals.requireSecondPerson on the first start with no stored
+# value; after that a platform admin changes it (PUT /api/v1/settings/approvals, audited)
+# and this value is ignored (MCP_APPROVALS_REQUIRE_SECOND_PERSON).
+approvals:
+  requireSecondPerson: false
+
 # ── Audit retention (2026-11-03) ────────────────────────────────────────────
 # Rendered into the orchestrator's config.yaml (templates/configmap.yaml).
 # A policy listed here REPLACES the code default for that table; one left out

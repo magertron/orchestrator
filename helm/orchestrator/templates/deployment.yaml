@@ -152,6 +152,10 @@ spec:
             - name: MCP_AUDIT_ARGUMENTS_NAMESPACES
               value: {{ . | quote }}
             {{- end }}
+            # approvals.requireSecondPerson (values.yaml: approvals). Seeds platform_config on the
+            # first start with no stored value, then ignored: an admin changes it in Magertron.
+            - name: MCP_APPROVALS_REQUIRE_SECOND_PERSON
+              value: {{ ((.Values.approvals | default dict).requireSecondPerson | default false) | toString | quote }}
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:
