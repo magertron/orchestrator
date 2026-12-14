@@ -532,6 +532,25 @@ IDE_COMMANDS = {
 IDE_DIRS = {"Cursor": "~/.cursor/commands", "Claude Code": "~/.claude/commands", "Codex": "~/.codex/prompts"}
 
 
+def ca_files(text, folder):
+    """0.2.175: the CA of each server already running (servers[].existing.ca_file), read beside the facts
+    file - a public certificate only. A file with a private key is refused here, before anything is sent."""
+    out = {}
+    for name in re.findall(r"\bca_file:\s*['\"]?([^'\",}\s#]+)", text or ""):
+        p = (folder / name).expanduser() if not name.startswith(("/", "~")) else pathlib.Path(name).expanduser()
+        try:
+            pem = p.read_text()
+        except OSError as e:
+            sys.exit(f"cannot read the CA {name} (servers[].existing.ca_file): {e.strerror}")
+        if re.search(r"PRIVATE KEY", pem, re.I):
+            sys.exit(f"{name} contains a private key - a CA certificate never does. Give the server's public "
+                     "certificate (server.crt) or its CA; nothing was sent")
+        if "-----BEGIN CERTIFICATE-----" not in pem:
+            sys.exit(f"{name} is not a PEM certificate (expected -----BEGIN CERTIFICATE-----)")
+        out[name] = pem
+    return out
+
+
 def install_commands(args):
     only = opt(args, "--ide", "")
     remove = flag(args, "--remove")
@@ -589,6 +608,9 @@ def main(argv):
                 extra["facts"] = pathlib.Path(ff).expanduser().read_text()
             except OSError as e:
                 sys.exit(f"cannot read the facts file {ff}: {e.strerror}")
+            cas = ca_files(extra["facts"], pathlib.Path(ff).expanduser().parent)
+            if cas:
+                extra["ca_files"] = cas
         blocks, err = call("describe_app", text=text, **extra)
         rc = say(blocks, err)
         if err or not keep:
