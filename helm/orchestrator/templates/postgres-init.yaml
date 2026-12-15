@@ -2264,8 +2264,12 @@ data:
         request_id          TEXT        NOT NULL DEFAULT '',
         turn_id             TEXT        NOT NULL DEFAULT '',
         consumed_at         TIMESTAMPTZ,
-        consumed_request_id TEXT        NOT NULL DEFAULT ''
+        consumed_request_id TEXT        NOT NULL DEFAULT '',
+        held_by             JSONB       NOT NULL DEFAULT '[]'
     );
+    -- 2026-12-15: the apps whose policies held the call (two apps holding one call make one
+    -- hold, combined by magertron-apps.rego). For databases made before this column.
+    ALTER TABLE magertron_holds ADD COLUMN IF NOT EXISTS held_by JSONB NOT NULL DEFAULT '[]';
     CREATE INDEX IF NOT EXISTS magertron_holds_fp ON magertron_holds (fingerprint, state);
     CREATE INDEX IF NOT EXISTS magertron_holds_ns ON magertron_holds (namespace, created_at DESC);
 
