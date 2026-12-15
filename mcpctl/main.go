@@ -28,7 +28,7 @@ import (
 	"time"
 )
 
-const version = "3.3.0"
+const version = "3.4.0"
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -461,8 +461,15 @@ func cmdLogin(gf globalFlags, args []string) {
 		}
 	}
 
+	// A person (2026-12-14, coding harnesses): `mcpctl login <url>` signs in in a browser.
+	if len(args) == 1 {
+		cmdLoginPerson(gf, args[0])
+		return
+	}
+
 	if len(args) < 3 {
-		fmt.Println("Usage: mcpctl login <server-url> --token <service-account-token>")
+		fmt.Println("Usage: mcpctl login <server-url>                              (you, in a browser)")
+		fmt.Println("       mcpctl login <server-url> --token <service-account-token>")
 		fmt.Println("        Mint the token in the console: Users -> Service Accounts -> Create.")
 		fmt.Println("Example: mcpctl login https://localhost:30444 --token eyJhbGc... --insecure")
 		fmt.Println(" ")
@@ -618,6 +625,16 @@ func cmdLogin(gf globalFlags, args []string) {
 }
 
 func cmdLogout() {
+	// A person's sign-in lives in the OS vault: remove it too. The laptop's harness key stays
+	// (it is this laptop's, not the sign-in's); revoke it in the console to retire the laptop.
+	if s := loadConfigFileOnly().Server; s != "" {
+		for _, n := range []string{"refresh", "access", "llm"} {
+			vaultDelete(s, n)
+		}
+		p := loadPerson()
+		p.Person, p.ClientID = "", ""
+		savePerson(p)
+	}
 	if err := os.Remove(configPath()); err != nil && !os.IsNotExist(err) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
@@ -1700,7 +1717,12 @@ GLOBAL FLAGS:
   --json                Emit JSON instead of tables (where applicable)
 
 CONNECTION:
+  login <url>                  Sign in as yourself, in a browser (any sign-in Magertron offers)
   login <url> --token <jwt>    Log in with a service-account token
+  token [--llm]                Print a fresh short-lived token (--llm: as Claude Code, for you)
+  harness claude-code [--namespace NS] [--managed]
+                               Set up Claude Code to call models through Magertron as you
+                               (--managed: print the fleet's managed-settings.json)
   logout                       Clear saved credentials
   status                       Show connection status
 
@@ -3422,6 +3444,10 @@ func main() {
 		cmdLogin(gf, cmdArgs)
 	case "logout":
 		cmdLogout()
+	case "token":
+		cmdToken(gf, cmdArgs)
+	case "harness":
+		cmdHarness(gf, cmdArgs)
 	case "status":
 		cmdStatus(gf)
 	case "servers", "list":

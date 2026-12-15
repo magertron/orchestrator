@@ -3150,6 +3150,25 @@ data:
     CREATE INDEX IF NOT EXISTS assistant_proposals_subject_idx
         ON assistant_proposals (subject, created_at DESC);
 
+    -- ── Coding harness check-ins (2026-12-14) ──────────────────────────────────
+    -- One row per (harness, namespace, person, device): each time mcpctl reads the
+    -- harness settings (GET /api/v1/harness/{h}/settings). Governance -> Coding
+    -- harnesses shows the latest. The orchestrator also creates it on first use.
+    CREATE TABLE IF NOT EXISTS harness_checkins (
+        harness    TEXT        NOT NULL,
+        namespace  TEXT        NOT NULL,
+        person     TEXT        NOT NULL DEFAULT '',
+        agent      TEXT        NOT NULL DEFAULT '',
+        device     TEXT        NOT NULL DEFAULT '',
+        client     TEXT        NOT NULL DEFAULT '',
+        first_seen TIMESTAMPTZ NOT NULL DEFAULT now(),
+        last_seen  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        count      BIGINT      NOT NULL DEFAULT 1,
+        PRIMARY KEY (harness, namespace, person, device)
+    );
+    CREATE INDEX IF NOT EXISTS harness_checkins_seen
+        ON harness_checkins (harness, namespace, last_seen DESC);
+
     -- ── Default vulnerability policy (secure-by-default, non-blocking) ──────────
     -- Ships ENABLED across ALL namespaces so every governed internal server is
     -- evaluated against a critical-vulnerability rule on day one — the premise
