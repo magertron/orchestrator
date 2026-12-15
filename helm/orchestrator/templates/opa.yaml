@@ -16,8 +16,9 @@ package magertron
 # decision above - and ONLY for calls in the namespaces that app declares, so one
 # app's rules can never reach another app's calls, nor override `decision`.
 
-# Czartup's Verify asks for this to know the collector is installed.
-apps_collector := 1
+# Czartup's Verify asks for this to know the collector is installed. 2 (2026-12-15): two apps
+# holding the same call are combined into one hold (hold_request below), not picked between.
+apps_collector := 2
 
 deny contains m if {
 	some app
@@ -31,18 +32,56 @@ hold_deny contains m if {
 	some m in data.magertron.apps[app].hold_deny
 }
 
-# One hold per decision. Two apps holding the same call (they share a namespace):
-# the first by name wins, so the result is one value, never a conflict. A base-policy
-# hold firing on the same call as an app's hold is still a conflict - keep holds
-# in the base policy scoped to their own servers.
-hold_request := data.magertron.apps[app].hold_request if {
-	held := sort([a |
-		some a
-		input.namespace in data.magertron.apps[a].namespaces
-		data.magertron.apps[a].hold_request
-	])
-	app := held[0]
+# One hold per decision, from EVERY app that holds the call (2026-12-15). Two apps holding the
+# same call (they share a namespace) are combined, never picked between:
+#   approvers    the union of the lists that NAME people: anyone a naming app names may decide.
+#                An app that names nobody does not widen it. Only when EVERY holding app names
+#                nobody is the list empty (anyone allowed to decide holds in the namespace);
+#   ttl_seconds  the shortest (900, the gateway's default, for an app that gives none);
+#   reason       each app's reason, once, in app order;
+#   apps         which apps held it - the gateway records them on the hold (audit, console).
+# The person who asked never decides, whoever is listed (the gateway's rule, unchanged).
+# A deny from any app still wins: `decision` holds only when every reason is a hold reason.
+# A base-policy hold firing on the same call as an app's hold is still a conflict - keep
+# holds in the base policy scoped to their own servers.
+hold_apps := sort([a |
+	some a
+	input.namespace in data.magertron.apps[a].namespaces
+	is_object(data.magertron.apps[a].hold_request)
+])
+
+hold_request := {
+	"reason": concat("; ", _hold_reasons),
+	"approvers": _hold_approvers,
+	"ttl_seconds": min([_hold_ttl(a) | some a in hold_apps]),
+	"apps": hold_apps,
+} if count(hold_apps) > 0
+
+_app_hold_reasons := [object.get(data.magertron.apps[a].hold_request, "reason", "") | some a in hold_apps]
+
+_hold_reasons := [r |
+	some i, r in _app_hold_reasons
+	is_string(r)
+	r != ""
+	not r in array.slice(_app_hold_reasons, 0, i)
+]
+
+_hold_names(a) := n if {
+	n := data.magertron.apps[a].hold_request.approvers
+	is_array(n)
 }
+
+_hold_names(a) := [] if not is_array(object.get(data.magertron.apps[a].hold_request, "approvers", null))
+
+# Stricter union (2026-12-15): empty only when no holding app names anyone.
+_hold_approvers := sort({x | some a in hold_apps; some x in _hold_names(a); is_string(x); x != ""})
+
+_hold_ttl(a) := t if {
+	t := data.magertron.apps[a].hold_request.ttl_seconds
+	is_number(t)
+}
+
+_hold_ttl(a) := 900 if not is_number(object.get(data.magertron.apps[a].hold_request, "ttl_seconds", null))
 {{- end }}
 {{- if .Values.opa.enabled }}
 {{- $name := printf "%s-opa" (include "mcp.fullname" .) }}
