@@ -61,10 +61,30 @@ test_missing_ttl_counts_as_default if {
 	d.hold.ttl_seconds == 900
 }
 
-test_an_app_naming_nobody_leaves_anyone_allowed if {
+# Stricter union: an app that names nobody does not widen the list.
+test_one_names_people_one_names_nobody_only_the_named if {
 	open := app("Cockpit: a won deal is checked first", [], 900)
 	d := magertron.decision with input as call
 		with data.magertron.apps as {"magertron-crm": crm, "magertron-cockpit": open}
+	d.hold.approvers == ["ann"]
+	d.hold.apps == ["magertron-cockpit", "magertron-crm"]
+}
+
+test_one_names_people_one_gives_no_list_only_the_named if {
+	open := {"namespaces": ["crm"], "deny": {"c"}, "hold_deny": {"c"},
+		"hold_request": {"reason": "c", "ttl_seconds": 900}}
+	not "approvers" in object.keys(open.hold_request)
+	d := magertron.decision with input as call
+		with data.magertron.apps as {"magertron-crm": crm, "magertron-cockpit": open}
+	d.hold.approvers == ["ann"]
+}
+
+# Only when EVERY holding app names nobody: empty - anyone allowed to decide holds in the namespace.
+test_all_name_nobody_anyone_allowed if {
+	open := app("Cockpit: a won deal is checked first", [], 900)
+	d := magertron.decision with input as call
+		with data.magertron.apps as {"magertron-crm": object.union(crm, {"hold_request": {"approvers": []}}),
+			"magertron-cockpit": open}
 	d.hold.approvers == []
 }
 

@@ -34,8 +34,9 @@ hold_deny contains m if {
 
 # One hold per decision, from EVERY app that holds the call (2026-12-15). Two apps holding the
 # same call (they share a namespace) are combined, never picked between:
-#   approvers    the union: anyone either app names may decide. An app that names nobody
-#                (any person allowed to decide holds there) makes the combined list empty too;
+#   approvers    the union of the lists that NAME people: anyone a naming app names may decide.
+#                An app that names nobody does not widen it. Only when EVERY holding app names
+#                nobody is the list empty (anyone allowed to decide holds in the namespace);
 #   ttl_seconds  the shortest (900, the gateway's default, for an app that gives none);
 #   reason       each app's reason, once, in app order;
 #   apps         which apps held it - the gateway records them on the hold (audit, console).
@@ -72,14 +73,8 @@ _hold_names(a) := n if {
 
 _hold_names(a) := [] if not is_array(object.get(data.magertron.apps[a].hold_request, "approvers", null))
 
-_hold_names_nobody if {
-	some a in hold_apps
-	count([x | some x in _hold_names(a); is_string(x); x != ""]) == 0
-}
-
-_hold_approvers := [] if _hold_names_nobody
-
-_hold_approvers := sort({x | some a in hold_apps; some x in _hold_names(a); is_string(x); x != ""}) if not _hold_names_nobody
+# Stricter union (2026-12-15): empty only when no holding app names anyone.
+_hold_approvers := sort({x | some a in hold_apps; some x in _hold_names(a); is_string(x); x != ""})
 
 _hold_ttl(a) := t if {
 	t := data.magertron.apps[a].hold_request.ttl_seconds
