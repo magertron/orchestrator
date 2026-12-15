@@ -3173,6 +3173,79 @@ data:
     CREATE INDEX IF NOT EXISTS harness_checkins_seen
         ON harness_checkins (harness, namespace, last_seen DESC);
 
+    -- ── A user's sign-in identities (2026-12-15, mcp-platform-private #471) ─────
+    -- Every IdP subject a person signs in with; adding one never removes another.
+    -- Same definition as db_client.cpp ensure_user_identities (which covers upgrades).
+    -- The back-fill makes each users.external_id its user's first identity.
+    CREATE TABLE IF NOT EXISTS user_identities (
+        subject     text        PRIMARY KEY,
+        user_id     uuid        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        connection  text        NOT NULL DEFAULT '',
+        added_by    text        NOT NULL DEFAULT '',
+        added_at    timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS user_identities_user_idx ON user_identities (user_id);
+    INSERT INTO user_identities (subject, user_id, connection, added_by, added_at)
+    SELECT external_id, id,
+           CASE WHEN position('|' IN external_id) > 1 THEN split_part(external_id, '|', 1) ELSE '' END,
+           'external_id', COALESCE(updated_at, created_at, now())
+    FROM users WHERE external_id IS NOT NULL AND external_id <> ''
+    ON CONFLICT (subject) DO NOTHING;
+
+    -- ── Routes per replica (2026-12-15, mcp-platform-private #472) ───────────────
+    -- One row per orchestrator replica, written after each full xDS resync. Same
+    -- definition as db_client.cpp ensure_xds_replica_routes.
+    CREATE TABLE IF NOT EXISTS xds_replica_routes (
+        replica      text        PRIMARY KEY,
+        routes       integer     NOT NULL DEFAULT 0,
+        missing      jsonb       NOT NULL DEFAULT '[]',
+        restored     jsonb       NOT NULL DEFAULT '[]',
+        healed_total bigint      NOT NULL DEFAULT 0,
+        snapshot_id  bigint      NOT NULL DEFAULT 0,
+        ok           boolean     NOT NULL DEFAULT true,
+        error        text        NOT NULL DEFAULT '',
+        resynced_at  timestamptz NOT NULL DEFAULT now()
+    );
+
+    -- ── Declared data reach (2026-12-15, mcp-platform-private #477) ──────────────
+    -- Which database tables each tool reads or writes, by hand or as the server
+    -- declares it. Same definition as db_client.cpp ensure_tool_data_reach.
+    CREATE TABLE IF NOT EXISTS tool_data_reach (
+        id          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+        namespace   VARCHAR(255) NOT NULL,
+        server_name VARCHAR(255) NOT NULL,
+        tool_name   VARCHAR(255) NOT NULL,
+        db_name     VARCHAR(255) NOT NULL,
+        table_name  VARCHAR(255) NOT NULL,
+        access      VARCHAR(8)   NOT NULL CHECK (access IN ('read','write')),
+        source      VARCHAR(16)  NOT NULL DEFAULT 'hand' CHECK (source IN ('hand','declared')),
+        removed     BOOLEAN      NOT NULL DEFAULT FALSE,
+        updated_by  TEXT,
+        updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS tool_data_reach_unique_idx
+        ON tool_data_reach (namespace, server_name, tool_name, db_name, table_name, access);
+
+    -- ── Observed data reach (2026-12-15, mcp-platform-private #475) ──────────────
+    -- What the database itself saw (pgaudit), by call id. Same text as
+    -- db_client_observed_reach.cpp kObservedReachSchema - change both.
+    CREATE TABLE IF NOT EXISTS tool_data_reach_observed (
+        call_id      text        NOT NULL,
+        namespace    text        NOT NULL,
+        server_name  text        NOT NULL,
+        db_name      text        NOT NULL,
+        table_name   text        NOT NULL,
+        access       text        NOT NULL CHECK (access IN ('read', 'write')),
+        command      text        NOT NULL DEFAULT '',
+        source       text        NOT NULL DEFAULT '',
+        observed_at  timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (call_id, namespace, server_name, db_name, table_name, access)
+    );
+    CREATE INDEX IF NOT EXISTS tool_data_reach_observed_server_idx
+        ON tool_data_reach_observed (namespace, server_name, observed_at DESC);
+    CREATE INDEX IF NOT EXISTS tool_data_reach_observed_at_idx
+        ON tool_data_reach_observed (observed_at);
+
     -- ── Default vulnerability policy (secure-by-default, non-blocking) ──────────
     -- Ships ENABLED across ALL namespaces so every governed internal server is
     -- evaluated against a critical-vulnerability rule on day one — the premise
