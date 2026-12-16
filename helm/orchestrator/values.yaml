@@ -2816,3 +2816,16 @@ samples:
   resources:
     requests: { cpu: 20m, memory: 48Mi }
     limits: { cpu: 250m, memory: 128Mi }
+
+# ── Runtime detection on tool results (AI-DR, 2026-12-16) ──────────────────────
+# Envoy sends tool results (tools/call, tools/list) to the orchestrator's
+# detectors over ext_proc (detections_processor.cpp, port 9095). What each
+# detector does (log, block, suspend) is set in the console: Settings →
+# Detections; log-only by default. Turning this off stops result inspection;
+# prompts and tool arguments are still checked (ext_authz, LLM proxy).
+detections:
+  enabled: true
+  port: 9095              # MCP_DETECT_EXTPROC_PORT in the orchestrator; must agree
+  failureModeAllow: true  # false: a result is refused when the detectors cannot be reached
+  timeout: 1s             # the gRPC stream
+  messageTimeout: 0.2s    # one result's inspection, at most
