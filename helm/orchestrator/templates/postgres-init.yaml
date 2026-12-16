@@ -2901,21 +2901,32 @@ data:
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
+    -- PER RESOURCE (2026-12-16, 4.5.15): each entry applies to its own resource type only. A flat
+    -- list of action names is applied to EVERY type, Role and Policy included. Installed systems
+    -- are converted at start by the orchestrator (DbClient::migrate_seeded_roles,
+    -- mcp/seeded_roles.hpp); ON CONFLICT leaves them to it.
+    -- deploy-manager: no Policy Write and no Role permission; Policy Read for the Governance tabs.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:deploy-manager', 'Deploy Manager', 'Deploy and manage servers in production and staging',
-     '["Deploy","Undeploy","Scale","Read","Write","ViewLogs","AuditRead"]',
+     '[{"resource":"MCPServer","actions":["Read","Write","Deploy","Undeploy","Scale","ViewLogs","DecideHolds"]},{"resource":"MCPGroup","actions":["Read","Deploy","Undeploy","Scale"]},{"resource":"GatewayRoute","actions":["Read","Write"]},{"resource":"Policy","actions":["Read"]},{"resource":"AuditLog","actions":["AuditRead"]}]',
      '["mcp-prod","mcp-staging"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
+    -- system:operator is PER RESOURCE (2026-12-16, 4.5.14): each entry applies to its own resource
+    -- type only. A flat list of action names is applied to EVERY type, Role and Policy included,
+    -- which gave every operator Policy Write and Role Read/Write. Same grants as the in-code role
+    -- (rbac_engine.cpp Operator, mcp/operator_role.hpp). Installed systems are converted at start
+    -- by the orchestrator (DbClient::migrate_operator_role); ON CONFLICT leaves them to it.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:operator', 'Operator', 'Deploy and manage servers in dev and staging only — no production access',
-     '["Deploy","Undeploy","Scale","Read","Write","ViewLogs"]',
+     '[{"resource":"MCPServer","actions":["Read","Write","Deploy","Undeploy","Scale","ViewLogs","DecideHolds"]},{"resource":"MCPGroup","actions":["Read","Deploy","Undeploy"]},{"resource":"GatewayRoute","actions":["Read"]},{"resource":"Policy","actions":["Read"]},{"resource":"AuditLog","actions":["AuditRead"]}]',
      '["mcp-dev","mcp-staging"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
+    -- viewer: per resource (see deploy-manager above); no Role Read.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:viewer', 'Viewer', 'Read-only access across all namespaces',
-     '["Read","AuditRead"]',
+     '[{"resource":"MCPServer","actions":["Read"]},{"resource":"MCPGroup","actions":["Read"]},{"resource":"GatewayRoute","actions":["Read"]},{"resource":"Policy","actions":["Read"]},{"resource":"AuditLog","actions":["AuditRead"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
@@ -2955,7 +2966,7 @@ data:
     -- MCP tools), so an admin can grant exactly one class without the others.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:llm-consumer', 'LLM Consumer', 'Service-account role for daemons/assistants that invoke governed LLM providers. Access to each LLM is granted explicitly per-provider; the role alone grants nothing.',
-     '["Read"]',
+     '[{"resource":"MCPServer","actions":["Read"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
@@ -2986,10 +2997,12 @@ data:
     -- symptom is a 403 that reads like a bug in the MCP server.
     --
     -- 257 on AuditLog is Read|AuditRead.
+    --
+    -- PER RESOURCE (2026-12-16, 4.5.15): without "resource" the loader applied Read|Deploy to every
+    -- type, so this credential could deploy groups. Installed systems: DbClient::migrate_seeded_roles.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:evidence-reader', 'Evidence reader', 'Read authority records and audit history; deploys nothing.',
-     '[{"actions":5,"namespace":"*","resource_name":"*","resource_type":0},
-       {"actions":257,"namespace":"*","resource_name":"*","resource_type":3}]',
+     '[{"resource":"MCPServer","actions":["Read","Deploy"]},{"resource":"AuditLog","actions":["Read","AuditRead"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
@@ -3000,17 +3013,22 @@ data:
     -- omits a model an operator has registered is worse than no comparison.
     -- Grants are inserted automatically when an LLM server is registered.
     --
+    -- The consumer roles (llm-, api-, mcp-consumer, model-compare) are PER RESOURCE (2026-12-16,
+    -- 4.5.15): Read on MCPServer only - what the LLM and REST proxies and the portal check. A flat
+    -- "Read" was applied to every type, Role and Policy included. Installed systems are converted
+    -- at start (DbClient::migrate_seeded_roles).
+    --
     -- ⚠ NON-DELEGABLE (see MCP_NON_DELEGABLE_ROLES). An agent acting as this
     -- would reach models its own routing policy forbids.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:model-compare', 'Model Comparison', 'Internal role for side-by-side model cost comparison. Held only by the synthetic system-compare subject, never by a user or a stored service account. Reaches every registered LLM provider.',
-     '["Read"]',
+     '[{"resource":"MCPServer","actions":["Read"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:api-consumer', 'API Consumer', 'Service-account role for daemons/agents that call governed, metered REST APIs. Access to each API is granted explicitly per-provider; the role alone grants nothing.',
-     '["Read"]',
+     '[{"resource":"MCPServer","actions":["Read"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
@@ -3031,7 +3049,7 @@ data:
     -- resolver and the UI would then describe different access.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:mcp-consumer', 'MCP consumer', 'Invoke MCP tools via the gateway; no administrative access',
-     '["Read"]',
+     '[{"resource":"MCPServer","actions":["Read"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
