@@ -2907,9 +2907,14 @@ data:
      '["mcp-prod","mcp-staging"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
+    -- system:operator is PER RESOURCE (2026-12-16, 4.5.14): each entry applies to its own resource
+    -- type only. A flat list of action names is applied to EVERY type, Role and Policy included,
+    -- which gave every operator Policy Write and Role Read/Write. Same grants as the in-code role
+    -- (rbac_engine.cpp Operator, mcp/operator_role.hpp). Installed systems are converted at start
+    -- by the orchestrator (DbClient::migrate_operator_role); ON CONFLICT leaves them to it.
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:operator', 'Operator', 'Deploy and manage servers in dev and staging only — no production access',
-     '["Deploy","Undeploy","Scale","Read","Write","ViewLogs"]',
+     '[{"resource":"MCPServer","actions":["Read","Write","Deploy","Undeploy","Scale","ViewLogs","DecideHolds"]},{"resource":"MCPGroup","actions":["Read","Deploy","Undeploy"]},{"resource":"GatewayRoute","actions":["Read"]},{"resource":"Policy","actions":["Read"]},{"resource":"AuditLog","actions":["AuditRead"]}]',
      '["mcp-dev","mcp-staging"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
