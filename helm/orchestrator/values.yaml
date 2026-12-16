@@ -1614,6 +1614,43 @@ postgresql:
   database: mcp_platform
   username: mcp
   # Password is read from the secret (key: MCP_DB_PASSWORD)
+  # ── pgaudit: data reach "observed" (2026-12-16) ── OFF by default ─────────
+  # Data Reach has three levels: declared, inferred, observed. Observed means a
+  # database itself logged which tables a call touched (pgaudit), so this is
+  # what lets a database on THIS Postgres be observed. Install flag:
+  # --enable-pgaudit.
+  #
+  # ⚠ RESTART. enabled needs a Postgres restart (shared_preload_libraries): the
+  #   chart then runs the pgaudit image below with pgaudit preloaded, and the
+  #   pod is replaced (Recreate: Postgres is down for the restart, typically
+  #   under a minute). The pod rolls ONLY when `enabled` changes; `databases`,
+  #   `log` and `logStatement` are applied by the orchestrator with no restart.
+  #
+  # Never the whole cluster: pgaudit.log stays 'none' cluster-wide. Only the
+  # databases listed here (or switched on in Settings -> Data Reach) log, each
+  # with ALTER DATABASE ... SET pgaudit.log. New sessions pick a change up.
+  #
+  # ⚠ Not Magertron's own database (postgresql.database). Listing it works but
+  #   the orchestrator warns at start-up: every audit_events and meter_events
+  #   insert would write a log line, so audit and metering throughput drop.
+  pgaudit:
+    enabled: false
+    # Postgres 17.12 + pgaudit 17.2 (pgaudit's major follows Postgres's).
+    # Source: images/postgres-pgaudit/Dockerfile. Used only when enabled.
+    image:
+      repository: curtismager20/mcp-postgres
+      tag: "17.12-alpine-nogosu-pgaudit17.2-r1"
+    # Data databases on this Postgres to audit, switched on at orchestrator
+    # start-up. Empty = none (switch them in the console instead).
+    databases: []
+    # Per database: pgaudit.log (what the observed reader keeps is READ and
+    # WRITE). Fixed per database as well: log_relation=on (one line per table),
+    # log_parameter=off (no parameter values: PII), log_catalog=off.
+    log: "read, write"
+    # pgaudit.log_statement. false = no statement text in the log either (a
+    # literal typed into the SQL would otherwise be logged). The observed
+    # reader needs only the class, command and table.
+    logStatement: false
   # ── TLS for both chart Postgres instances (platform + inventory) ──────────
   # Encrypts every database session: the orchestrator and inventory service
   # connections, a replica region's writes to the primary, and DR replication

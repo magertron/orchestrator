@@ -432,6 +432,12 @@ API_PUBLIC_URL="${API_PUBLIC_URL:-}"
 # (probo.objectStore.endpoint) and credentials, plus a bootstrap admin token for
 # MCP registration — see --help. Without those, probod will not become ready.
 ENABLE_PROBO="${ENABLE_PROBO:-0}"
+# Opt-IN to pgaudit on the platform Postgres (2026-12-16): data reach "observed"
+# for data databases on it. Off by default; --enable-pgaudit (or ENABLE_PGAUDIT=1)
+# sets postgresql.pgaudit.enabled=true, which RESTARTS Postgres (preloaded
+# library). Which databases are audited is chosen in the console (Settings ->
+# Data Reach) or with postgresql.pgaudit.databases; never all of them.
+ENABLE_PGAUDIT="${ENABLE_PGAUDIT:-0}"
 # --allow-billing-purge (removed 2026-12-13): it set billing.allowPurgeOnDelete /
 # MCP_BILLING_ALLOW_PURGE, which the orchestrator never read - purging is decided by
 # DELETE ...?purge_billing=true alone. Still accepted so old command lines work; it warns.
@@ -552,6 +558,13 @@ Common options:
                               and a bootstrap admin token for MCP
                               registration; without them probod will not
                               become ready.
+  --enable-pgaudit            Load pgaudit in the platform Postgres, so data
+                              databases on it can be observed (Data Reach).
+                              Off by default. Restarts Postgres. Nothing is
+                              audited until a database is switched on in
+                              Settings -> Data Reach (or listed in
+                              postgresql.pgaudit.databases). Pass it on every
+                              upgrade to keep it on.
   --uc-observe                Run Unity Catalog data-object checks in
                               OBSERVE mode: every verdict is resolved and
                               written to audit_events with the rule that
@@ -716,7 +729,7 @@ Common options:
 Environment variables (override defaults; CLI flags override env):
   LICENSE_FILE, MODE, SERVICE_TYPE, NODE_PORT, CHART_VERSION,
   NAMESPACE, NODE_NAME, LABEL_NODES, SKIP_NODE_LABEL, NON_INTERACTIVE,
-  API_PUBLIC_URL, ENABLE_PROBO, ENABLE_OLLAMA,
+  API_PUBLIC_URL, ENABLE_PROBO, ENABLE_PGAUDIT, ENABLE_OLLAMA,
   HELM_REPO_NAME, RELEASE_NAME, JOURNAL, JOURNAL_SIZE,
   JOURNAL_STORAGE_CLASS, DISCARD_JOURNAL, REQUIRE_DRAINED,
  ALLOW_UNDRAINED_ORPHANS
@@ -776,6 +789,7 @@ while [ $# -gt 0 ]; do
             SKIP_NODE_LABEL=1; shift ;;
         --label-nodes)     LABEL_NODES=1; shift ;;
         --enable-probo)    ENABLE_PROBO=1; shift ;;
+        --enable-pgaudit)  ENABLE_PGAUDIT=1; shift ;;
         --allow-billing-purge) ALLOW_BILLING_PURGE=1; shift ;;
         --enable-ollama)   ENABLE_OLLAMA=1; shift ;;
         --uc-observe)      UC_OBSERVE=1; shift ;;
@@ -1211,6 +1225,11 @@ PG_TLS_PREV="$(helm get values "$RELEASE_NAME" -n "$NAMESPACE" -o json 2>/dev/nu
     | python3 -c 'import json,sys
 d = json.load(sys.stdin) or {}
 print(json.dumps((d.get("postgresql") or {}).get("tls") or {}))' 2>/dev/null || echo '{}')"
+# pgaudit: off when the flag is absent; say so when that turns it OFF.
+PGAUDIT_PREV="$(helm get values "$RELEASE_NAME" -n "$NAMESPACE" -o json 2>/dev/null \
+    | python3 -c 'import json,sys
+d = json.load(sys.stdin) or {}
+print("1" if ((d.get("postgresql") or {}).get("pgaudit") or {}).get("enabled") else "0")' 2>/dev/null || echo 0)"
 PG_DB_EXISTS=0
 if [ "$MODE" != "reinstall" ] && \
    kubectl get pvc -n "$NAMESPACE" -l component=postgresql -o name 2>/dev/null | grep -q .; then
@@ -1667,6 +1686,15 @@ if [ "$ALLOW_BILLING_PURGE" = "1" ]; then
 fi
 if [ "$ENABLE_PROBO" = "1" ]; then
     HELM_VALUES+=( --set "probo.enabled=true" )
+fi
+
+# Opt-in: pgaudit in the platform Postgres (postgresql.pgaudit.enabled; chart
+# default false). Changing it restarts Postgres. Databases are chosen later.
+if [ "$ENABLE_PGAUDIT" = "1" ]; then
+    HELM_VALUES+=( --set "postgresql.pgaudit.enabled=true" )
+    [ "$PGAUDIT_PREV" = "1" ] || echo "NOTE: --enable-pgaudit restarts Postgres to load pgaudit. Turn databases on in Settings -> Data Reach." >&2
+elif [ "$PGAUDIT_PREV" = "1" ]; then
+    echo "WARNING: pgaudit was ON in the previous release; without --enable-pgaudit this upgrade turns it OFF and restarts Postgres." >&2
 fi
 
 # Opt-in: deploy the bundled Ollama local LLM. Chart default is

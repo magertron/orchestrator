@@ -453,6 +453,22 @@ spec:
             # and the platform_config refresh is skipped entirely. Setting it
             # unconditionally, even to "0", nailed the flag to false on every
             # install and made the Settings toggle inert with no error to say so.
+            {{- /* pgaudit (postgresql.pgaudit, 2026-12-16): emitted only when on. The
+                   orchestrator's leader switches the listed databases on at start-up
+                   (ALTER DATABASE ... SET pgaudit.log). Changing the list rolls the
+                   orchestrator, never Postgres. */}}
+            {{- with .Values.postgresql.pgaudit }}
+            {{- if .enabled }}
+            - name: MCP_PGAUDIT_ENABLED
+              value: "true"
+            - name: MCP_PGAUDIT_DATABASES
+              value: {{ join "," (.databases | default list) | quote }}
+            - name: MCP_PGAUDIT_LOG
+              value: {{ .log | default "read, write" | quote }}
+            - name: MCP_PGAUDIT_LOG_STATEMENT
+              value: {{ ternary "true" "false" (eq (toString .logStatement) "true") | quote }}
+            {{- end }}
+            {{- end }}
             # ── Agent IdP (2026-11-29): emitted only when set; empty = warn ──
             {{- with .Values.orchestrator.env.agentRegistry }}
             - name: MCP_AGENT_REGISTRY
