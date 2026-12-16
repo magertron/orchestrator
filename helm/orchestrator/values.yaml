@@ -2826,6 +2826,10 @@ samples:
 detections:
   enabled: true
   port: 9095              # MCP_DETECT_EXTPROC_PORT in the orchestrator; must agree
-  failureModeAllow: true  # false: a result is refused when the detectors cannot be reached
+  # The listener default. On MCP routes the orchestrator overrides it over xDS:
+  # false while a result detector is set to block or suspend (results the
+  # detectors cannot read are withheld, "detection unavailable"), so this only
+  # matters for log-only installs and other routes. false here: always refuse.
+  failureModeAllow: true
   timeout: 1s             # the gRPC stream
-  messageTimeout: 0.2s    # one result's inspection, at most
+  messageTimeout: 1s      # one result's inspection, at most; then it counts as unread (the processor caps its own budget at 750 ms)

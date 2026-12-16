@@ -579,6 +579,156 @@ data:
                     # design decision, not a header patch.
                     local_reply_config:
                       mappers:
+                        {{- if $det.enabled }}
+                        # ── Tool results: the checker could not answer (2026-12-16, 4.5.15) ──
+                        # While a result detector is set to block or suspend, the
+                        # orchestrator pushes failure_mode_allow: false onto every
+                        # MCP route (xDS). Then a result its ext_proc server cannot
+                        # read - unreachable, erroring, or past messageTimeout - is
+                        # refused by Envoy (details ext_proc_error_*). These turn that
+                        # refusal into the same JSON-RPC answer the processor gives:
+                        # 200, "Withheld by Magertron: detection unavailable", with the
+                        # request's id (ext_authz's dt_rpc_id, typed). tools/call gets
+                        # an isError result; anything else an error. One pair per
+                        # ext_authz plane: the id is read from that plane's metadata
+                        # (%DYNAMIC_METADATA% keeps a number a number; CEL would not).
+                        # The access-log sink records each one (als_server.cpp).
+                        - filter:
+                            extension_filter:
+                              name: envoy.access_loggers.extension_filters.cel
+                              typed_config:
+                                "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                                expression: "response.code_details.startsWith('ext_proc_error') && 'envoy.filters.http.ext_authz' in metadata.filter_metadata && 'dt_method' in metadata.filter_metadata['envoy.filters.http.ext_authz'] && metadata.filter_metadata['envoy.filters.http.ext_authz'].dt_method == 'tools/call'"
+                          status_code: 200
+                          headers_to_add:
+                            - header: { key: "x-magertron-detection", value: "unavailable" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          body_format_override:
+                            json_format:
+                              jsonrpc: "2.0"
+                              id: "%DYNAMIC_METADATA(envoy.filters.http.ext_authz:dt_rpc_id)%"
+                              result:
+                                isError: true
+                                content:
+                                  - type: text
+                                    text: "Withheld by Magertron: detection unavailable"
+                        - filter:
+                            extension_filter:
+                              name: envoy.access_loggers.extension_filters.cel
+                              typed_config:
+                                "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                                expression: "response.code_details.startsWith('ext_proc_error') && 'envoy.filters.http.ext_authz' in metadata.filter_metadata && 'dt_plane' in metadata.filter_metadata['envoy.filters.http.ext_authz']"
+                          status_code: 200
+                          headers_to_add:
+                            - header: { key: "x-magertron-detection", value: "unavailable" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          body_format_override:
+                            json_format:
+                              jsonrpc: "2.0"
+                              id: "%DYNAMIC_METADATA(envoy.filters.http.ext_authz:dt_rpc_id)%"
+                              error:
+                                code: -32001
+                                message: "Withheld by Magertron: detection unavailable"
+                        - filter:
+                            extension_filter:
+                              name: envoy.access_loggers.extension_filters.cel
+                              typed_config:
+                                "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                                expression: "response.code_details.startsWith('ext_proc_error') && 'envoy.filters.http.ext_authz.external' in metadata.filter_metadata && 'dt_method' in metadata.filter_metadata['envoy.filters.http.ext_authz.external'] && metadata.filter_metadata['envoy.filters.http.ext_authz.external'].dt_method == 'tools/call'"
+                          status_code: 200
+                          headers_to_add:
+                            - header: { key: "x-magertron-detection", value: "unavailable" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          body_format_override:
+                            json_format:
+                              jsonrpc: "2.0"
+                              id: "%DYNAMIC_METADATA(envoy.filters.http.ext_authz.external:dt_rpc_id)%"
+                              result:
+                                isError: true
+                                content:
+                                  - type: text
+                                    text: "Withheld by Magertron: detection unavailable"
+                        - filter:
+                            extension_filter:
+                              name: envoy.access_loggers.extension_filters.cel
+                              typed_config:
+                                "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                                expression: "response.code_details.startsWith('ext_proc_error') && 'envoy.filters.http.ext_authz.external' in metadata.filter_metadata && 'dt_plane' in metadata.filter_metadata['envoy.filters.http.ext_authz.external']"
+                          status_code: 200
+                          headers_to_add:
+                            - header: { key: "x-magertron-detection", value: "unavailable" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          body_format_override:
+                            json_format:
+                              jsonrpc: "2.0"
+                              id: "%DYNAMIC_METADATA(envoy.filters.http.ext_authz.external:dt_rpc_id)%"
+                              error:
+                                code: -32001
+                                message: "Withheld by Magertron: detection unavailable"
+                        # Not a call ext_authz allowed (no dt_* metadata): refused, plainly.
+                        - filter:
+                            extension_filter:
+                              name: envoy.access_loggers.extension_filters.cel
+                              typed_config:
+                                "@type": type.googleapis.com/envoy.extensions.access_loggers.filters.cel.v3.ExpressionFilter
+                                expression: "response.code_details.startsWith('ext_proc_error')"
+                          status_code: 503
+                          headers_to_add:
+                            - header: { key: "x-magertron-detection", value: "unavailable" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "X-Frame-Options", value: "DENY" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Cross-Origin-Resource-Policy", value: "same-origin" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                            - header: { key: "Content-Security-Policy-Report-Only", value: "default-src 'self'" }
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          body:
+                            inline_string: "Withheld by Magertron: detection unavailable"
+                        {{- end }}
                         # ── x-magertron-outcome (2026-12-04) ──────────────────────
                         # Tells the caller whether the upstream could have acted.
                         # UF/UH: never reached it -> not-forwarded (safe to retry).
@@ -799,9 +949,16 @@ data:
                       # ordinary traffic are never buffered. BUFFERED_PARTIAL: a
                       # result past the buffer limit is read in part, and the
                       # detection says "partial".
-                      # failure_mode_allow (default true): if the detectors are
-                      # down, results pass unread. Log-only is the default; a
-                      # detector set to block refuses through the processor.
+                      # failure_mode_allow here is the default for routes the
+                      # orchestrator does not override. On every MCP route it
+                      # pushes false (xDS) while a result detector is set to block
+                      # or suspend: a result the processor cannot read is then
+                      # withheld (the local_reply mappers above give the answer).
+                      # Log only: true - results pass, recorded as "detector
+                      # error". A settings change needs no restart.
+                      # message_timeout: past it, a result counts as unread under
+                      # the same rule. The processor caps its own budget at 750 ms
+                      # so it answers - and records - first.
                       - name: envoy.filters.http.ext_proc
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
@@ -810,7 +967,7 @@ data:
                               cluster_name: mcp_detections
                             timeout: {{ $det.timeout | default "1s" }}
                           failure_mode_allow: {{ if eq (toString $det.failureModeAllow) "false" }}false{{ else }}true{{ end }}
-                          message_timeout: {{ $det.messageTimeout | default "0.2s" }}
+                          message_timeout: {{ $det.messageTimeout | default "1s" }}
                           allow_mode_override: true
                           processing_mode:
                             request_header_mode: SKIP
@@ -865,6 +1022,13 @@ data:
                               envoy_grpc:
                                 cluster_name: als_sink
                             transport_api_version: V3
+                            {{- if $det.enabled }}
+                            # Detections: whether the result processor answered (its
+                            # call status), for a result Envoy let through or withheld
+                            # without it (als_server.cpp).
+                            filter_state_objects_to_log:
+                              - envoy.filters.http.ext_proc
+                            {{- end }}
                           # ── Idempotency-Key -> ALS (cost-meter dedupe) ──────────────
                           #
                           # meter_events has a UNIQUE index on idempotency_key; that index
