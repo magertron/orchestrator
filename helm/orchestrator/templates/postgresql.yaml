@@ -68,7 +68,13 @@ spec:
       {{- end }}
       containers:
         - name: postgres
+          {{- $pga := .Values.postgresql.pgaudit | default dict }}
+          {{- if $pga.enabled }}
+          # pgaudit (postgresql.pgaudit.enabled): the image with pgaudit built in.
+          image: "{{ $pga.image.repository }}:{{ $pga.image.tag }}"
+          {{- else }}
           image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
+          {{- end }}
           imagePullPolicy: IfNotPresent
           # ⚠ Server settings, same shape as probo-postgres.yaml. The main
           # instance ran on stock defaults until 3.7.x, which capped
@@ -106,6 +112,23 @@ spec:
             - checkpoint_timeout={{ .Values.postgresql.checkpointTimeout | default "5min" }}
             - -c
             - wal_compression={{ .Values.postgresql.walCompression | default "off" }}
+            {{- if $pga.enabled }}
+            # ── pgaudit (postgresql.pgaudit.enabled) ───────────────────────────
+            # Preloading needs a restart, so these are the only pgaudit lines that
+            # live here: the pod rolls when (and only when) the flag changes.
+            # Cluster-wide nothing is audited (pgaudit.log = none); the orchestrator
+            # switches chosen databases on with ALTER DATABASE (no restart).
+            # log_line_prefix carries the database and application_name the
+            # observed-reach reader joins on (db=%d app=%a, the 'mag:<call id>' stamp).
+            - -c
+            - shared_preload_libraries=pgaudit
+            - -c
+            - pgaudit.log=none
+            - -c
+            - pgaudit.log_parameter=off
+            - -c
+            - "log_line_prefix=%m [%p] db=%d app=%a "
+            {{- end }}
             {{- if (.Values.postgresql.tls | default dict).enabled }}
             # postgresql.tls: server certificate, TLS 1.3 minimum, CA for client
             # certificates (replication), and the chart's pg_hba when managed.
