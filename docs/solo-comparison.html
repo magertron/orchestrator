@@ -609,11 +609,11 @@ body { overflow-x: clip; }
       <tbody>
         <tr><td>Catalog of approved MCP servers</td><td>&#10003; Inventory with review and approval</td><td>&#10003; agentregistry: review and approval before publishing (enterprise)</td></tr>
         <tr><td>Agent acts for a named person</td><td>&#10003; Agent and person on every audit row</td><td>&#10003; On-behalf-of token exchange (Solo Enterprise for agentgateway)</td></tr>
-        <tr class="win"><td>Every agent registered with a named owner</td><td>&#10003; Owner, purpose and review date. Owners can&#8217;t approve their own; a Platform admin can, with MFA, unless you require a second person</td><td>Not described</td></tr>
+        <tr class="win"><td>Every agent registered with a named owner</td><td>&#10003; Owner, purpose and review date; owners can&#8217;t approve their own</td><td>Not described</td></tr>
         <tr><td>Each agent reaches only what it was approved for</td><td>&#10003; Per-agent approved servers, warn first, then enforce</td><td>&#10003; Per-agent tool access policy on the gateway</td></tr>
         <tr class="win"><td>Stop one agent, everywhere, in seconds</td><td>&#10003; Tools, models and APIs refuse it, with your reason on the record. Resume when you&#8217;re ready</td><td>Not described</td></tr>
         <tr><td>Works with your identity provider</td><td>&#10003; Okta, Entra and other OIDC providers</td><td>&#10003; OIDC and JWT validation, SPIFFE for workloads</td></tr>
-        <tr><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request; the person the agent acts for can&#8217;t approve it, on the gateway and on laptops. <a href="human-approval.html">How it works</a></td><td>&#10003; kagent: <code>requireApproval</code> pauses an agent before a tool call; the client approves or rejects it (A2A extension). Not described for agentgateway</td></tr>
+        <tr><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request, no self-approval, on the gateway and on laptops. <a href="human-approval.html">How it works</a></td><td>&#10003; kagent: <code>requireApproval</code> pauses an agent before a tool call; the client approves or rejects it (A2A extension). Not described for agentgateway</td></tr>
         <tr><td>OpenTelemetry tracing</td><td>&#10003; Gateway spans over OTLP/gRPC to your own collector, with sampling, the decision, and the agent and person on each span. <a href="traceability.html">Traceability</a></td><td>&#10003; agentgateway and kagent: OpenTelemetry traces, metrics and logs (traces off by default)</td></tr>
       </tbody>
     </table>

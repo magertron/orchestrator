@@ -599,13 +599,13 @@ body { overflow-x: clip; }
     <table class="cmp-t">
       <thead><tr><th></th><th>Magertron<sup class="tm">&#8482;</sup></th><th>LiteLLM</th></tr></thead>
       <tbody>
-        <tr class="win"><td>Governs MCP tools, models, REST APIs and event streams</td><td>&#10003; All four, under one policy and one audit log</td><td>Models, MCP tools, agents and pass-through REST APIs</td></tr>
-        <tr><td>Spend charged back to people and departments</td><td>&#10003; By person, department and agent</td><td>&#10003; By key, user, team, organization, customer, tag and agent</td></tr>
-        <tr><td>Caps per person and department</td><td>&#10003; Set by your own policy (Enterprise)</td><td>&#10003; Budgets per key, user, team, organization, customer or tag</td></tr>
-        <tr class="win"><td>Agent and person on every call</td><td>&#10003; Both, on every audit row</td><td>Agent and employee both recorded with Enterprise Agent Identity; not passed on by default</td></tr>
-        <tr><td>PII protection</td><td>&#10003; Detection and redaction, Presidio included, with a never-redact list</td><td>&#10003; Guardrails, including Presidio PII masking</td></tr>
+        <tr class="win"><td>Governs MCP tools, models, REST APIs and event streams</td><td>&#10003; All four, under one policy and one audit log</td><td>Models, MCP tools and agents</td></tr>
+        <tr class="win"><td>Spend charged back to people and departments</td><td>&#10003; By person, department and agent</td><td>By key and team</td></tr>
+        <tr><td>Caps per person and department</td><td>&#10003; Set by your own policy (Enterprise)</td><td>Budgets per key or team</td></tr>
+        <tr class="win"><td>Agent and person on every call</td><td>&#10003; Both, on every audit row</td><td>Caller identity kept across shared agents</td></tr>
+        <tr><td>PII protection</td><td>&#10003; Detection and redaction, with a never-redact list</td><td>&#10003; Guardrails, including Presidio PII masking</td></tr>
         <tr><td>Quantum-safe in transit, gateway to models and tools</td><td>&#10003; Both sides of the gateway, no client changes</td><td>Not documented</td></tr>
-              <tr class="win"><td>Skills that MCP servers push to your agents</td><td>&#10003; Found automatically, held until a person approves, held again when they change</td><td>Skills Hub: people submit skills, admins approve them</td></tr>
+              <tr class="win"><td>Skills that MCP servers push to your agents</td><td>&#10003; Found automatically, held until a person approves, held again when they change</td><td>Skills registry for skills you publish; enabled on registration</td></tr>
       </tbody>
     </table>
     </div>
@@ -619,9 +619,9 @@ body { overflow-x: clip; }
     <table class="cmp-t">
       <thead><tr><th></th><th>Magertron<sup class="tm">&#8482;</sup></th><th>LiteLLM</th></tr></thead>
       <tbody>
-        <tr class="win"><td>Every agent registered with a named owner</td><td>&#10003; Owner, purpose and review date. Owners can&#8217;t approve their own; a Platform admin can, with MFA, unless you require a second person</td><td>Not described</td></tr>
-        <tr><td>Agent acts for a named person</td><td>&#10003; Agent and person on every audit row</td><td>&#10003; With Enterprise Agent Identity (agent and employee)</td></tr>
-        <tr><td>Stop one agent, everywhere, in seconds</td><td>&#10003; With your reason on the record. Resume when you&#8217;re ready</td><td>&#10003; Agent kill switch, or disable the agent or its key</td></tr>
+        <tr class="win"><td>Every agent registered with a named owner</td><td>&#10003; Owner, purpose and review date; owners can&#8217;t approve their own</td><td>Not described</td></tr>
+        <tr><td>Agent acts for a named person</td><td>&#10003; Agent and person on every audit row</td><td>&#10003; Caller identity kept across shared agents</td></tr>
+        <tr class="win"><td>Stop one agent, everywhere, in seconds</td><td>&#10003; With your reason on the record. Resume when you&#8217;re ready</td><td>Revoke or block its key</td></tr>
         <tr class="win"><td>Finds AI agents and MCP servers on laptops</td><td>&#10003; ToolScout<sup class="tm">&#8482;</sup>, through the MDM you already run</td><td>Not described</td></tr>
         <tr class="win"><td>Holds laptop agents to your rules before they act</td><td>&#10003; AgentColonel<sup class="tm">&#8482;</sup> and agent hooks</td><td>Not described</td></tr>
         <tr><td>Audit log of every call</td><td>&#10003; Agent and person on every call</td><td>Request logs in open source; audit logs in Enterprise</td></tr>
@@ -675,11 +675,6 @@ body { overflow-x: clip; }
       <li><a href="https://www.litellm.ai/about" target="_blank" rel="noopener">About LiteLLM</a></li>
       <li><a href="https://docs.litellm.ai/blog" target="_blank" rel="noopener">LiteLLM engineering blog</a></li>
       <li><a href="https://docs.litellm.ai/docs/tutorials/claude_code_cut_costs" target="_blank" rel="noopener">LiteLLM docs: Claude Code budget windows</a></li>
-      <li><a href="https://docs.litellm.ai/docs/proxy/pass_through" target="_blank" rel="noopener">LiteLLM docs: Pass-through endpoints</a></li>
-      <li><a href="https://docs.litellm.ai/docs/proxy/budgets" target="_blank" rel="noopener">LiteLLM docs: Budgets and rate limits</a></li>
-      <li><a href="https://docs.litellm.ai/docs/proxy/agent_identity/overview" target="_blank" rel="noopener">LiteLLM docs: Agent Identity</a></li>
-      <li><a href="https://docs.litellm.ai/docs/a2a_kill_switch" target="_blank" rel="noopener">LiteLLM docs: Agent kill switch</a></li>
-      <li><a href="https://docs.litellm.ai/docs/skills_gateway" target="_blank" rel="noopener">LiteLLM docs: Skills Hub</a></li>
     </ul>
   </div>
 </section>

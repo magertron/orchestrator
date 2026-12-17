@@ -571,14 +571,14 @@ body { overflow-x: clip; }
 
     <div class="cmp-row">
       <div class="dim">What spend is metered</div>
-      <div class="mag"><strong>Every call</strong>: tools, models and APIs, priced on your own rate cards</div>
+      <div class="mag"><strong>Tool calls and their tokens</strong>, priced on your own rate cards</div>
       <div class="cf">Model tokens, by provider and model, at the LLM boundary</div>
     </div>
 
     <div class="cmp-row">
       <div class="dim">Chargeback to cost centers</div>
-      <div class="mag"><strong>Charged back</strong> to departments, people and agents</div>
-      <div class="cf">Per-user spend via Access identity; per-user spend limits</div>
+      <div class="mag"><strong>Per-tool line items</strong> attributed to departments</div>
+      <div class="cf">Per-user token spend at the model boundary</div>
     </div>
 
     <div class="cmp-row">
@@ -590,12 +590,12 @@ body { overflow-x: clip; }
     <div class="cmp-row">
       <div class="dim">Quantum-safe in transit, gateway to models and tools</div>
       <div class="mag"><strong>Yes.</strong> Both sides of the gateway, no client changes</div>
-      <div class="cf">Hybrid ML-KEM from client to edge and edge to origin; AI Gateway not listed</div>
+      <div class="cf">Not documented</div>
     </div>
 
     <div class="cmp-row">
       <div class="dim">Identity and access</div>
-      <div class="mag">Your OIDC provider and SCIM; agent and person checked on every call</div>
+      <div class="mag">Bring your own OAuth/OIDC, JWT validation at Envoy</div>
       <div class="cf">Cloudflare Access: SSO, MFA, device posture, location</div>
     </div>
   </div>

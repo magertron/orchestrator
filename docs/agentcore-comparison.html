@@ -593,7 +593,7 @@ body { overflow-x: clip; }
       <summary>
         <span class="cmp-chevron">&#9656;</span>
         <span class="cmp-label"><span class="when-closed">Show the full comparison</span><span class="when-open">Hide the full comparison</span></span>
-        <span class="cmp-count">20 dimensions</span>
+        <span class="cmp-count">19 dimensions</span>
       </summary>
       <div class="cmp-body">
     <table>
@@ -608,7 +608,7 @@ body { overflow-x: clip; }
         <tr>
           <th>Deployment model</th>
           <td>Self-hosted on Kubernetes (any cloud, on-prem, air-gapped)</td>
-          <td>AWS-managed PaaS, 22 regions</td>
+          <td>AWS-managed PaaS, 14 regions</td>
         </tr>
         <tr>
           <th>Where MCP servers run</th>
@@ -623,7 +623,7 @@ body { overflow-x: clip; }
         <tr>
           <th>Pricing model</th>
           <td>Software licensing. Free up to 20 servers. Tiered pricing above. Fixed capacity.</td>
-          <td>Consumption-based per service. Runtime from $0.1276/vCPU-hr + $0.0169/GB-hr (Arm). Fourteen components billed independently.</td>
+          <td>Consumption-based per service. Runtime at $0.0895/vCPU-hr + $0.00945/GB-hr. Twelve components billed independently.</td>
         </tr>
         <tr>
           <th>Predictable at scale</th>
@@ -653,7 +653,7 @@ body { overflow-x: clip; }
         <tr>
           <th>Session length limit</th>
           <td>No fixed limit — runs as long as the pod runs</td>
-          <td>Up to 8 hours per session; Runtime Instances up to 14 days</td>
+          <td>Up to 8 hours per session</td>
         </tr>
         <tr>
           <th>Auto-scale to zero</th>
@@ -662,7 +662,7 @@ body { overflow-x: clip; }
         </tr>
         <tr>
           <th>Auth and identity</th>
-          <td>Your OIDC provider (Okta, Entra) and SCIM. Agent and person on every call (RFC 8693 token exchange).</td>
+          <td>Bring your own OAuth/OIDC provider. JWT validation at the Envoy data plane.</td>
           <td>AgentCore Identity (Cognito or external OAuth). Federated identity for tool targets.</td>
         </tr>
         <tr>
@@ -672,13 +672,8 @@ body { overflow-x: clip; }
         </tr>
         <tr>
           <th>MCP discovery and inventory</th>
-          <td><span class="pill good">Yes</span> ToolScout&#8482; finds MCP servers on laptops through the MDM you already run</td>
-          <td><span class="pill warn">AWS agents only</span> Agent Registry finds agents on AgentCore and EKS; no shadow MCP discovery</td>
-        </tr>
-        <tr>
-          <th>Agent registry and human approval</th>
-          <td><span class="pill good">Yes</span> Every agent has a named owner; a person approves single tool calls</td>
-          <td><span class="pill good">Yes</span> AWS Agent Registry with approval; AgentCore Policy can hold a tool call for a person</td>
+          <td><span class="pill info">Roadmap</span> Federation across config files, endpoint inspection, egress logs, and source repos</td>
+          <td><span class="pill warn">Out of scope</span> AgentCore manages what customers register; does not discover shadow MCP</td>
         </tr>
         <tr>
           <th>Observability</th>
@@ -697,7 +692,7 @@ body { overflow-x: clip; }
         </tr>
         <tr>
           <th>Maturity</th>
-          <td>Version 4.5, released often; SOC 2 Type 2 report (Security)</td>
+          <td>Pre-1.0, active development by a small team</td>
           <td>GA since October 2025, mature core with new features still shipping</td>
         </tr>
         <tr>

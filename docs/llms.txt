@@ -7,8 +7,7 @@ Key facts:
 - Identity: per-call agent + user identity, SSO, SCIM, revocable service accounts, RFC 8693 token exchange.
 - Policy: per-tool grants by role and namespace, human approval holds with no self-approval, tool drift detection, optional external policy decision point (OPA).
 - Cost: per-call, per-token and per-value rating against vendor contracts, budgets, and chargeback by department, user or agent.
-- Audit: append-only record of every decision, refusals included.
-- Observability: OpenTelemetry traces for every call through the gateway, exported over OTLP/gRPC to the customer's own collector, with sampling.
+- Audit: append-only record of every decision, refusals included; OpenTelemetry traces.
 - Runs in the customer's own cluster, including air-gapped. Installed with a Helm chart; CLI and Terraform provider available.
 - Pricing is a flat platform fee, not a tax on usage: Free ($0, up to 20 MCP servers), Pro ($499/month billed annually), Business ($30,000/year), Enterprise (contact us).
 - Commercial software, not open source; the installer, chart, CLI and client libraries are Apache-2.0.

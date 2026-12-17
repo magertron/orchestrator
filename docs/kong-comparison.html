@@ -613,15 +613,14 @@ body { overflow-x: clip; }
       <thead><tr><th></th><th>Magertron<sup class="tm">&#8482;</sup></th><th>Kong</th></tr></thead>
       <tbody>
         <tr><td>Catalog of approved MCP servers</td><td>&#10003; Inventory with review and approval</td><td>&#10003; MCP Registry in Konnect (tech preview Feb 2026)</td></tr>
-        <tr><td>Agent acts for a named person</td><td>&#10003; RFC 8693 token exchange; both on every audit row</td><td>&#10003; token exchange in the AI MCP OAuth2 plugin (3.14+, Enterprise)</td></tr>
-        <tr><td>Quantum-safe in transit, gateway to models and tools</td><td>&#10003; Both sides of the gateway, no client changes</td><td>&#10003; Hybrid ML-KEM TLS to clients and upstreams (not on FIPS builds)</td></tr>
-        <tr class="win"><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request; the person the agent acts for can&#8217;t approve it. <a href="human-approval.html">How it works</a></td><td>Not found in Kong&#8217;s docs</td></tr>
-        <tr class="win"><td>Finds MCP servers on employee laptops</td><td>&#10003; ToolScout<sup class="tm">&#8482;</sup> reads MCP configs through the MDM you already run</td><td>Not advertised: servers are added to the registry by hand</td></tr>
+        <tr><td>Agent acts for a named person</td><td>&#10003; RFC 8693 token exchange; both on every audit row</td><td>&#10003; token exchange in the AI MCP OAuth2 plugin (3.14+, tech preview)</td></tr>
+        <tr><td>Quantum-safe in transit, gateway to models and tools</td><td>&#10003; Both sides of the gateway, no client changes</td><td>Not documented</td></tr>
+        <tr class="win"><td>Finds MCP servers on employee laptops</td><td>&#10003; ToolScout<sup class="tm">&#8482;</sup> reads MCP configs through the MDM you already run</td><td>Not advertised: servers are registered in the catalog, manually or seen at the gateway</td></tr>
               <tr class="win"><td>Skills that MCP servers push to your agents</td><td>&#10003; Found automatically, held until a person approves, held again when they change</td><td>Skills APIs across model providers</td></tr>
       </tbody>
     </table>
     </div>
-    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Kong's public documentation as of December 2026. <a href="solutions-shadow-ai.html">How ToolScout<sup class="tm">&#8482;</sup> works</a></p>
+    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Kong's public documentation as of November 2026. <a href="solutions-shadow-ai.html">How ToolScout<sup class="tm">&#8482;</sup> works</a></p>
   </div>
 </section>
 <section class="content">
@@ -678,8 +677,6 @@ body { overflow-x: clip; }
       <li><a href="https://www.unite.ai/kong-ships-ai-gateway-2-2-with-mcp-tool-governance-identity-policies/" target="_blank" rel="noopener">Unite.AI: Kong ships AI Gateway 2.2 with MCP tool governance, identity policies (Sep 2026)</a></li>
       <li><a href="https://www.techzine.eu/news/data-management/135514/kong-launches-konnect-metering-billing-for-api-monetization" target="_blank" rel="noopener">Techzine: Kong launches Konnect Metering & Billing (Oct 2025)</a></li>
       <li><a href="https://konghq.com/blog/product-releases/kong-event-gateway" target="_blank" rel="noopener">Kong blog: Kong Event Gateway</a></li>
-      <li><a href="https://konghq.com/blog/engineering/post-quantum-cryptography-pqc-in-kong-api-ai-gateway" target="_blank" rel="noopener">Kong blog: Post-quantum cryptography in Kong API and AI Gateway</a></li>
-      <li><a href="https://developer.konghq.com/catalog/mcp-registry/" target="_blank" rel="noopener">Kong docs: MCP Registry</a></li>
     </ul>
   </div>
 </section>

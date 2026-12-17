@@ -592,10 +592,10 @@ body { overflow-x: clip; }
       <thead><tr><th></th><th>Magertron&#8482;</th><th>Obot</th></tr></thead>
       <tbody>
         <tr><td>MCP gateway</td><td>&#10003; Every tool call checked for the agent and the person</td><td>&#10003; MCP Gateway, a single governed entry point</td></tr>
-        <tr><td>LLM gateway</td><td>&#10003; Models governed and metered like tools</td><td>&#10003; LLM Gateway: OpenAI, Anthropic, Bedrock, Azure, Vertex, Ollama and more</td></tr>
+        <tr><td>LLM gateway</td><td>&#10003; Models governed and metered like tools</td><td>&#10003; LLM Gateway: OpenAI, Anthropic, Bedrock, Azure and compatible</td></tr>
         <tr><td>Catalog of approved servers</td><td>&#10003; Inventory with review and approval</td><td>&#10003; MCP and Skills registries, curated by admins</td></tr>
         <tr><td>Runs MCP servers for you</td><td>&#10003; Deploys MCP servers in your cluster</td><td>&#10003; Hosted MCP servers in isolated environments</td></tr>
-        <tr><td>Sign-in and roles</td><td>&#10003; SSO, SCIM, roles per tool and namespace</td><td>&#10003; SSO with named providers, RBAC, SCIM for Okta, Entra and OneLogin</td></tr>
+        <tr><td>Sign-in and roles</td><td>&#10003; SSO, SCIM, roles per tool and namespace</td><td>&#10003; SSO and OIDC, RBAC, Okta SCIM</td></tr>
         <tr><td>Requests, tokens and cost recorded</td><td>&#10003; Every call, priced on your own vendor contracts</td><td>&#10003; Requests, responses, token usage and model cost</td></tr>
       </tbody>
     </table>
@@ -612,13 +612,13 @@ body { overflow-x: clip; }
       <thead><tr><th></th><th>Magertron&#8482;</th><th>Obot</th></tr></thead>
       <tbody>
         <tr class="win"><td>Agent and person on every call</td><td>&#10003; Both checked and both on every audit row</td><td>Not found in Obot&#8217;s public docs</td></tr>
-        <tr class="win"><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request; the person the agent acts for can&#8217;t approve it. <a href="human-approval.html">How it works</a></td><td>Admins curate the catalog. Per-call approval: not found in Obot&#8217;s public docs</td></tr>
+        <tr class="win"><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request, no self-approval. <a href="human-approval.html">How it works</a></td><td>Catalog approval by admins. Per-call approval: not found in Obot&#8217;s public docs</td></tr>
         <tr class="win"><td>Rules enforced on laptops</td><td>&#10003; Agent Hooks on Mac, Linux and Windows; on Linux, a guard below the agent in the OS</td><td>Tool-call allowlists (experimental)</td></tr>
         <tr class="win"><td>File versions on laptops</td><td>&#10003; Earlier versions of files a coding agent changes</td><td>Not found in Obot&#8217;s public docs</td></tr>
         <tr class="win"><td>Signed evidence</td><td>&#10003; A signed record per turn and signed, hash-chained evidence packs. <a href="traceability.html">Traceability</a></td><td>Audit export, once or on a schedule</td></tr>
         <tr class="win"><td>OpenTelemetry tracing</td><td>&#10003; OTLP/gRPC to your own collector, with sampling</td><td>Not found in Obot&#8217;s public docs</td></tr>
-        <tr class="win"><td>Chargeback</td><td>&#10003; Spend charged back to departments, people and agents</td><td>Spend by user, key and model; per-user or pooled LLM budgets</td></tr>
-        <tr class="win"><td>Two regions</td><td>&#10003; A second region serves calls locally from a standby copy of the data</td><td>Not found in Obot&#8217;s public docs</td></tr>
+        <tr class="win"><td>Chargeback</td><td>&#10003; Spend charged back to departments, people and agents</td><td>Spend tracked across users and resources</td></tr>
+        <tr class="win"><td>Two regions</td><td>&#10003; A read-replica region for disaster recovery</td><td>Not found in Obot&#8217;s public docs</td></tr>
       </tbody>
     </table>
     </div>
@@ -680,8 +680,6 @@ body { overflow-x: clip; }
       <li><a href="https://docs.obot.ai/" target="_blank" rel="noopener">Obot documentation</a></li>
       <li><a href="https://github.com/obot-platform/obot" target="_blank" rel="noopener">Obot on GitHub</a></li>
       <li><a href="https://obot.ai/blog/best-mcp-gateways-for-self-hosted-deployments-2026/" target="_blank" rel="noopener">Obot blog: best MCP gateways for self-hosted deployments (Oct 2026)</a></li>
-      <li><a href="https://docs.obot.ai/llm-gateway/how-it-works/" target="_blank" rel="noopener">Obot docs: LLM Gateway, how it works</a></li>
-      <li><a href="https://docs.obot.ai/configuration/auth-providers/" target="_blank" rel="noopener">Obot docs: Auth providers</a></li>
     </ul>
   </div>
 </section>
