@@ -1639,7 +1639,7 @@ postgresql:
     # Source: images/postgres-pgaudit/Dockerfile. Used only when enabled.
     image:
       repository: curtismager20/mcp-postgres
-      tag: "17.12-alpine-nogosu-pgaudit17.2-r1"
+      tag: "17.12-alpine-nogosu-pgaudit17.2-r2"
     # Data databases on this Postgres to audit, switched on at orchestrator
     # start-up. Empty = none (switch them in the console instead).
     databases: []

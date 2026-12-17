@@ -12,7 +12,7 @@
 #
 # Build (local; push only as part of a release, under a new -rN tag):
 #   docker build --pull --no-cache \
-#     -t curtismager20/mcp-postgres:17.12-alpine-nogosu-pgaudit17.2-r1 images/postgres-pgaudit
+#     -t curtismager20/mcp-postgres:17.12-alpine-nogosu-pgaudit17.2-r2 images/postgres-pgaudit
 # Move PG_TAG with images/postgres/Dockerfile, and PGAUDIT_* with the Postgres major.
 
 ARG PG_TAG=17.12-alpine3.24
