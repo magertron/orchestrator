@@ -614,13 +614,15 @@ body { overflow-x: clip; }
       <tbody>
         <tr><td>Catalog of approved MCP servers</td><td>&#10003; Inventory with review and approval</td><td>&#10003; AI Catalog (registered, imported, or seen in gateway traffic)</td></tr>
         <tr><td>Agent acts for a named person</td><td>&#10003; RFC 8693 token exchange; both on every audit row</td><td>&#10003; on-behalf-of agent delegation in 4.11 (RFC 8693)</td></tr>
+        <tr><td>OpenTelemetry tracing</td><td>&#10003; Traces for every call through the gateway, exported over OTLP/gRPC to your own collector, with sampling and the decision, agent and person on each span. <a href="traceability.html">Traceability</a></td><td>&#10003; Traces over OTLP (gRPC or HTTP), with optional spans per policy; logs over OTLP from APIM 4.12</td></tr>
+        <tr><td>Human approval for a single action</td><td>&#10003; Held for named approvers, bound to the exact request; the person the agent acts for can&#8217;t approve it. <a href="human-approval.html">How it works</a></td><td>&#10003; Matching tool calls wait at the AI Gateway for a human decision</td></tr>
         <tr><td>Quantum-safe in transit, gateway to models and tools</td><td>&#10003; Both sides of the gateway, no client changes</td><td>Not documented</td></tr>
-        <tr class="win"><td>Finds MCP servers on employee laptops</td><td>&#10003; ToolScout<sup class="tm">&#8482;</sup> reads MCP configs through the MDM you already run</td><td>Not advertised: the catalog fills from registration, imports and gateway traffic</td></tr>
+        <tr class="win"><td>Finds MCP servers on employee laptops</td><td>&#10003; ToolScout<sup class="tm">&#8482;</sup> reads MCP configs through the MDM you already run</td><td>Edge Daemon (macOS) flags laptop traffic to AI providers; finding MCP servers not documented</td></tr>
               <tr class="win"><td>Skills that MCP servers push to your agents</td><td>&#10003; Found automatically, held until a person approves, held again when they change</td><td>Skills you upload to its catalog</td></tr>
       </tbody>
     </table>
     </div>
-    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Gravitee's public documentation as of November 2026. <a href="solutions-shadow-ai.html">How ToolScout<sup class="tm">&#8482;</sup> works</a></p>
+    <p style="font-size: 14px; color: var(--text-tertiary); margin-top: 6px;">Based on Gravitee's public documentation as of November 2026 (OpenTelemetry, human approval and laptop rows: December 2026). <a href="solutions-shadow-ai.html">How ToolScout<sup class="tm">&#8482;</sup> works</a></p>
   </div>
 </section>
 <section class="content">
@@ -675,6 +677,10 @@ body { overflow-x: clip; }
       <li><a href="https://www.gravitee.io/blog/llm-proxy-one-front-door-to-multiple-llm-providers" target="_blank" rel="noopener">Gravitee blog: LLM Proxy, one front door to multiple LLM providers (Jan 2026)</a></li>
       <li><a href="https://documentation.gravitee.io/gravitee-gamma/platform-management/gamma-release-notes" target="_blank" rel="noopener">Gravitee Gamma release notes (June 2026)</a></li>
       <li><a href="https://documentation.gravitee.io/apim/4.11/readme/enterprise-edition" target="_blank" rel="noopener">Gravitee APIM Enterprise Edition (docs, 4.11)</a></li>
+      <li><a href="https://documentation.gravitee.io/apim/gravitee-gateway/opentelemetry" target="_blank" rel="noopener">Gravitee APIM docs: OpenTelemetry</a></li>
+      <li><a href="https://documentation.gravitee.io/apim/analyze-and-monitor-apis/opentelemetry/configure-gateway-for-opentelemetry-logs" target="_blank" rel="noopener">Gravitee APIM docs: Configure Gateway for OpenTelemetry Logs</a></li>
+      <li><a href="https://documentation.gravitee.io/gravitee-gamma/agent-management" target="_blank" rel="noopener">Gravitee Gamma docs: Agent Management</a></li>
+      <li><a href="https://documentation.gravitee.io/gravitee-gamma/agent-management/edge-daemon" target="_blank" rel="noopener">Gravitee Gamma docs: Edge Daemon</a></li>
     </ul>
   </div>
 </section>
