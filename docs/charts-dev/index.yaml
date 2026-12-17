@@ -40,7 +40,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.15-dev.b00ae158
-    created: '2026-12-16T17:18:42.00228722-05:00'
+    created: '2026-12-16T19:50:04.488364382-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 93a10eabccf2a80494b2b734eee0c6fb6d31be2a42fe0c3efddff1e0813c1e0b
@@ -102,8 +102,71 @@ entries:
         \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
+    appVersion: 4.5.15-dev.a66c0bb8
+    created: '2026-12-16T19:50:04.483406306-05:00'
+    description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
+      and audit for LLM, MCP and API traffic
+    digest: 30f4f8185ec3a75a4b05b07520b6f8c3316f56034b4f2cac98526dbaab98d06d
+    home: https://magertron.com
+    icon: https://magertron.com/logo-mark.png
+    keywords:
+    - mcp
+    - model-context-protocol
+    - orchestrator
+    - kubernetes
+    - ai
+    - llm
+    maintainers:
+    - email: sales@magertron.com
+      name: Magertron
+      url: https://magertron.com
+    name: mcp-orchestrator
+    sources:
+    - https://github.com/magertron/orchestrator
+    type: application
+    urls:
+    - https://magertron.com/charts-dev/mcp-orchestrator-4.5.15-dev.ga66c0bb8.tgz
+    version: 4.5.15-dev.ga66c0bb8
+  - annotations:
+      artifacthub.io/category: security
+      artifacthub.io/changes: "- kind: security\n  description: \"PostgreSQL now ships\
+        \ as a Magertron build of postgres:17-alpine with gosu removed. gosu carried\
+        \ 25 HIGH/CRITICAL CVEs (Trivy); the image now scans clean.\"\n- kind: security\n\
+        \  description: \"PostgreSQL runs as non-root (uid 70) with pod fsGroup 70.\
+        \ No privilege drop at startup is needed, so the root-to-postgres helper is\
+        \ gone entirely.\"\n- kind: security\n  description: \"mcp-sync: golang.org/x/net\
+        \ upgraded to v0.60.0 (CVE-2026-78669, HTTP/2 SETTINGS denial of service).\
+        \ Image scans clean.\"\n- kind: changed\n  description: \"Init-container wait\
+        \ image bumped from busybox 1.36 to 1.37.\"\n- kind: added\n  description:\
+        \ \"Dashboard Tokens tab: LLM spend, calls, cost per call, cache hit rate\
+        \ and dollars saved by prompt caching, with a daily token/cost chart and top\
+        \ model x caller x server rows.\"\n- kind: fixed\n  description: \"In-console\
+        \ assistant calls routed through the LLM proxy were metered twice (once by\
+        \ the proxy, once by the assistant). The assistant now skips its own metering\
+        \ when the proxy has already recorded the call.\"\n"
+      artifacthub.io/containsSecurityUpdates: 'true'
+      artifacthub.io/displayName: Magertron™ AI Orchestrator
+      artifacthub.io/keywords: ai orchestrator, ai gateway, llm gateway, mcp, model
+        context protocol, mcp gateway, ai governance, agent governance, ai cost governance,
+        finops, metering, chargeback, audit, kubernetes, envoy, ext_authz, rbac, sso,
+        oidc, saml, scim, multi-tenant, ocsf, siem, helm chart
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: "- name: Website\n  url: https://magertron.com\n- name:\
+        \ Security & Threat Model\n  url: https://magertron.com/security.html\n- name:\
+        \ SIEM Integration Guide\n  url: https://magertron.com/siem-integration.html\n\
+        - name: About\n  url: https://magertron.com/about.html\n- name: Source Code\n\
+        \  url: https://github.com/magertron/orchestrator\n- name: Documentation\n\
+        \  url: https://github.com/magertron/orchestrator#readme\n"
+      artifacthub.io/maintainers: "- name: Magertron\n  email: sales@magertron.com\n"
+      artifacthub.io/operator: 'false'
+      artifacthub.io/prerelease: 'false'
+      artifacthub.io/screenshots: "- title: Dashboard — MCP servers running in your\
+        \ cluster\n  url: https://magertron.com/screenshots/dashboard.png\n- title:\
+        \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
+        - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
+    apiVersion: v2
     appVersion: 4.5.15-dev.3de1fd5a
-    created: '2026-12-16T17:18:41.996817424-05:00'
+    created: '2026-12-16T19:50:04.478356216-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d580552661d338898d0af05f84ffda35450284574d8d95d634b368f6e47cf425
@@ -166,7 +229,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.14-dev.6991dfcd
-    created: '2026-12-16T17:18:41.991546361-05:00'
+    created: '2026-12-16T19:50:04.472729051-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 8b5933bb41e039f10d2bbe49829fe000bdfd26ad488e9dc5b77e09f4a7668771
@@ -229,7 +292,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.13-dev.bf7e6fa0
-    created: '2026-12-16T17:18:41.987190682-05:00'
+    created: '2026-12-16T19:50:04.467769582-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 829918bd16f60c7d1024b011ca7cd1e5afe0f0510b8e65366955a7334a87276c
@@ -292,7 +355,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.12-dev.e742c01b
-    created: '2026-12-16T17:18:41.981705687-05:00'
+    created: '2026-12-16T19:50:04.462896005-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f0aa7f074e61ca1f167cea672c56e8a27a2239ca5935e35ec90182d38d7630cc
@@ -355,7 +418,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.11-dev.e742c01b
-    created: '2026-12-16T17:18:41.976865916-05:00'
+    created: '2026-12-16T19:50:04.458223687-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 72e9a60779678301acee11f223de68c5c3d9bd7c3ae1973b717efb2c648abaf6
@@ -418,7 +481,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.11-dev.1b50142f
-    created: '2026-12-16T17:18:41.971520533-05:00'
+    created: '2026-12-16T19:50:04.453149813-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 8ae26d73c59b2681cafd81af8718c940916934f545891211787dcd9fd3d7b455
@@ -481,7 +544,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.11-dev.e742c01b-dev.e742c01b
-    created: '2026-12-16T17:18:41.966650025-05:00'
+    created: '2026-12-16T19:50:04.448556794-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: cae84269e74f8266fef86061dcd96de4550e40beb165ac0a10f88659d2fdc5a1
@@ -544,7 +607,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.10-dev.6470e798
-    created: '2026-12-16T17:18:41.961116518-05:00'
+    created: '2026-12-16T19:50:04.443704467-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b774613fd09982c06affda35332826f1b8457cc53762dd10c12544471741ae32
@@ -568,67 +631,4 @@ entries:
     urls:
     - https://magertron.com/charts-dev/mcp-orchestrator-4.5.10-dev.g6470e798.tgz
     version: 4.5.10-dev.g6470e798
-  - annotations:
-      artifacthub.io/category: security
-      artifacthub.io/changes: "- kind: security\n  description: \"PostgreSQL now ships\
-        \ as a Magertron build of postgres:17-alpine with gosu removed. gosu carried\
-        \ 25 HIGH/CRITICAL CVEs (Trivy); the image now scans clean.\"\n- kind: security\n\
-        \  description: \"PostgreSQL runs as non-root (uid 70) with pod fsGroup 70.\
-        \ No privilege drop at startup is needed, so the root-to-postgres helper is\
-        \ gone entirely.\"\n- kind: security\n  description: \"mcp-sync: golang.org/x/net\
-        \ upgraded to v0.60.0 (CVE-2026-78669, HTTP/2 SETTINGS denial of service).\
-        \ Image scans clean.\"\n- kind: changed\n  description: \"Init-container wait\
-        \ image bumped from busybox 1.36 to 1.37.\"\n- kind: added\n  description:\
-        \ \"Dashboard Tokens tab: LLM spend, calls, cost per call, cache hit rate\
-        \ and dollars saved by prompt caching, with a daily token/cost chart and top\
-        \ model x caller x server rows.\"\n- kind: fixed\n  description: \"In-console\
-        \ assistant calls routed through the LLM proxy were metered twice (once by\
-        \ the proxy, once by the assistant). The assistant now skips its own metering\
-        \ when the proxy has already recorded the call.\"\n"
-      artifacthub.io/containsSecurityUpdates: 'true'
-      artifacthub.io/displayName: Magertron™ AI Orchestrator
-      artifacthub.io/keywords: ai orchestrator, ai gateway, llm gateway, mcp, model
-        context protocol, mcp gateway, ai governance, agent governance, ai cost governance,
-        finops, metering, chargeback, audit, kubernetes, envoy, ext_authz, rbac, sso,
-        oidc, saml, scim, multi-tenant, ocsf, siem, helm chart
-      artifacthub.io/license: Apache-2.0
-      artifacthub.io/links: "- name: Website\n  url: https://magertron.com\n- name:\
-        \ Security & Threat Model\n  url: https://magertron.com/security.html\n- name:\
-        \ SIEM Integration Guide\n  url: https://magertron.com/siem-integration.html\n\
-        - name: About\n  url: https://magertron.com/about.html\n- name: Source Code\n\
-        \  url: https://github.com/magertron/orchestrator\n- name: Documentation\n\
-        \  url: https://github.com/magertron/orchestrator#readme\n"
-      artifacthub.io/maintainers: "- name: Magertron\n  email: sales@magertron.com\n"
-      artifacthub.io/operator: 'false'
-      artifacthub.io/prerelease: 'false'
-      artifacthub.io/screenshots: "- title: Dashboard — MCP servers running in your\
-        \ cluster\n  url: https://magertron.com/screenshots/dashboard.png\n- title:\
-        \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
-        - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
-    apiVersion: v2
-    appVersion: 4.5.09-dev.040eecc0
-    created: '2026-12-16T17:18:41.955569546-05:00'
-    description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
-      and audit for LLM, MCP and API traffic
-    digest: 7b3e99d21acfa43987e159186768caa9aa040ea68d8974fe24435e4be6f3051d
-    home: https://magertron.com
-    icon: https://magertron.com/logo-mark.png
-    keywords:
-    - mcp
-    - model-context-protocol
-    - orchestrator
-    - kubernetes
-    - ai
-    - llm
-    maintainers:
-    - email: sales@magertron.com
-      name: Magertron
-      url: https://magertron.com
-    name: mcp-orchestrator
-    sources:
-    - https://github.com/magertron/orchestrator
-    type: application
-    urls:
-    - https://magertron.com/charts-dev/mcp-orchestrator-4.5.09-dev.g040eecc0.tgz
-    version: 4.5.09-dev.g040eecc0
-generated: '2026-12-16T22:18:42.053313+00:00'
+generated: '2026-12-17T00:50:04.535459+00:00'
