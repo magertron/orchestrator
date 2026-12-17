@@ -102,6 +102,14 @@ nav .container { display: flex; justify-content: space-between; align-items: cen
   background: linear-gradient(135deg, var(--accent-text), #a78bfa);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
+.hero h1 .hero-sub {
+  /* Same as the sol-sub hero subtitle (solutions-shadow-ai.html, ai-assistant.html):
+     a block at 0.42em, 14px below, in the hero accent (blue into violet). */
+  display: block; font-size: 0.42em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2;
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--accent-text), #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
 .hero p {
   font-size: 18px; color: var(--text-secondary); max-width: 680px;
   margin: 0 auto 16px; line-height: 1.65;
@@ -581,7 +589,7 @@ section.content .td-card p { margin: 0; color: var(--text-secondary); font-size:
 <section class="hero">
   <div class="container">
     <div class="hero-eyebrow">Red Team</div>
-    <h1>Automated AI red teaming<br>for MCP servers and agents.</h1>
+    <h1>Automated AI red teaming<span class="hero-sub">for MCP servers and agents.</span></h1>
     <p>Every MCP server your agents use is a tool somebody else wrote. Magertron™ Red Team attacks it the way a hostile prompt or a poisoned tool would, and gives you a score and findings in minutes.</p>
     <div class="cta-actions" style="margin-top:22px">
       <a href="/pricing.html" class="btn-primary">Start free: up to 20 servers</a>
