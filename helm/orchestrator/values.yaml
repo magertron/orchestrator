@@ -1511,7 +1511,8 @@ postgresql:
     # Source: images/postgres/Dockerfile in the orchestrator repo.
     repository: curtismager20/mcp-postgres
     # r2 (2026-12-08): rebuilt with current Alpine fixes; r1 had 13 HIGH (busybox, openssl, libxml2).
-    tag: "17.12-alpine-nogosu-r3"
+    # r4 (2026-12-18): rebuilt for busybox 1.37.0-r35 (CVE-2026-124747, HIGH; busybox, busybox-binsh, ssl_client).
+    tag: "17.12-alpine-nogosu-r4"
   # ── Server settings (3.7.x) ──────────────────────────────────────────────
   # ⚠ maxConnections was the REAL ceiling on orchestrator.dbPoolSize, not the
   # pool. Stock Postgres allows 100 and roughly 63 are consumed at idle
@@ -1945,7 +1946,7 @@ inventory:
       # Magertron build: postgres:17-alpine minus gosu (25 HIGH/CRITICAL), runs as uid 70.
       # Source: images/postgres/Dockerfile in the orchestrator repo.
       repository: curtismager20/mcp-postgres
-      tag: "17.12-alpine-nogosu-r3"
+      tag: "17.12-alpine-nogosu-r4"
     nodeSelector:
       node-role.kubernetes.io/control-plane: "true"
     tolerations: []
