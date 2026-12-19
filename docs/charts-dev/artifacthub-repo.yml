@@ -1,0 +1,22 @@
+# Artifact Hub repository metadata for the DEV chart repository
+# https://artifacthub.io/docs/topics/repositories/#repository-metadata-file
+#
+#   Helm repo URL: https://magertron.com/charts-dev
+#   Metadata file: https://magertron.com/charts-dev/artifacthub-repo.yml
+#   Filesystem:    docs/charts-dev/artifacthub-repo.yml
+#
+# Unreleased dev builds, published by dev-publish.sh: not regressed, not
+# through release.sh's gates, not for customers. Listed on Artifact Hub
+# separately from https://magertron.com/charts (releases only) so its
+# security grade is an early warning.
+#
+# repositoryID: Artifact Hub assigns it when this repository is added there.
+# Add it below (uncomment) to get the Verified Publisher badge. It is NOT the
+# customer repository's ID.
+# repositoryID: <from Artifact Hub, after adding the repository>
+
+owners:
+  - name: Curtis Mager
+    email: sales@magertron.com
+
+ignore: []
