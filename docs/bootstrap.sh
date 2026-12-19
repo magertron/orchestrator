@@ -230,6 +230,37 @@ kubectl get nodes 2>/dev/null | grep -q ' Ready ' \
   || die "The node did not become Ready in two minutes.
      journalctl -u k3s -n 50   will say why."
 
+# ── kubectl for the person who ran this ─────────────────────────────────────
+# Run through sudo, the k3s kubeconfig is root's; the person's own first
+# `kubectl` then found nothing to talk to (2026-12-19). Give them a copy in
+# ~/.kube/config, namespace mcp-system. ⚠ A kubeconfig already there may be for
+# another cluster: it is backed up first, and the backup named, never lost.
+# Re-running finds the copy already in place and leaves it.
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+  user_home=$(getent passwd "$SUDO_USER" | cut -d: -f6)
+  user_group=$(id -gn "$SUDO_USER" 2>/dev/null || echo "$SUDO_USER")
+  if [ -n "$user_home" ] && [ -d "$user_home" ]; then
+    user_kube="$user_home/.kube/config"
+    new_kube=$(mktemp)
+    cp /etc/rancher/k3s/k3s.yaml "$new_kube"
+    KUBECONFIG="$new_kube" kubectl config set-context --current --namespace=mcp-system >/dev/null
+    if [ -f "$user_kube" ] && cmp -s "$new_kube" "$user_kube"; then
+      ok "kubectl for $SUDO_USER already set up ($user_kube)"
+    else
+      if [ -f "$user_kube" ]; then
+        backup="$user_kube.bak-$(date +%Y%m%d-%H%M%S)"
+        cp -p "$user_kube" "$backup"
+        warn "$SUDO_USER already had a kubeconfig; saved it as $backup"
+        note "To use the old one again:  kubectl --kubeconfig $backup ..."
+      fi
+      [ -d "$user_home/.kube" ] || install -d -m 700 -o "$SUDO_USER" -g "$user_group" "$user_home/.kube"
+      install -m 600 -o "$SUDO_USER" -g "$user_group" "$new_kube" "$user_kube"
+      ok "kubectl for $SUDO_USER: $user_kube (namespace mcp-system)"
+    fi
+    rm -f "$new_kube"
+  fi
+fi
+
 # ── Magertron ────────────────────────────────────────────────────────────────
 step "Magertron"
 
