@@ -2293,6 +2293,107 @@ data:
     CREATE INDEX IF NOT EXISTS agent_registry_owner_idx  ON agent_registry (owner);
     CREATE INDEX IF NOT EXISTS agent_registry_review_idx ON agent_registry (review_by) WHERE state = 'active';
 
+    -- ── Runtime detection (AI-DR, 2026-12-16; labels as training data 2026-12-19) ──────
+    -- ⚠ Same text as kDetectionsSchema in mcp-platform-private src/core/db_client_detections.cpp,
+    -- which runs it again on first use (every statement is idempotent): change both.
+    -- detections and detection_labels are append-only (a trigger refuses UPDATE and DELETE).
+    CREATE TABLE IF NOT EXISTS detections (
+        id               bigserial   PRIMARY KEY,
+        at               timestamptz NOT NULL DEFAULT now(),
+        detector         text        NOT NULL,
+        detector_version text        NOT NULL DEFAULT '',
+        library_version  text        NOT NULL DEFAULT '',
+        severity         text        NOT NULL CHECK (severity IN ('info', 'low', 'medium', 'high')),
+        stage            text        NOT NULL DEFAULT '',
+        action           text        NOT NULL CHECK (action IN ('log', 'hold', 'block', 'suspend', 'error')),
+        note             text        NOT NULL DEFAULT '',
+        partial          boolean     NOT NULL DEFAULT false,
+        plane            text        NOT NULL DEFAULT '',
+        agent            text        NOT NULL DEFAULT '',
+        on_behalf_of     text        NOT NULL DEFAULT '',
+        namespace        text        NOT NULL DEFAULT '',
+        server_name      text        NOT NULL DEFAULT '',
+        tool             text        NOT NULL DEFAULT '',
+        method           text        NOT NULL DEFAULT '',
+        request_id       text        NOT NULL DEFAULT '',
+        turn_id          text        NOT NULL DEFAULT '',
+        trace_id         text        NOT NULL DEFAULT '',
+        scan_id          text        NOT NULL DEFAULT '',
+        hold_id          text        NOT NULL DEFAULT '',
+        why              text        NOT NULL DEFAULT '',
+        snippet          text        NOT NULL DEFAULT '',
+        snippet_sha256   text        NOT NULL DEFAULT '',
+        findings         jsonb       NOT NULL DEFAULT '[]'::jsonb
+    );
+    CREATE INDEX IF NOT EXISTS detections_at_idx       ON detections (at DESC);
+    CREATE INDEX IF NOT EXISTS detections_agent_idx    ON detections (agent, at DESC);
+    CREATE INDEX IF NOT EXISTS detections_detector_idx ON detections (detector, at DESC);
+    CREATE INDEX IF NOT EXISTS detections_scan_idx     ON detections (scan_id) WHERE scan_id <> '';
+    CREATE INDEX IF NOT EXISTS detections_request_idx  ON detections (request_id) WHERE request_id <> '';
+
+    CREATE TABLE IF NOT EXISTS detection_labels (
+        id            bigserial   PRIMARY KEY,
+        detection_id  bigint      NOT NULL REFERENCES detections(id),
+        label         text        NOT NULL CHECK (label IN ('false_positive', 'confirmed', 'expected')),
+        labeled_by    text        NOT NULL,
+        note          text        NOT NULL DEFAULT '',
+        at            timestamptz NOT NULL DEFAULT now(),
+        source        text        NOT NULL DEFAULT '' CHECK (source IN ('', 'person', 'test')),
+        snapshot      jsonb       NOT NULL DEFAULT '{}'::jsonb
+    );
+    CREATE INDEX IF NOT EXISTS detection_labels_det_idx ON detection_labels (detection_id, id DESC);
+
+    -- 2026-12-19: labels as training data (mcp/detect/labels.hpp). A third verdict, "expected" (for
+    -- this agent); whether a person or a test identity labelled ('' = a label from before, decided
+    -- by the rule on export); and the call as it stood at label time. Adding columns and swapping a
+    -- CHECK change no row, so the append-only trigger has nothing to say.
+    ALTER TABLE detection_labels ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT ''
+        CHECK (source IN ('', 'person', 'test'));
+    ALTER TABLE detection_labels ADD COLUMN IF NOT EXISTS snapshot jsonb NOT NULL DEFAULT '{}'::jsonb;
+    CREATE INDEX IF NOT EXISTS detection_labels_at_idx ON detection_labels (at);
+    DO $$ BEGIN
+        IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'detection_labels_label_check'
+                   AND pg_get_constraintdef(oid) NOT LIKE '%expected%') THEN
+            ALTER TABLE detection_labels DROP CONSTRAINT detection_labels_label_check;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'detection_labels_label_check') THEN
+            ALTER TABLE detection_labels ADD CONSTRAINT detection_labels_label_check
+                CHECK (label IN ('false_positive', 'confirmed', 'expected'));
+        END IF;
+    END $$;
+
+    -- 2026-12-17: the inventory probe's unchanged re-reads of a description (probe_repeats.hpp). A
+    -- counter, not evidence: one row per server/tool/detector/content, pointing at the detection the
+    -- content raised. detections itself stays append-only.
+    CREATE TABLE IF NOT EXISTS detection_repeats (
+        namespace      text        NOT NULL,
+        server_name    text        NOT NULL,
+        tool           text        NOT NULL,
+        detector       text        NOT NULL,
+        content_sha256 text        NOT NULL,
+        detection_id   bigint      NOT NULL REFERENCES detections(id),
+        first_seen     timestamptz NOT NULL DEFAULT now(),
+        last_seen      timestamptz NOT NULL DEFAULT now(),
+        repeats        bigint      NOT NULL DEFAULT 0,
+        PRIMARY KEY (namespace, server_name, tool, detector, content_sha256)
+    );
+    CREATE INDEX IF NOT EXISTS detection_repeats_det_idx ON detection_repeats (detection_id);
+
+    CREATE OR REPLACE FUNCTION detections_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+        RAISE EXCEPTION '% is append-only', TG_TABLE_NAME;
+    END $$;
+    DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'detections_append_only_trg') THEN
+            CREATE TRIGGER detections_append_only_trg BEFORE UPDATE OR DELETE ON detections
+                FOR EACH ROW EXECUTE FUNCTION detections_append_only();
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'detection_labels_append_only_trg') THEN
+            CREATE TRIGGER detection_labels_append_only_trg BEFORE UPDATE OR DELETE ON detection_labels
+                FOR EACH ROW EXECUTE FUNCTION detections_append_only();
+        END IF;
+    END $$;
+
   02-cost-metering.sql: |
     -- ════════════════════════════════════════════════════════════════════════
     -- Magertron Cost Metering & Contract Rating (v1)
