@@ -47,6 +47,50 @@ warn()  { printf '%s  ⚠%s %s\n' "$YEL" "$RST" "$1"; }
 die()   { printf '\n%s  ✗ %s%s\n\n' "$RED" "$1" "$RST" >&2; exit 1; }
 note()  { printf '%s    %s%s\n' "$DIM" "$1" "$RST"; }
 
+# ── Banner ───────────────────────────────────────────────────────────────────
+# The Magertron™ mark, first, before any other output: the same braille art
+# mcpctl prints (orchestrator/mcpctl/banner.go). It is copied here, not read
+# from that file, because this script arrives alone through curl; keep the two
+# in step. Each line is the ▸ mark (blue) and the name. Blue only when stdout
+# is a terminal and NO_COLOR is unset (https://no-color.org), so a piped or
+# tee'd log gets plain text.
+#
+# The version: --chart-version or CHART_VERSION when given, otherwise the newest
+# mcp-orchestrator in the chart index, which is what install.sh's
+# `helm search --devel` picks. If the index can't be read in 3 seconds: "latest".
+BANNER_MARK=(
+  '⢰⣄⡀'
+  '⢸⣿⣿⣶⣄⡀⠀⠀⠀'
+  '⢸⣿⣿⣿⣿⣿⣶⣄⡀'
+  '⢸⣿⣿⣿⣿⣿⠿⠋⠁'
+  '⢸⣿⣿⠿⠋⠁⠀⠀⠀'
+  '⠸⠋⠁⠀⠀⠀⠀⠀⠀'
+)
+BANNER_NAME=(
+  ''
+  '⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣶'
+  '⠀⠀⠀⠈⣿⡗⠉⣿⡖⠉⣿⡆⠀⢞⣉⣹⣶⠀⣴⡏⠑⣿⡏⠀⣴⡏⠉⣷⡄⠈⣿⡗⠉⠃⢹⣿⠉⠀⢹⣿⠊⠙⣴⡏⠉⣷⡄⠀⢹⣿⠊⢹⣷'
+  '⠀⠀⠀⠀⣿⡇⠀⣿⡇⠀⣿⡇⢸⣿⠀⢸⣿⠀⢿⡇⠀⣿⡇⠀⢿⣏⠉⢉⠅⠀⣿⡇⠀⠀⢸⣿⠀⡀⢸⣿⠀⠀⢿⡇⠀⣿⠇⠀⢸⣿⠀⢸⣿'
+  '⠀⠀⠀⠈⠉⠉⠈⠉⠉⠈⠉⠉⠀⠉⠉⠉⠉⠁⢠⡉⢉⣿⠇⠀⠀⠉⠉⠁⠀⠈⠉⠉⠀⠀⠀⠉⠉⠀⠉⠉⠁⠀⠀⠉⠉⠁⠀⠀⠉⠉⠁⠉⠉⠁'
+  '⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠁'
+)
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then BLUE=$'\e[38;5;75m'; BLUE_END=$'\e[0m'; else BLUE=""; BLUE_END=""; fi
+INSTALL_VERSION="${CHART_VERSION:-}"
+_prev=""
+for _a in "$@"; do
+  case "$_a" in --chart-version=*) INSTALL_VERSION="${_a#*=}" ;; esac
+  if [ "$_prev" = "--chart-version" ]; then INSTALL_VERSION="$_a"; fi
+  _prev="$_a"
+done
+if [ -z "$INSTALL_VERSION" ]; then
+  INSTALL_VERSION=$(curl -fsS --max-time 3 https://magertron.com/charts/index.yaml 2>/dev/null \
+    | awk '/^  mcp-orchestrator:/{f=1;next} /^  [a-zA-Z]/{f=0} f && /^    version:/{gsub(/"/,"",$2); print $2; exit}' || true)
+fi
+for i in "${!BANNER_MARK[@]}"; do
+  printf '%s%s%s%s\n' "$BLUE" "${BANNER_MARK[$i]}" "$BLUE_END" "${BANNER_NAME[$i]}"
+done
+printf '\n%sInstalling Magertron™ %s · magertron.com%s\n' "$B" "${INSTALL_VERSION:-latest}" "$RST"
+
 # ── Preflight ────────────────────────────────────────────────────────────────
 # Refusing early with a clear reason beats failing at step four with an apt
 # error. Everything here is cheap to check and expensive to discover late.
