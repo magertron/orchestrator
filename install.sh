@@ -44,15 +44,16 @@
 #       we have to remove it manually if a clean start is wanted)
 #     - Recreates the license secret from --license
 #
-# Why both modes run helm uninstall + resource cleanup:
-# the orchestrator creates NetworkPolicies named mcp-server-isolation outside
-
-
-# of helm's ownership. On `helm upgrade --install` these collide with helm's
-# ownership-validation logic and the upgrade fails ("invalid ownership
-# metadata"). The clean uninstall + resource cleanup + fresh install dance
-# avoids the collision. The data-preservation delta is purely about what
-# we leave alone during teardown.
+# Both modes run helm uninstall, then `helm upgrade --install` (2026-12-19; it
+# was `helm install`). Re-running the same command is safe: if the uninstall
+# left the release behind, the install step upgrades it instead of failing.
+# The data-preservation delta is purely about what we leave alone during teardown.
+#
+# NetworkPolicy mcp-server-isolation: one owner per policy. The orchestrator
+# makes it in the namespaces it creates (labelled managed-by=mcp-orchestrator);
+# the chart renders it only where it is absent or already the release's, so
+# Helm never tries to adopt one of the orchestrator's (templates/networkpolicy.yaml).
+# Before that, a re-run failed at "Helm install" with "invalid ownership metadata".
 
 set -euo pipefail
 
@@ -949,10 +950,10 @@ fi
 # ─── Banner ──────────────────────────────────────────────────────────────────
 # Compute STEP_TOTAL based on which conditional sections will fire.
 # Baseline (always run): preflight tools, preflight cluster, preflight helm,
-#   node labeling, chart version, teardown release, cleaning leftovers,
-#   license secret, helm install, rollout wait, self-mint verify, final state,
-#   access info = 13 unconditional sections.
-STEP_TOTAL=13
+#   node labeling, chart version, teardown release, license secret, helm
+#   install, rollout wait, self-mint verify, final state, access info = 12
+#   unconditional sections ("cleaning leftovers" went 2026-12-19).
+STEP_TOTAL=12
 case "$MODE" in
     upgrade)
         STEP_TOTAL=$((STEP_TOTAL + 1))  # "Preserving namespaces"
@@ -1374,17 +1375,14 @@ kubectl delete crd mcproutes.mcp.io >/dev/null 2>&1 || true
 spinner_stop
 ok "Existing release torn down"
 
-# ─── Orchestrator-managed resource cleanup (both modes) ──────────────────────
-# The orchestrator auto-creates NetworkPolicies named mcp-server-isolation
-# in any namespace where an MCP server is deployed. Labels say
-# managed-by=mcp-orchestrator, not Helm. On the next helm install these
-# would block adoption: "invalid ownership metadata; label validation
-# error: managed-by must equal Helm".
-#
-# Delete them here in both modes. The orchestrator recreates them on
-# startup as part of its reconcile loop against the deploy_servers DB.
-section "Cleaning orchestrator-managed leftovers"
-kubectl delete networkpolicy -A -l managed-by=mcp-orchestrator --ignore-not-found 2>/dev/null || true
+# ─── Orchestrator-managed NetworkPolicies: left alone (2026-12-19) ───────────
+# This step used to delete them (`-l managed-by=mcp-orchestrator`) so the next
+# helm install could create its own. The orchestrator's label is
+# app.kubernetes.io/managed-by, so it never matched anything, and a re-run
+# failed at "Helm install" on mcp-prod's. Deleting them would be wrong anyway:
+# the orchestrator re-applies one only when it next deploys into that namespace
+# (not at startup), so a namespace the chart does not list would be left with no
+# isolation. The chart now leaves the orchestrator's alone instead (see the top).
 
 # ─── Journal PVC delete (3.9.35) ─────────────────────────────────────────
 # After teardown, so the pods that mount these volumes are gone — a PVC with a
@@ -2103,8 +2101,12 @@ for _vf in ${VALUES_FILES[@]+"${VALUES_FILES[@]}"}; do
 done
 
 # Wrapper function so we can pass it to spinner.
+# upgrade --install (2026-12-19): a re-run, or a release the uninstall above left
+# behind, is upgraded in place rather than failing with "cannot re-use a name".
+# --reset-values: this run's options only, the same as a fresh install.
 do_helm_install() {
-    helm install "$RELEASE_NAME" "${HELM_REPO_NAME}/mcp-orchestrator" \
+    helm upgrade --install "$RELEASE_NAME" "${HELM_REPO_NAME}/mcp-orchestrator" \
+        --reset-values \
         --timeout "${HELM_TIMEOUT:-10m}" \
         "${HELM_VALUES[@]}" \
         > install.out 2>&1

@@ -24,10 +24,27 @@ The policy itself enforces:
       * Internet allowed EXCEPT the cloud metadata endpoint
         (169.254.169.254) — prevents a compromised MCP server from
         stealing IAM credentials (Capital One pattern)
+
+One owner per policy (2026-12-19). The orchestrator applies the same policy, with
+the same name, to every namespace it creates or deploys into
+(K8sClient::ensure_tenant_namespace_isolation_policy, labelled
+app.kubernetes.io/managed-by: mcp-orchestrator); on a fresh install that is
+every tenant namespace, since they don't exist yet when this renders. It only
+creates - an existing policy is left as it is, never relabelled.
+
+So this template only renders a policy that is absent or already this release's.
+One the orchestrator made is left to it: Helm cannot adopt an object another
+manager labelled, and before this check a re-run install failed on it ("invalid
+ownership metadata ... must equal Helm: current value is mcp-orchestrator").
+Policies this release already owns (every existing install's) still render, so
+an upgrade changes and deletes nothing.
 */}}
 {{- if .Values.networkPolicy.enabled }}
 {{- range .Values.namespaces }}
 {{- if lookup "v1" "Namespace" "" . }}
+{{- $np := lookup "networking.k8s.io/v1" "NetworkPolicy" . "mcp-server-isolation" }}
+{{- $ann := dig "metadata" "annotations" (dict) $np }}
+{{- if or (not $np) (and (eq (index $ann "meta.helm.sh/release-name" | default "") $.Release.Name) (eq (index $ann "meta.helm.sh/release-namespace" | default "") $.Release.Namespace)) }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -57,6 +74,7 @@ spec:
             cidr: 0.0.0.0/0
             except:
               - 169.254.169.254/32
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
