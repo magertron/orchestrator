@@ -238,6 +238,15 @@ spec:
           resources:
             {{- toYaml .Values.inventory.resources | nindent 12 }}
 
+          # Liveness and readiness wait for this: inventory listens only after its
+          # migrations (values.yaml inventory.startupProbe).
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: {{ .Values.inventory.startupProbe.periodSeconds | default 5 }}
+            timeoutSeconds: {{ .Values.inventory.startupProbe.timeoutSeconds | default 3 }}
+            failureThreshold: {{ .Values.inventory.startupProbe.failureThreshold | default 60 }}
           livenessProbe:
             httpGet:
               path: /health/live

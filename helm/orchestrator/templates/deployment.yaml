@@ -814,6 +814,15 @@ spec:
             {{- end }}
           resources:
             {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+          # Liveness and readiness wait for this: /healthz first answers when startup
+          # is done (values.yaml orchestrator.startupProbe).
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.api.httpPort }}
+            periodSeconds: {{ .Values.orchestrator.startupProbe.periodSeconds | default 5 }}
+            timeoutSeconds: {{ .Values.orchestrator.startupProbe.timeoutSeconds | default 3 }}
+            failureThreshold: {{ .Values.orchestrator.startupProbe.failureThreshold | default 60 }}
           livenessProbe:
             httpGet:
               path: /healthz

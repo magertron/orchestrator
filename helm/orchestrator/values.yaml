@@ -234,6 +234,19 @@ orchestrator:
       cpu: "8"
       memory: 8Gi
 
+  # ── Startup probe ─────────────────────────────────────────────────────────
+  # /healthz answers only once startup is done: schema apply, migrations, the
+  # leader lock and up to 10s waiting for the license file. On a fresh
+  # database on slow hardware that took longer than the liveness probe allows
+  # (30s + 3 x 15s), so the kubelet restarted each orchestrator mid-startup
+  # (2026-12-19, a 4-core box). The startup probe holds liveness and readiness
+  # off until /healthz first answers: up to periodSeconds x failureThreshold
+  # (5 minutes). After that, liveness and readiness behave as before.
+  startupProbe:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+
   # ── Health monitoring ─────────────────────────────────────────────────────
   # How often the orchestrator polls Kubernetes for pod state changes and
   # MCP server health. This drives how quickly the UI sees state transitions
@@ -1866,6 +1879,14 @@ inventory:
   service:
     type: ClusterIP
     port: 8090
+
+  # Inventory runs its migrations before it listens; on a fresh database that
+  # can outlast the liveness probe (5s + 3 x 10s). Same remedy as the
+  # orchestrator's: up to periodSeconds x failureThreshold (5 minutes) to start.
+  startupProbe:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
 
   resources:
     requests:
