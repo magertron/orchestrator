@@ -9,7 +9,8 @@
 # Rebuilt with OS updates at every release (2026-12-08). The image has no apk:
 # Chainguard republishes the same 1.38.9 tag with newer packages, so a rebuild
 # with --pull --no-cache picks them up. r1 had 4 MEDIUM + 2 LOW glibc CVEs
-# (2.44-r13); r2 is on the current base. Always under a new -rN tag:
+# (2.44-r13); r2 is on the current base. r3 (2026-12-19): glibc 2.44-r32 ->
+# 2.44-r38 (CVE-2026-136270 HIGH, CVE-2026-146838 MEDIUM). Always under a new -rN tag:
 #   docker build --pull --no-cache -t curtismager20/mcp-envoy:1.38.9-rN images/envoy
 FROM cgr.dev/magertron.com/envoy:1.38.9
 # 65532 = the user envoyproxy/envoy distroless runs as (also this image's default).
