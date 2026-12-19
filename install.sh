@@ -404,6 +404,9 @@ SERVICE_TYPE="${SERVICE_TYPE:-nodeport}"
 NODE_PORT="${NODE_PORT:-30444}"
 INVENTORY_NODE_PORT="${INVENTORY_NODE_PORT:-30348}"
 CHART_VERSION="${CHART_VERSION:-}"
+# How long to wait for the orchestrator (and Keycloak) to roll out. 600s: on a
+# small box a fresh install took ~4 minutes, longer than the old 180s (2026-12-19).
+ROLLOUT_TIMEOUT="${ROLLOUT_TIMEOUT:-600}"
 NAMESPACE="${NAMESPACE:-mcp-system}"
 SKIP_NODE_LABEL="${SKIP_NODE_LABEL:-0}"
 PG_TLS_MODE="${PG_TLS_MODE:-}"     # --postgres-tls; empty = decide from the install (see "Postgres TLS")
@@ -518,6 +521,9 @@ Common options:
   --inventory-node-port <n>   NodePort for the v3 Envoy's inventory port (default
                               30348). Unique per Magertron sharing a cluster.
   --chart-version <version>   Pin chart version (default: latest --devel)
+  --rollout-timeout <seconds> How long to wait for the orchestrator to start
+                              (default 600). If pods are still starting when it
+                              runs out, the install says so and carries on.
   --skip-disk-check            Install even if the disk is below the minimum (not recommended)
   --namespace <name>          Install namespace (default mcp-system)
   --node-name <node>          Node to label workload=stateful and
@@ -727,7 +733,7 @@ Common options:
  -h, --help                  Show this message
 
 Environment variables (override defaults; CLI flags override env):
-  LICENSE_FILE, MODE, SERVICE_TYPE, NODE_PORT, CHART_VERSION,
+  LICENSE_FILE, MODE, SERVICE_TYPE, NODE_PORT, CHART_VERSION, ROLLOUT_TIMEOUT,
   NAMESPACE, NODE_NAME, LABEL_NODES, SKIP_NODE_LABEL, NON_INTERACTIVE,
   API_PUBLIC_URL, ENABLE_PROBO, ENABLE_PGAUDIT, ENABLE_OLLAMA,
   HELM_REPO_NAME, RELEASE_NAME, JOURNAL, JOURNAL_SIZE,
@@ -780,6 +786,7 @@ while [ $# -gt 0 ]; do
         --node-port)       NODE_PORT="$2"; shift 2 ;;
         --inventory-node-port) INVENTORY_NODE_PORT="$2"; shift 2 ;;
         --chart-version)   CHART_VERSION="$2"; shift 2 ;;
+        --rollout-timeout) ROLLOUT_TIMEOUT="$2"; shift 2 ;;
         --namespace)       NAMESPACE="$2"; shift 2 ;;
         --node-name)       NODE_NAME="$2"; shift 2 ;;
         --api-public-url)  API_PUBLIC_URL="$2"; shift 2 ;;
@@ -842,6 +849,7 @@ while [ $# -gt 0 ]; do
 done
 
 # ─── Validate args ───────────────────────────────────────────────────────────
+case "$ROLLOUT_TIMEOUT" in ''|*[!0-9]*) err "--rollout-timeout must be a number of seconds, not '$ROLLOUT_TIMEOUT'"; exit 1 ;; esac
 for _i in ${VALUES_FILES[@]+"${!VALUES_FILES[@]}"}; do
     _vf="${VALUES_FILES[$_i]}"
     [ -f "$_vf" ] && [ -r "$_vf" ] || { echo "ERROR: --values file not found or not readable: $_vf" >&2; exit 1; }
@@ -2111,13 +2119,56 @@ else
 fi
 
 # ─── Wait for orchestrator rollout ───────────────────────────────────────────
+# ⚠ Running out of time is not, by itself, a failed install (2026-12-19): on a
+# small box the orchestrators took ~4 minutes on a fresh database, and the old
+# 180s limit stopped the install at this step with the platform coming up behind
+# it. Now only a real failure stops it: no pods, a crash loop, an image that
+# cannot be pulled, or a pod that cannot be scheduled. Otherwise the pods are
+# still starting: say so, with the commands to watch them, and carry on. Steps
+# after this one cope with a platform that is not ready yet (they warn).
+#
+# orchestrator_rollout_state <namespace> -> "ok", "starting" or "failed: <why>"
+orchestrator_rollout_state() {
+    local ns="$1" pods
+    pods=$(kubectl get pods -n "$ns" -l app=mcp-orchestrator,component=orchestrator \
+        -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.phase}{"\t"}{.status.conditions[?(@.type=="PodScheduled")].reason}{"\t"}{.status.containerStatuses[*].state.waiting.reason}{" "}{.status.initContainerStatuses[*].state.waiting.reason}{"\n"}{end}' \
+        2>/dev/null || true)
+    if [ -z "$pods" ]; then
+        echo "failed: no orchestrator pods"
+        return
+    fi
+    local bad
+    bad=$(printf '%s\n' "$pods" | awk -F'\t' '
+        $4 ~ /CrashLoopBackOff|ImagePullBackOff|ErrImagePull|InvalidImageName|CreateContainerConfigError|CreateContainerError/ {
+            n = split($4, r, " "); for (i = 1; i <= n; i++) if (r[i] != "") { print $1 " " r[i]; next } }
+        $3 == "Unschedulable" { print $1 " Unschedulable" }')
+    if [ -n "$bad" ]; then
+        echo "failed: $(printf '%s' "$bad" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+    else
+        echo "starting"
+    fi
+}
+
 section "Waiting for orchestrator rollout"
-if ! rollout_progress "$NAMESPACE" "mcp-orchestrator" 180; then
-    err "Orchestrator rollout did not finish in 180s."
-    note "Check pod status:"
-    info "    kubectl get pods -n $NAMESPACE"
-    info "    kubectl describe pod -n $NAMESPACE -l app=mcp-orchestrator"
-    exit 1
+if ! rollout_progress "$NAMESPACE" "mcp-orchestrator" "$ROLLOUT_TIMEOUT"; then
+    ROLLOUT_STATE=$(orchestrator_rollout_state "$NAMESPACE")
+    case "$ROLLOUT_STATE" in
+        failed:*)
+            err "Orchestrator rollout failed: ${ROLLOUT_STATE#failed: }"
+            note "Check pod status:"
+            info "    kubectl get pods -n $NAMESPACE"
+            info "    kubectl describe pod -n $NAMESPACE -l app=mcp-orchestrator"
+            info "    kubectl logs -n $NAMESPACE -l app=mcp-orchestrator,component=orchestrator -c orchestrator --tail=50"
+            exit 1
+            ;;
+        *)
+            warn "The orchestrator is still starting after ${ROLLOUT_TIMEOUT}s. That is not a failure: on a small box a first start can take several minutes."
+            note "Watch it come up (all orchestrator pods READY, no restarts climbing):"
+            info "    kubectl get pods -n $NAMESPACE -l app=mcp-orchestrator,component=orchestrator -w"
+            info "    kubectl logs -n $NAMESPACE -l app=mcp-orchestrator,component=orchestrator -c orchestrator --tail=50"
+            note "The rest of the install carries on now. If it stops before the end, run the same command again: it is safe to re-run."
+            ;;
+    esac
 fi
 
 # ─── App policies (Czartup: one ConfigMap per app) ───────────────────────────
@@ -2193,7 +2244,7 @@ fi
 # ─── Bundled Keycloak: how to connect it (Agent IdP, 2026-11-29) ─────────────
 if [ "${ENABLE_KEYCLOAK:-0}" = "1" ]; then
     section "Keycloak"
-    if kubectl rollout status -n "$NAMESPACE" deploy/mcp-orchestrator-keycloak --timeout=180s >/dev/null 2>&1; then
+    if kubectl rollout status -n "$NAMESPACE" deploy/mcp-orchestrator-keycloak --timeout="${ROLLOUT_TIMEOUT}s" >/dev/null 2>&1; then
         ok "Keycloak is up at ${KEYCLOAK_URL}"
     else
         warn "Keycloak is not ready yet (it can take a few minutes on first start)."
