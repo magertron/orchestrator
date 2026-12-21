@@ -606,6 +606,15 @@ body { overflow-x: clip; }
 }
 </style>
 <style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-platform-columns">
+/* Platform menu: Products and Capabilities side by side (2026-12-20) */
+.mag-plat-col { display: flex; flex-direction: column; }
+@media (min-width: 769px) {
+  .nav-drop:hover .nav-drop-menu.mag-plat-menu, .nav-drop:focus-within .nav-drop-menu.mag-plat-menu,
+  .nav-drop.open .nav-drop-menu.mag-plat-menu { display: grid; grid-template-columns: repeat(2, minmax(200px, auto)); column-gap: 6px; }
+}
+.footer-col h4 + h4.mag-foot-sub { margin-top: 0; }
+</style>
 <style id="mag-solutions-groups">
 .nav-drop-menu .mag-sol-group { padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
   text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
@@ -621,16 +630,24 @@ body { overflow-x: clip; }
     <div class="nav-links" onclick="if(event.target.closest('a'))this.closest('nav').classList.remove('open')">
       <div class="nav-drop on">
         <button type="button" class="nav-drop-btn" aria-haspopup="true" onclick="var d=this.parentNode;document.querySelectorAll('.nav-drop.open').forEach(function(x){if(x!==d)x.classList.remove('open')});d.classList.toggle('open')">Platform<span>&#9662;</span></button>
-        <div class="nav-drop-menu">
-          <a href="platform.html#governed-surfaces" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4V6.2M12 14.6v3.2M9.4 12H6.2M14.6 12h3.2"/><circle cx="12" cy="5" r="1.2" fill="#fff"/><circle cx="12" cy="19" r="1.2" fill="#fff"/><circle cx="5" cy="12" r="1.2" fill="#fff"/><circle cx="19" cy="12" r="1.2" fill="#fff"/></g></svg><span>AI Orchestrator</span></a>
-          <a href="ai-assistant.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l1.7 4.3 4.3 1.7-4.3 1.7L12 16.5l-1.7-4.3-4.3-1.7 4.3-1.7z"/><path d="M17.5 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#fff"/></g></svg><span>AI Assistant</span></a>
-          <a href="magertron-mode.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 8.5 3.5 3.5-3.5 3.5"/><path d="M12.5 16h5"/></g></svg><span>Magertron™ Mode</span></a>
-          <a href="/test-and-detect" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.6v3M12 17.4v3M3.6 12h3M17.4 12h3"/><circle cx="12" cy="12" r=".6" fill="#fff"/></g></svg><span>Red Team</span></a>
-          <a href="data-reach.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7.5" rx="4" ry="1.6"/><path d="M5 7.5v8c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-8"/><path d="M5 11.5c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6"/><path d="M14.5 6.5c3 1 4.5 3.4 4.3 6.2"/><circle cx="18.8" cy="15" r="1.3" fill="#fff"/></g></svg><span>AI Data Reach</span></a>
-          <a href="agentczar.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 18 6.6v4.8c0 4-2.6 6.9-6 8.4-3.4-1.5-6-4.4-6-8.4V6.6z"/><path d="m9.2 12 2 2 3.8-4"/></g></svg><span>AgentCzar™</span></a>
-          <a href="solutions-saas.html" class="mag-pm" style="color: var(--text);"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="5.5" height="5.5" rx="1.4"/><rect x="14.5" y="4.5" width="5.5" height="5.5" rx="1.4"/><rect x="9.25" y="14.5" width="5.5" height="5.5" rx="1.4"/><circle cx="12" cy="11" r="1.4" fill="#fff"/><path d="M9.5 9.3 11 10.3M14.5 9.3 13 10.3M12 12.4v2.1"/></g></svg><span>AgentSaaS™</span></a>
-          <a href="/agent-idp.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="13" rx="2"/><path d="M10.5 4.5h3"/><circle cx="12" cy="11" r="1.8"/><path d="M8.8 16.2c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3"/></g></svg><span>Agent IdP</span></a>
-          <a href="solutions-shadow-ai.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5"/><path d="m14.2 14.2 4.6 4.6"/><circle cx="10.5" cy="10.5" r="1.4" fill="#fff"/></g></svg><span>ToolScout™</span></a><a href="agentcolonel.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8.5 12 6l5 2.5"/><path d="M7 12.5 12 10l5 2.5"/><path d="M7 16.5 12 14l5 2.5"/></g></svg><span>AgentColonel™</span></a>          <a href="/czartup/" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.5 10 12l-3.5 3.5"/><path d="M12 16h5.5"/></g></svg><span>Czartup™</span></a>
+        <div class="nav-drop-menu mag-plat-menu">
+          <div class="mag-plat-col">
+            <div class="mag-sol-group">Products</div>
+            <a href="agentcolonel.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8.5 12 6l5 2.5"/><path d="M7 12.5 12 10l5 2.5"/><path d="M7 16.5 12 14l5 2.5"/></g></svg><span>AgentColonel™</span></a>
+            <a href="agentczar.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 18 6.6v4.8c0 4-2.6 6.9-6 8.4-3.4-1.5-6-4.4-6-8.4V6.6z"/><path d="m9.2 12 2 2 3.8-4"/></g></svg><span>AgentCzar™</span></a>
+            <a href="solutions-saas.html" class="mag-pm" style="color: var(--text);"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="5.5" height="5.5" rx="1.4"/><rect x="14.5" y="4.5" width="5.5" height="5.5" rx="1.4"/><rect x="9.25" y="14.5" width="5.5" height="5.5" rx="1.4"/><circle cx="12" cy="11" r="1.4" fill="#fff"/><path d="M9.5 9.3 11 10.3M14.5 9.3 13 10.3M12 12.4v2.1"/></g></svg><span>AgentSaaS™</span></a>
+            <a href="/czartup/" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8.5 10 12l-3.5 3.5"/><path d="M12 16h5.5"/></g></svg><span>Czartup™</span></a>
+          </div>
+          <div class="mag-plat-col">
+            <div class="mag-sol-group">Capabilities</div>
+            <a href="platform.html#governed-surfaces" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4V6.2M12 14.6v3.2M9.4 12H6.2M14.6 12h3.2"/><circle cx="12" cy="5" r="1.2" fill="#fff"/><circle cx="12" cy="19" r="1.2" fill="#fff"/><circle cx="5" cy="12" r="1.2" fill="#fff"/><circle cx="19" cy="12" r="1.2" fill="#fff"/></g></svg><span>AI Orchestrator</span></a>
+            <a href="/agent-idp.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="13" rx="2"/><path d="M10.5 4.5h3"/><circle cx="12" cy="11" r="1.8"/><path d="M8.8 16.2c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3"/></g></svg><span>Agent IdP</span></a>
+            <a href="magertron-mode.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 8.5 3.5 3.5-3.5 3.5"/><path d="M12.5 16h5"/></g></svg><span>Magertron™ Mode</span></a>
+            <a href="/test-and-detect" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.6v3M12 17.4v3M3.6 12h3M17.4 12h3"/><circle cx="12" cy="12" r=".6" fill="#fff"/></g></svg><span>Red Team</span></a>
+            <a href="data-reach.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7.5" rx="4" ry="1.6"/><path d="M5 7.5v8c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-8"/><path d="M5 11.5c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6"/><path d="M14.5 6.5c3 1 4.5 3.4 4.3 6.2"/><circle cx="18.8" cy="15" r="1.3" fill="#fff"/></g></svg><span>AI Data Reach</span></a>
+            <a href="ai-assistant.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l1.7 4.3 4.3 1.7-4.3 1.7L12 16.5l-1.7-4.3-4.3-1.7 4.3-1.7z"/><path d="M17.5 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#fff"/></g></svg><span>AI Assistant</span></a>
+            <a href="solutions-shadow-ai.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5"/><path d="m14.2 14.2 4.6 4.6"/><circle cx="10.5" cy="10.5" r="1.4" fill="#fff"/></g></svg><span>ToolScout™</span></a>
+          </div>
         </div>
       </div>
       <div class="nav-drop">
@@ -876,18 +893,22 @@ body { overflow-x: clip; }
 
       <div class="footer-col">
         <h4>Platform</h4>
+        <h4 class="mag-foot-sub">Products</h4>
+        <ul>
+          <li><a href="/agentcolonel.html">AgentColonel&trade;</a></li>
+          <li><a href="/agentczar.html">AgentCzar&trade;</a></li>
+          <li><a href="/solutions-saas.html">AgentSaaS&trade;</a></li>
+          <li><a href="/czartup/">Czartup&trade;</a></li>
+        </ul>
+        <h4 class="mag-foot-sub">Capabilities</h4>
         <ul>
           <li><a href="/platform.html#governed-surfaces">AI Orchestrator</a></li>
-          <li><a href="/ai-assistant.html">AI Assistant</a></li>
+          <li><a href="/agent-idp.html">Agent IdP</a></li>
           <li><a href="/magertron-mode.html">Magertron™ Mode</a></li>
           <li><a href="/test-and-detect">Red Team</a></li>
           <li><a href="/data-reach.html">AI Data Reach</a></li>
-          <li><a href="/agentczar.html">AgentCzar&trade;</a></li>
-          <li><a href="/solutions-saas.html">AgentSaaS&trade;</a></li>
-          <li><a href="/agent-idp.html">Agent IdP</a></li>
+          <li><a href="/ai-assistant.html">AI Assistant</a></li>
           <li><a href="/solutions-shadow-ai.html">ToolScout&trade;</a></li>
-          <li><a href="/agentcolonel.html">AgentColonel&trade;</a></li>
-          <li><a href="/czartup/">Czartup&trade;</a></li>
           <li><a href="/czartup/#studio">Czartup&trade; Studio</a></li>
           <li><a href="/developer-portal.html">Developer Portal</a></li>
         </ul>

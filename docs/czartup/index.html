@@ -290,6 +290,15 @@ footer { padding: 64px 0 32px; border-top: 1px solid var(--border); margin-top: 
 @media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } .msg { transition: none; } }
 </style>
 <style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-platform-columns">
+/* Platform menu: Products and Capabilities side by side (2026-12-20) */
+.mag-plat-col { display: flex; flex-direction: column; }
+@media (min-width: 769px) {
+  .nav-drop:hover .nav-drop-menu.mag-plat-menu, .nav-drop:focus-within .nav-drop-menu.mag-plat-menu,
+  .nav-drop.open .nav-drop-menu.mag-plat-menu { display: grid; grid-template-columns: repeat(2, minmax(200px, auto)); column-gap: 6px; }
+}
+.footer-col h4 + h4.mag-foot-sub { margin-top: 0; }
+</style>
 <style id="mag-solutions-groups">
 .nav-drop-menu .mag-sol-group { padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
   text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
@@ -408,17 +417,22 @@ czartup commands</div>
 
       <div class="footer-col">
         <h4>Platform</h4>
+        <h4 class="mag-foot-sub">Products</h4>
         <ul>
-          <li><a href="/platform.html#governed-surfaces">AI Orchestrator</a></li>
-          <li><a href="/ai-assistant.html">AI Assistant</a></li>
-          <li><a href="/test-and-detect">Red Team</a></li>
-          <li><a href="/data-reach.html">AI Data Reach</a></li>
+          <li><a href="/agentcolonel.html">AgentColonel&trade;</a></li>
           <li><a href="/agentczar.html">AgentCzar&trade;</a></li>
           <li><a href="/solutions-saas.html">AgentSaaS&trade;</a></li>
-          <li><a href="/agent-idp.html">Agent IdP</a></li>
-          <li><a href="/solutions-shadow-ai.html">ToolScout&trade;</a></li>
-          <li><a href="/agentcolonel.html">AgentColonel&trade;</a></li>
           <li><a href="/czartup/">Czartup&trade;</a></li>
+        </ul>
+        <h4 class="mag-foot-sub">Capabilities</h4>
+        <ul>
+          <li><a href="/platform.html#governed-surfaces">AI Orchestrator</a></li>
+          <li><a href="/agent-idp.html">Agent IdP</a></li>
+          <li><a href="/magertron-mode.html">Magertron™ Mode</a></li>
+          <li><a href="/test-and-detect">Red Team</a></li>
+          <li><a href="/data-reach.html">AI Data Reach</a></li>
+          <li><a href="/ai-assistant.html">AI Assistant</a></li>
+          <li><a href="/solutions-shadow-ai.html">ToolScout&trade;</a></li>
           <li><a href="/czartup/#studio">Czartup&trade; Studio</a></li>
           <li><a href="/developer-portal.html">Developer Portal</a></li>
         </ul>
