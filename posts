@@ -1,0 +1,10 @@
+Updated merge chain. #564 stacks on #562, which stacks on #560, so merge from the top of the stack down:
+
+#557 → main
+#558 → main
+#559 → main
+#564 into #562's branch
+#562 into #560's branch
+#560 → main (keep both sides of the one-line conflict with #557)
+#561 (test_226 fix) → main
+Self-update → main, with the version bump redone to 0.7.37 / 1.0.28

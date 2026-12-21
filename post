@@ -1,0 +1,62 @@
+Here's everything banked, grouped by when it matters:
+
+Tonight, before Gartner (7 PM)
+
+Deck: the "next" slide still says screen-driving agents are coming, and "2 pilots running" needs a yes or no from you.
+One-pager: optionally add the recon wording ("revoke by name exists; SIEM pull today").
+Dry run.
+
+This week, the release train
+
+Regression on .31 (running now), then release .31, then post-deploy checks (tag, Watch audit row, czar endpoint 1.0.26, Watch outage test).
+Map: one menu on every node, plus "Ask about this" and the process-node "Stop device" bug.
+map-pulse-and-revoke (held).
+coby as the AgentColonel™ test box: Watch outage test, Protect outage test, then Protect under load.
+Model-routing fold-in (mcpctl in the package, routing in managed settings), tested on coby.
+
+Banked HIGH
+
+DNS/SNI destination naming, so shared front ends stop lying about who an agent is calling.
+Endpoint self-update. czar is stuck on 0.7.26, and customers would have to re-upload the package for every release.
+Prune the customer chart index (2.6 MB, 30–51 s fetch).
+Keycloak as an optional bundled IdP.
+WAG support.
+Fix the ext_authz cached-state bug: re-approval doesn't refresh it.
+Partner portal monitoring (Better Stack plus cronwatch).
+Delegated-token lifecycle (health, early warning, re-consent).
+
+Banked MEDIUM
+
+SOAR: incident-responder role (stop/suspend only), Sentinel push, refusal and revocation webhooks. The role rule is now decided.
+Site: SIEM overclaims on three pages, pricing.html "below the agent", Everpay on 9 pages, the solution-page rebuild, the desktop-agents screenshot retake, and an "Agents in your SOC" page.
+One "Enforcement" page plus the overloaded-terms glossary. Watch/Protect partly covers this.
+Approval-fatigue design for holds.
+Combined per-server Security view (CVEs plus Red Team).
+Spend versus provider-invoice reconciliation, and a LiteLLM comparison refresh.
+ToolScout/AgentColonel branding cleanup.
+Light-mode input grey.
+
+Garage Mac
+
+osqueryd fix (czar.lan plus a package rebuild).
+Host-app and deny-profile tests.
+Rotate the Fleet enroll secret.
+
+Waiting on others
+
+D-U-N-S (D&B case 11341681). Then Apple Developer, then the Endpoint Security request (fix "Inc." and the per-device-key claim first), then Apple Business Manager.
+D&B case 11473385: utility bill.
+
+Ideas and parked items
+
+Upstream CA trust facts.
+Retraction and provenance of artifacts made by revoked agents.
+Per-department Watch/Protect.
+Signed audit checkpoints and "evidence v2".
+Company skills storage.
+Agent IdP moving to Products.
+Cockpit (paused).
+Bring your own fleet tool.
+Housekeeping: clean up worktrees.
+
+Want this as a Sheets tracker, sortable by priority and owner, so you can tick items off? Otherwise I'd go straight to the deck.
