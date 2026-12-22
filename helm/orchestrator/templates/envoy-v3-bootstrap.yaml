@@ -1,6 +1,7 @@
 {{- if .Values.envoy.v3.enabled }}
 {{- $otel := .Values.otel | default dict }}
 {{- $det := .Values.detections | default dict }}
+{{- $sg := .Values.streamGuard | default dict }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -351,6 +352,32 @@ data:
                         socket_address:
                           address: {{ include "mcp.fullname" . }}-xds-headless.{{ include "mcp.namespace" . }}.svc.cluster.local
                           port_value: {{ .Values.orchestrator.alsPort | default 9094 }}
+
+        {{- if ne (toString $sg.enabled) "false" }}
+        # ── Stream guard (2026-12-22) ─────────────────────────────────────────
+        # The orchestrator's stream-guard processor (stream_guard_processor.cpp):
+        # it holds each MCP call and event stream open so a revocation can end
+        # it. Its own port; one HTTP/2 stream per open call.
+        - name: mcp_stream_guard
+          connect_timeout: 1s
+          type: STRICT_DNS
+          lb_policy: ROUND_ROBIN
+          typed_extension_protocol_options:
+            envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+              "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+              explicit_http_config:
+                http2_protocol_options:
+                  max_concurrent_streams: 4096
+          load_assignment:
+            cluster_name: mcp_stream_guard
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          address: {{ include "mcp.fullname" . }}-xds-headless.{{ include "mcp.namespace" . }}.svc.cluster.local
+                          port_value: {{ $sg.port | default 9096 }}
+        {{- end }}
 
         {{- if $det.enabled }}
         # ── Runtime detection, response path (AI-DR, 2026-12-16) ─────────────
@@ -939,6 +966,51 @@ data:
                         # set typed_per_filter_config[envoy.filters.http.ext_authz.external]
                         # to an ExtAuthzPerRoute with check_settings present.
                         disabled: true
+                      {{- if ne (toString $sg.enabled) "false" }}
+                      # ── Stream guard (2026-12-22) ──────────────────────────────
+                      # A revocation also ends MCP calls and event streams already
+                      # open. After ext_authz (it reads the call's metadata, dt_*
+                      # and sg_*), before the detections filter (so its final event
+                      # reaches the client as is). Off here, on per MCP route: the
+                      # orchestrator turns it on over xDS, so UI and API requests
+                      # never reach it. It never reads or changes content:
+                      #   request headers  the call is registered (answered at once)
+                      #   response headers an event stream is switched to
+                      #                    FULL_DUPLEX_STREAMED (each chunk passes
+                      #                    through unchanged, and a final event can
+                      #                    be added at any time); anything else is
+                      #                    let go (NONE)
+                      #   on revocation    a waiting call gets a JSON-RPC answer,
+                      #                    "authorization revoked"; a stream gets a
+                      #                    final event saying so, then a clean close
+                      # failure_mode_allow true: if the processor is unreachable,
+                      # calls go through as before (uncuttable; the route caps,
+                      # 900 s, still bound them). Nothing else depends on it.
+                      - name: envoy.filters.http.ext_proc.stream_guard
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
+                          grpc_service:
+                            envoy_grpc:
+                              cluster_name: mcp_stream_guard
+                            timeout: 1s
+                          failure_mode_allow: true
+                          message_timeout: {{ $sg.messageTimeout | default "1s" }}
+                          allow_mode_override: true
+                          processing_mode:
+                            request_header_mode: SEND
+                            response_header_mode: SEND
+                            request_body_mode: NONE
+                            response_body_mode: NONE
+                            request_trailer_mode: SKIP
+                            response_trailer_mode: SKIP
+                          metadata_options:
+                            forwarding_namespaces:
+                              untyped:
+                                - envoy.filters.http.ext_authz
+                                - envoy.filters.http.ext_authz.external
+                          stat_prefix: mcp_stream_guard_v3
+                        disabled: true
+                      {{- end }}
                       {{- if $det.enabled }}
                       # ── Runtime detection on tool results (AI-DR, 2026-12-16) ──
                       # ext_authz sees requests only. This filter sends a tool

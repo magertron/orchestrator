@@ -2878,6 +2878,18 @@ samples:
     requests: { cpu: 20m, memory: 48Mi }
     limits: { cpu: 250m, memory: 128Mi }
 
+# ── Stream guard (2026-12-22) ──────────────────────────────────────────────────
+# A revocation (an agent suspended, a person disabled, a token, grant or approval
+# revoked) also ends the MCP calls and event streams already open, within about
+# a second, on every replica. Envoy holds each MCP call open through the
+# orchestrator's stream-guard processor (stream_guard_processor.cpp, port 9096),
+# turned on per MCP route by the orchestrator. Off here: open calls run to the
+# route cap (900 s) after a revocation, as before.
+streamGuard:
+  enabled: true
+  port: 9096              # MCP_STREAM_GUARD_PORT in the orchestrator; must agree
+  messageTimeout: 1s
+
 # ── Runtime detection on tool results (AI-DR, 2026-12-16) ──────────────────────
 # Envoy sends tool results (tools/call, tools/list) to the orchestrator's
 # detectors over ext_proc (detections_processor.cpp, port 9095). What each
