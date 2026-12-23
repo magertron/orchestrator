@@ -704,32 +704,21 @@ body { overflow-x: clip; }
 </style>
 <style id="mag-toctou">
 /* TOCTOU page (2026-12-23): warm off-white, black text, red only for the subtitle. Nav and footer as every page. */
-.tt { background: #F6F2EA; color: #111; padding: 128px 0 96px; }
+.tt { background: #F6F2EA; color: #111; padding: 96px 0 72px; }
 .tt .container { max-width: 960px; }
 .tt a { color: #111; }
-.tt h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 5.2vw, 60px); line-height: 1.08; letter-spacing: -0.025em; color: #111; }
-.tt .tt-sub { font-family: var(--serif); font-weight: 600; font-size: clamp(20px, 2.8vw, 32px); letter-spacing: -0.015em; color: #D7402B; margin-top: 12px; }
-.tt section { border-top: 1px solid rgba(17, 17, 17, .14); margin-top: 56px; padding-top: 40px; }
+.tt h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.15; letter-spacing: -0.025em; color: #111; }
+.tt .tt-sub { font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: #D7402B; margin-top: 8px; }
+.tt section { border-top: 1px solid rgba(17, 17, 17, .14); margin-top: 40px; padding-top: 32px; }
 .tt .tt-label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #111; margin-bottom: 14px; }
 .tt p { font-size: 19px; line-height: 1.6; max-width: 720px; color: #111; }
 .tt p + p { margin-top: 12px; }
-.tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: min(72px, calc((100vw - 48px) / 12.5)); letter-spacing: -0.02em; color: #111;
-  margin: 28px 0 4px; white-space: nowrap; line-height: 1.1; }
+.tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: min(48px, calc((100vw - 48px) / 12.5)); letter-spacing: -0.02em; color: #111;
+  margin: 20px 0 0; white-space: nowrap; line-height: 1.1; }
 .tt .tt-eq .arr { font-weight: 400; margin: 0 .18em; }
-.tt .tt-rows { margin-top: 8px; }
-.tt .tt-row { display: grid; grid-template-columns: minmax(180px, 2fr) 3fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid rgba(17, 17, 17, .14); align-items: baseline; }
-.tt .tt-row:last-child { border-bottom: 0; }
-.tt .tt-row dt { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 3.6vw, 42px); letter-spacing: -0.02em; line-height: 1.1; color: #111; }
-.tt .tt-row dd { font-size: 20px; line-height: 1.5; color: #111; }
-.tt .tt-row dd small { display: block; font-size: 16px; margin-top: 4px; color: #111; opacity: .72; }
-.tt figure { margin: 40px 0 0; }
-.tt figure img { display: block; width: 100%; max-width: 600px; height: auto; border-radius: 12px; border: 1px solid rgba(17, 17, 17, .12); }
 .tt .tt-line { font-family: var(--serif); font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.02em; color: #111; }
 .tt .tt-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .tt .tt-cta .btn-primary { color: #fff; }
-.tt .tt-cta .tt-note { font-size: 14px; color: #111; opacity: .72; }
-.tt h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.015em; color: #111; margin: 36px 0 12px; }
-.tt .tt-lead { font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 2.8vw, 30px); line-height: 1.3; letter-spacing: -0.015em; }
 .tt ul.tt-list { max-width: 720px; padding-left: 1.2em; margin: 0; }
 .tt ul.tt-list li { font-size: 19px; line-height: 1.6; color: #111; margin-top: 8px; }
 .tt .tt-scroll { overflow-x: auto; margin-top: 4px; }
@@ -737,15 +726,12 @@ body { overflow-x: clip; }
 .tt table.tt-table th { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid rgba(17, 17, 17, .3); vertical-align: bottom; }
 .tt table.tt-table td { padding: 14px 14px 14px 0; border-bottom: 1px solid rgba(17, 17, 17, .14); vertical-align: top; }
 .tt table.tt-table td:first-child { font-weight: 600; }
-.tt .tt-close { margin-top: 36px; line-height: 1.15; max-width: 760px; }
 .tt .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tt .tt-after { font-size: 17px; margin-top: 14px; opacity: .85; }
 @media (max-width: 640px) {
-  .tt { padding: 104px 0 72px; }
+  .tt { padding: 88px 0 56px; }
   .tt .container { padding: 0 22px; }
-  .tt .tt-row { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .tt p { font-size: 17px; }
-  .tt .tt-row dd { font-size: 18px; }
   .tt ul.tt-list li { font-size: 17px; }
   .tt table.tt-table { font-size: 15px; }
   .tt table.tt-table td, .tt table.tt-table th { padding-right: 10px; }
@@ -837,31 +823,17 @@ body { overflow-x: clip; }
 
     <section aria-labelledby="tt-problem">
       <div class="tt-label" id="tt-problem">The problem</div>
-      <p>Every system checks permission, then acts a moment later. Between the check and the act, the permission can be withdrawn. That gap is TOCTOU: time of check, time of use.</p>
+      <p>Every system checks permission, then acts. In between, the permission can be withdrawn. That gap is TOCTOU.</p>
       <div class="tt-eq" role="img" aria-label="T zero, then delta N, then T n, equals TOCTOU">T&#8320;<span class="arr">&rarr;</span>&Delta;N<span class="arr">&rarr;</span>T&#8345; = TOCTOU</div>
-    </section>
-
-    <section aria-labelledby="tt-physics">
-      <div class="tt-label" id="tt-physics">The honest physics</div>
-      <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on one authority and stops whenever the network does.</p>
-      <p>Anyone promising zero without that trade owes you a trace.</p>
     </section>
 
     <section aria-labelledby="tt-zero">
       <div class="tt-label" id="tt-zero">Why zero isn&rsquo;t on the table</div>
-      <p class="tt-lead">Over a network, revocation can be bounded. It can&rsquo;t be made zero without a trade most systems can&rsquo;t accept.</p>
+      <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on one authority and stops whenever the network does. Computer science settled this decades ago: Two Generals; Fischer, Lynch and Paterson (1985); CAP (Brewer 2000, Gilbert and Lynch 2002).</p>
+    </section>
 
-      <h3>The physics</h3>
-      <ul class="tt-list">
-        <li>A decision made in one place takes time to reach another. While it travels, a receiver may already be committing.</li>
-        <li>The authority and the receiver share no clock, memory or lock. Messages can be delayed, dropped or duplicated.</li>
-        <li>This isn&rsquo;t new. Computer science proved it decades ago: the Two Generals problem; Fischer, Lynch and Paterson (1985); the CAP theorem (Brewer, 2000; proved by Gilbert and Lynch, 2002).</li>
-      </ul>
-
-      <h3>Zero has a price</h3>
-      <p>Zero is reachable only if every commit waits on the authority, and when the network fails, nothing commits at all. That&rsquo;s a valid choice for some systems, and it&rsquo;s a choice, not a feature.</p>
-
-      <h3>What bounded means</h3>
+    <section aria-labelledby="tt-bounded">
+      <div class="tt-label" id="tt-bounded">What bounded means</div>
       <div class="tt-scroll">
         <table class="tt-table">
           <thead><tr><th scope="col">Where the call was when you revoked</th><th scope="col">What happens</th><th scope="col">How fast</th></tr></thead>
@@ -873,10 +845,12 @@ body { overflow-x: clip; }
           </tbody>
         </table>
       </div>
-      <p class="tt-after">Anything that lands inside the window is counted, reported and on the record. After the window, nothing commits.</p>
+      <p class="tt-after">Revoking one agent never touches another&rsquo;s calls. Anything inside the window is counted and on the record. After it, nothing commits.</p>
+    </section>
 
-      <h3>The demonstration</h3>
-      <p>A 220-line simulation runs three processes over a lossy network: 10% of messages dropped, 5% duplicated, up to 15 ms of delay. We ran it once without bounds and once with them.</p>
+    <section aria-labelledby="tt-demo">
+      <div class="tt-label" id="tt-demo">The demonstration</div>
+      <p>A 220-line simulation over a lossy network, run without bounds and with them.</p>
       <div class="tt-scroll">
         <table class="tt-table">
           <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">Without bounds</th><th scope="col">With bounds</th></tr></thead>
@@ -887,39 +861,21 @@ body { overflow-x: clip; }
           </tbody>
         </table>
       </div>
-      <p class="tt-after">Late actions shrank and stayed inside the window. Duplicates and disagreement went to zero. The window itself didn&rsquo;t, and can&rsquo;t.</p>
-
-      <h3>Questions for anyone promising zero</h3>
-      <ul class="tt-list">
-        <li>Does every commit wait on the authority? What happens when the network between them fails?</li>
-        <li>What is the worst-case window, in milliseconds, and how was it measured?</li>
-        <li>When a commit lands after a revocation, where is it recorded?</li>
-        <li>Can a retry turn one action into two?</li>
-        <li>Can I see the trace: authorize, hand off, withdraw, the committed outcome, and the retry?</li>
-      </ul>
-
-      <p class="tt-line tt-close">We don&rsquo;t promise zero. We promise a measured bound, and a record of every case inside it.</p>
     </section>
 
-    <section aria-labelledby="tt-does">
-      <div class="tt-label" id="tt-does">What Magertron&trade; does</div>
-      <dl class="tt-rows">
-        <div class="tt-row"><dt>7 ms</dt><dd>The next call is refused.</dd></div>
-        <div class="tt-row"><dt>In flight</dt><dd>Calls already under way are cut.</dd></div>
-        <div class="tt-row"><dt>Everyone else</dt><dd>Revoking one agent doesn&rsquo;t touch any other agent&rsquo;s calls.</dd></div>
-        <div class="tt-row"><dt>Outliers</dt><dd>Bounded, counted and on the record.<small>What a receiver already finished stands. We never hide a near miss.</small></dd></div>
-      </dl>
-      <figure>
-        <img src="img/magertron-revoked-mid-call.png" width="1200" height="1200" loading="lazy"
-             alt="Magertron&trade;: revoke an AI agent, a person, or credential. 7 ms: the next call is refused. In flight: open calls end too. Everyone else keeps working. Outliers: bounded, counted and on the record.">
-      </figure>
+    <section aria-labelledby="tt-ask">
+      <div class="tt-label" id="tt-ask">Ask anyone promising zero</div>
+      <ul class="tt-list">
+        <li>What happens when the network fails?</li>
+        <li>What&rsquo;s your worst-case window, measured?</li>
+        <li>Show me the trace.</li>
+      </ul>
     </section>
 
     <section>
       <p class="tt-line">We just made &Delta;N smaller.</p>
       <div class="tt-cta">
         <a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
-        <span class="tt-note">Runs in our cloud, no setup. Free for 14 days, no credit card.</span>
       </div>
     </section>
   </div>
