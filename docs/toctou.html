@@ -851,7 +851,7 @@ body { overflow-x: clip; }
             <tr><td>Not started</td><td>Blocked</td><td>within ~7 ms</td></tr>
             <tr><td>Started, still on its way</td><td>Stopped mid-way</td><td>~1 ms later</td></tr>
             <tr><td>Arrived, and the destination already knows</td><td>Blocked at the last step</td><td>within seconds</td></tr>
-            <tr class="tt-near"><td>Arrived, and finishing before the news gets there</td><td>It completes. Flagged as a near miss and recorded.</td><td>only inside the window</td></tr>
+            <tr class="tt-near"><td>Arrived, and finishing before destination received revocation</td><td>It completes. Flagged as a near miss and recorded.</td><td>only inside the window</td></tr>
             <tr><td>Any attempt after the window</td><td>Blocked: the permission has expired</td><td>never past 60 s</td></tr>
           </tbody>
         </table>
