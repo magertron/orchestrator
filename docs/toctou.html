@@ -714,6 +714,7 @@ body { overflow-x: clip; }
 .tt .section-label { margin-bottom: 14px; }
 .tt p { font-size: 18px; line-height: 1.7; max-width: 720px; color: var(--text-secondary); }
 .tt p + p { margin-top: 12px; }
+.tt p.tt-wide { max-width: none; }   /* the Problem and Why zero paragraphs and the citation: the full content width, as the divider lines */
 .tt p.tt-cite { font-size: calc(18px * 0.85); font-style: italic; color: var(--text-secondary); margin-top: 8px; }
 .tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.02em; color: var(--text);
   margin: 20px 0 0; white-space: nowrap; line-height: 1.2; }
@@ -827,14 +828,14 @@ body { overflow-x: clip; }
 
     <section aria-labelledby="tt-problem">
       <div class="section-label" id="tt-problem">The problem</div>
-      <p>Every system checks permission before it acts. In between, the permission can be withdrawn. That gap is TOCTOU.</p>
+      <p class="tt-wide">Every system checks permission before it acts. In between, the permission can be withdrawn. That gap is TOCTOU.</p>
       <div class="tt-eq" role="img" aria-label="T zero, then delta N, then T n, equals TOCTOU">T&#8320;<span class="arr">&rarr;</span>&Delta;N<span class="arr">&rarr;</span>T&#8345; = TOCTOU</div>
     </section>
 
     <section aria-labelledby="tt-zero">
       <div class="section-label" id="tt-zero">Why zero isn&rsquo;t on the table</div>
-      <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on authority and stops when the network does. Computer science settled this decades ago:</p>
-      <p class="tt-cite">Two Generals; Fischer, Lynch and Paterson (1985); CAP (Brewer 2000, Gilbert and Lynch 2002).</p>
+      <p class="tt-wide">Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on authority and stops when the network does. Computer science settled this decades ago:</p>
+      <p class="tt-wide tt-cite">Two Generals; Fischer, Lynch and Paterson (1985); CAP (Brewer 2000, Gilbert and Lynch 2002).</p>
     </section>
 
     <section aria-labelledby="tt-bounded">
