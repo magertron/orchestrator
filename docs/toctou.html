@@ -724,6 +724,7 @@ body { overflow-x: clip; }
 .tt ul.tt-list { max-width: 720px; padding-left: 1.2em; margin: 0; }
 .tt ul.tt-list li { font-size: 18px; line-height: 1.7; color: var(--text-secondary); margin-top: 6px; }
 .tt .tt-scroll { overflow-x: auto; margin-top: 4px; }
+.tt p + .tt-scroll { margin-top: 16px; }
 .tt table.tt-table { width: 100%; max-width: 820px; border-collapse: separate; border-spacing: 0; font-size: 16px; line-height: 1.5;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .tt table.tt-table th { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; text-align: left;
@@ -731,6 +732,7 @@ body { overflow-x: clip; }
 .tt table.tt-table td { padding: 14px 20px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-secondary); }
 .tt table.tt-table tbody tr:last-child td { border-bottom: none; }
 .tt table.tt-table td:first-child { font-weight: 600; color: var(--text); }
+.tt table.tt-table tr.tt-near td { background: var(--accent-glow); color: var(--text); font-weight: 600; }   /* the one that gets through */
 .tt .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) {
   .tt { padding: 88px 0 56px; }
@@ -840,14 +842,16 @@ body { overflow-x: clip; }
 
     <section aria-labelledby="tt-bounded">
       <div class="section-label" id="tt-bounded">What bounded means</div>
+      <p class="tt-wide">When you revoke, some actions may already be under way. Here&rsquo;s what happens to each.</p>
       <div class="tt-scroll">
         <table class="tt-table">
-          <thead><tr><th scope="col">Where the call was when you revoked</th><th scope="col">What happens</th><th scope="col">How fast</th></tr></thead>
+          <thead><tr><th scope="col">When you hit Revoke, the action was&hellip;</th><th scope="col">What happens</th><th scope="col">When</th></tr></thead>
           <tbody>
-            <tr><td>Not yet admitted</td><td>Refused</td><td>~7 ms</td></tr>
-            <tr><td>In flight</td><td>Cut</td><td>~1 ms more</td></tr>
-            <tr><td>Already with a receiver that checks</td><td>Refused at commit</td><td>Seconds</td></tr>
-            <tr><td>Worst case</td><td>The permission expires</td><td>60 s ceiling</td></tr>
+            <tr><td>Not started</td><td>Blocked</td><td>within ~7 ms</td></tr>
+            <tr><td>Started, still on its way</td><td>Stopped mid-way</td><td>~1 ms later</td></tr>
+            <tr><td>Arrived, and the destination already knows</td><td>Blocked at the last step</td><td>within seconds</td></tr>
+            <tr class="tt-near"><td>Arrived, and finishing before the news gets there</td><td>It completes. Flagged as a near miss and recorded.</td><td>only inside the window</td></tr>
+            <tr><td>Any attempt after the window</td><td>Blocked: the permission has expired</td><td>never past 60 s</td></tr>
           </tbody>
         </table>
       </div>
