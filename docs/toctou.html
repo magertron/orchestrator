@@ -728,12 +728,27 @@ body { overflow-x: clip; }
 .tt .tt-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .tt .tt-cta .btn-primary { color: #fff; }
 .tt .tt-cta .tt-note { font-size: 14px; color: #111; opacity: .72; }
+.tt h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.015em; color: #111; margin: 36px 0 12px; }
+.tt .tt-lead { font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 2.8vw, 30px); line-height: 1.3; letter-spacing: -0.015em; }
+.tt ul.tt-list { max-width: 720px; padding-left: 1.2em; margin: 0; }
+.tt ul.tt-list li { font-size: 19px; line-height: 1.6; color: #111; margin-top: 8px; }
+.tt .tt-scroll { overflow-x: auto; margin-top: 4px; }
+.tt table.tt-table { width: 100%; max-width: 820px; border-collapse: collapse; font-size: 18px; line-height: 1.45; color: #111; }
+.tt table.tt-table th { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid rgba(17, 17, 17, .3); vertical-align: bottom; }
+.tt table.tt-table td { padding: 14px 14px 14px 0; border-bottom: 1px solid rgba(17, 17, 17, .14); vertical-align: top; }
+.tt table.tt-table td:first-child { font-weight: 600; }
+.tt .tt-close { margin-top: 36px; line-height: 1.15; max-width: 760px; }
+.tt .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tt .tt-after { font-size: 17px; margin-top: 14px; opacity: .85; }
 @media (max-width: 640px) {
   .tt { padding: 104px 0 72px; }
   .tt .container { padding: 0 22px; }
   .tt .tt-row { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .tt p { font-size: 17px; }
   .tt .tt-row dd { font-size: 18px; }
+  .tt ul.tt-list li { font-size: 17px; }
+  .tt table.tt-table { font-size: 15px; }
+  .tt table.tt-table td, .tt table.tt-table th { padding-right: 10px; }
 }
 </style>
 </head>
@@ -830,6 +845,60 @@ body { overflow-x: clip; }
       <div class="tt-label" id="tt-physics">The honest physics</div>
       <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on one authority and stops whenever the network does.</p>
       <p>Anyone promising zero without that trade owes you a trace.</p>
+    </section>
+
+    <section aria-labelledby="tt-zero">
+      <div class="tt-label" id="tt-zero">Why zero isn&rsquo;t on the table</div>
+      <p class="tt-lead">Over a network, revocation can be bounded. It can&rsquo;t be made zero without a trade most systems can&rsquo;t accept.</p>
+
+      <h3>The physics</h3>
+      <ul class="tt-list">
+        <li>A decision made in one place takes time to reach another. While it travels, a receiver may already be committing.</li>
+        <li>The authority and the receiver share no clock, memory or lock. Messages can be delayed, dropped or duplicated.</li>
+        <li>This isn&rsquo;t new. Computer science proved it decades ago: the Two Generals problem; Fischer, Lynch and Paterson (1985); the CAP theorem (Brewer, 2000; proved by Gilbert and Lynch, 2002).</li>
+      </ul>
+
+      <h3>Zero has a price</h3>
+      <p>Zero is reachable only if every commit waits on the authority, and when the network fails, nothing commits at all. That&rsquo;s a valid choice for some systems, and it&rsquo;s a choice, not a feature.</p>
+
+      <h3>What bounded means</h3>
+      <div class="tt-scroll">
+        <table class="tt-table">
+          <thead><tr><th scope="col">Where the call was when you revoked</th><th scope="col">What happens</th><th scope="col">How fast</th></tr></thead>
+          <tbody>
+            <tr><td>Not yet admitted</td><td>Refused</td><td>~7 ms</td></tr>
+            <tr><td>In flight</td><td>Cut</td><td>~1 ms more</td></tr>
+            <tr><td>Already with a receiver that checks</td><td>Refused at commit</td><td>Seconds</td></tr>
+            <tr><td>Worst case</td><td>The permission expires</td><td>60 s ceiling</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tt-after">Anything that lands inside the window is counted, reported and on the record. After the window, nothing commits.</p>
+
+      <h3>The demonstration</h3>
+      <p>A 220-line simulation runs three processes over a lossy network: 10% of messages dropped, 5% duplicated, up to 15 ms of delay. We ran it once without bounds and once with them.</p>
+      <div class="tt-scroll">
+        <table class="tt-table">
+          <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">Without bounds</th><th scope="col">With bounds</th></tr></thead>
+          <tbody>
+            <tr><td>Charges after the revoke</td><td>~884, unbounded</td><td>~256, all inside the 20 ms window (latest ~17 ms)</td></tr>
+            <tr><td>Double charges</td><td>84</td><td>0</td></tr>
+            <tr><td>Parties wrong about what happened</td><td>172</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tt-after">Late actions shrank and stayed inside the window. Duplicates and disagreement went to zero. The window itself didn&rsquo;t, and can&rsquo;t.</p>
+
+      <h3>Questions for anyone promising zero</h3>
+      <ul class="tt-list">
+        <li>Does every commit wait on the authority? What happens when the network between them fails?</li>
+        <li>What is the worst-case window, in milliseconds, and how was it measured?</li>
+        <li>When a commit lands after a revocation, where is it recorded?</li>
+        <li>Can a retry turn one action into two?</li>
+        <li>Can I see the trace: authorize, hand off, withdraw, the committed outcome, and the retry?</li>
+      </ul>
+
+      <p class="tt-line tt-close">We don&rsquo;t promise zero. We promise a measured bound, and a record of every case inside it.</p>
     </section>
 
     <section aria-labelledby="tt-does">
