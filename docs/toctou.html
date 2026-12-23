@@ -62,6 +62,7 @@ html { scrollbar-gutter: stable; }
   --accent-glow: rgba(37, 99, 235, 0.15);
   --accent-text: #60a5fa;
   --success: #22c55e;
+  --danger: #ef4444;
   --serif: 'Inter', system-ui, sans-serif;
   --sans: 'DM Sans', system-ui, sans-serif;
   --mono: 'JetBrains Mono', monospace;
@@ -703,38 +704,41 @@ body { overflow-x: clip; }
 .footer-col h4.mag-foot-sub { margin-top: 24px; }
 </style>
 <style id="mag-toctou">
-/* TOCTOU page (2026-12-23): warm off-white, black text, red only for the subtitle. Nav and footer as every page. */
-.tt { background: #F6F2EA; color: #111; padding: 96px 0 72px; }
-.tt .container { max-width: 960px; }
-.tt a { color: #111; }
-.tt h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.15; letter-spacing: -0.025em; color: #111; }
-.tt .tt-sub { font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: #D7402B; margin-top: 8px; }
-.tt section { border-top: 1px solid rgba(17, 17, 17, .14); margin-top: 40px; padding-top: 32px; }
-.tt .tt-label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #111; margin-bottom: 14px; }
-.tt p { font-size: 19px; line-height: 1.6; max-width: 720px; color: #111; }
+/* TOCTOU page: the site's colours (the :root variables every page shares); only layout and sizes here.
+   Labels use the shared .section-label class. */
+.tt { padding: 96px 0 72px; }
+.tt .container { max-width: 1120px; }
+.tt h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 3.8vw, 52px); line-height: 1.1; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; }
+.tt .tt-sub { font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: var(--danger); margin-top: 10px; }
+.tt section { border-top: 1px solid var(--border); margin-top: 40px; padding-top: 32px; }
+.tt .section-label { margin-bottom: 14px; }
+.tt p { font-size: 18px; line-height: 1.7; max-width: 720px; color: var(--text-secondary); }
 .tt p + p { margin-top: 12px; }
-.tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: min(48px, calc((100vw - 48px) / 12.5)); letter-spacing: -0.02em; color: #111;
-  margin: 20px 0 0; white-space: nowrap; line-height: 1.1; }
-.tt .tt-eq .arr { font-weight: 400; margin: 0 .18em; }
-.tt .tt-line { font-family: var(--serif); font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.02em; color: #111; }
+.tt p.tt-cite { font-size: calc(18px * 0.85); font-style: italic; color: var(--text-secondary); margin-top: 8px; }
+.tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.02em; color: var(--text);
+  margin: 20px 0 0; white-space: nowrap; line-height: 1.2; }
+.tt .tt-eq .arr { font-weight: 400; margin: 0 .18em; color: var(--text-secondary); }
+.tt .tt-line { font-family: var(--serif); font-weight: 700; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.02em; color: var(--text); }
 .tt .tt-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.tt .tt-cta .btn-primary { color: #fff; }
 .tt ul.tt-list { max-width: 720px; padding-left: 1.2em; margin: 0; }
-.tt ul.tt-list li { font-size: 19px; line-height: 1.6; color: #111; margin-top: 8px; }
+.tt ul.tt-list li { font-size: 18px; line-height: 1.7; color: var(--text-secondary); margin-top: 6px; }
 .tt .tt-scroll { overflow-x: auto; margin-top: 4px; }
-.tt table.tt-table { width: 100%; max-width: 820px; border-collapse: collapse; font-size: 18px; line-height: 1.45; color: #111; }
-.tt table.tt-table th { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid rgba(17, 17, 17, .3); vertical-align: bottom; }
-.tt table.tt-table td { padding: 14px 14px 14px 0; border-bottom: 1px solid rgba(17, 17, 17, .14); vertical-align: top; }
-.tt table.tt-table td:first-child { font-weight: 600; }
+.tt table.tt-table { width: 100%; max-width: 820px; border-collapse: separate; border-spacing: 0; font-size: 16px; line-height: 1.5;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.tt table.tt-table th { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; text-align: left;
+  color: var(--text-tertiary); padding: 14px 20px; border-bottom: 1px solid var(--border); vertical-align: bottom; }
+.tt table.tt-table td { padding: 14px 20px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-secondary); }
+.tt table.tt-table tbody tr:last-child td { border-bottom: none; }
+.tt table.tt-table td:first-child { font-weight: 600; color: var(--text); }
 .tt .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.tt .tt-after { font-size: 17px; margin-top: 14px; opacity: .85; }
 @media (max-width: 640px) {
   .tt { padding: 88px 0 56px; }
   .tt .container { padding: 0 22px; }
-  .tt p { font-size: 17px; }
-  .tt ul.tt-list li { font-size: 17px; }
-  .tt table.tt-table { font-size: 15px; }
-  .tt table.tt-table td, .tt table.tt-table th { padding-right: 10px; }
+  .tt h1 { white-space: normal; }
+  .tt p, .tt ul.tt-list li { font-size: 17px; }
+  .tt p.tt-cite { font-size: calc(17px * 0.85); }
+  .tt table.tt-table { font-size: 14px; }
+  .tt table.tt-table td, .tt table.tt-table th { padding: 12px 10px; }
 }
 </style>
 </head>
@@ -822,18 +826,19 @@ body { overflow-x: clip; }
     <p class="tt-sub">Stopped in milliseconds, mid-call.</p>
 
     <section aria-labelledby="tt-problem">
-      <div class="tt-label" id="tt-problem">The problem</div>
-      <p>Every system checks permission, then acts. In between, the permission can be withdrawn. That gap is TOCTOU.</p>
+      <div class="section-label" id="tt-problem">The problem</div>
+      <p>Every system checks permission before it acts. In between, the permission can be withdrawn. That gap is TOCTOU.</p>
       <div class="tt-eq" role="img" aria-label="T zero, then delta N, then T n, equals TOCTOU">T&#8320;<span class="arr">&rarr;</span>&Delta;N<span class="arr">&rarr;</span>T&#8345; = TOCTOU</div>
     </section>
 
     <section aria-labelledby="tt-zero">
-      <div class="tt-label" id="tt-zero">Why zero isn&rsquo;t on the table</div>
-      <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on one authority and stops whenever the network does. Computer science settled this decades ago: Two Generals; Fischer, Lynch and Paterson (1985); CAP (Brewer 2000, Gilbert and Lynch 2002).</p>
+      <div class="section-label" id="tt-zero">Why zero isn&rsquo;t on the table</div>
+      <p>Over a network, &Delta;N can be shrunk but never made zero, unless every action waits on authority and stops when the network does. Computer science settled this decades ago:</p>
+      <p class="tt-cite">Two Generals; Fischer, Lynch and Paterson (1985); CAP (Brewer 2000, Gilbert and Lynch 2002).</p>
     </section>
 
     <section aria-labelledby="tt-bounded">
-      <div class="tt-label" id="tt-bounded">What bounded means</div>
+      <div class="section-label" id="tt-bounded">What bounded means</div>
       <div class="tt-scroll">
         <table class="tt-table">
           <thead><tr><th scope="col">Where the call was when you revoked</th><th scope="col">What happens</th><th scope="col">How fast</th></tr></thead>
@@ -845,11 +850,10 @@ body { overflow-x: clip; }
           </tbody>
         </table>
       </div>
-      <p class="tt-after">Revoking one agent never touches another&rsquo;s calls. Anything inside the window is counted and on the record. After it, nothing commits.</p>
     </section>
 
     <section aria-labelledby="tt-demo">
-      <div class="tt-label" id="tt-demo">The demonstration</div>
+      <div class="section-label" id="tt-demo">The demonstration</div>
       <p>A 220-line simulation over a lossy network, run without bounds and with them.</p>
       <div class="tt-scroll">
         <table class="tt-table">
@@ -864,7 +868,7 @@ body { overflow-x: clip; }
     </section>
 
     <section aria-labelledby="tt-ask">
-      <div class="tt-label" id="tt-ask">Ask anyone promising zero</div>
+      <div class="section-label" id="tt-ask">Ask anyone promising zero</div>
       <ul class="tt-list">
         <li>What happens when the network fails?</li>
         <li>What&rsquo;s your worst-case window, measured?</li>
