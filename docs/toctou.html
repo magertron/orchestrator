@@ -715,7 +715,8 @@ body { overflow-x: clip; }
 .tt p { font-size: 18px; line-height: 1.7; max-width: 720px; color: var(--text-secondary); }
 .tt p + p { margin-top: 12px; }
 .tt p.tt-wide { max-width: none; }   /* the Problem and Why zero paragraphs and the citation: the full content width, as the divider lines */
-.tt p.tt-cite { font-size: calc(18px * 0.85); font-style: italic; color: var(--text-secondary); margin-top: 8px; }
+.tt section[aria-labelledby="tt-problem"] p, .tt section[aria-labelledby="tt-zero"] p { line-height: 1.4; }   /* tighter lines on the Problem and Why zero paragraphs and the citation */
+.tt p.tt-cite { font-size: calc(18px * 0.85); font-style: italic; color: var(--text-secondary); margin-top: 0.4em; }
 .tt .tt-eq { font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.02em; color: var(--text);
   margin: 20px 0 0; white-space: nowrap; line-height: 1.2; }
 .tt .tt-eq .arr { font-weight: 400; margin: 0 .18em; color: var(--text-secondary); }
@@ -860,7 +861,7 @@ body { overflow-x: clip; }
 
     <section aria-labelledby="tt-demo">
       <div class="section-label" id="tt-demo">The demonstration</div>
-      <p>A 220-line simulation over a lossy network, run without bounds and with them.</p>
+      <p>A 220-line C++ simulation using UDP sockets over a lossy network, run without bounds and with them.</p>
       <div class="tt-scroll">
         <table class="tt-table">
           <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">Without bounds</th><th scope="col">With bounds</th></tr></thead>
