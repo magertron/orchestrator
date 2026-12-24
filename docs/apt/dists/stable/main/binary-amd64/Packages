@@ -1,24 +1,5 @@
 Package: czartup
 Architecture: all
-Version: 0.2.186
-Priority: optional
-Section: utils
-Maintainer: Magertron, LLC <support@magertron.com>
-Depends: python3 (>= 3.8)
-Filename: pool/main/c/czartup/czartup_0.2.186_all.deb
-Size: 11886
-MD5sum: 4826eb0b107b52f9b0c353d246af2d20
-SHA1: 6183b29da68cd7a08c9e879601f09f68fb27fd29
-SHA256: 6fc4f347d0269f2ddee9d0c6fb16c26b25e7a3b965fcdfd0e19714f7144aacc7
-SHA512: f6f59539e0276db0da8da264bb52756ba9b7ef8c961e698cea71842233f2f094770dbaf1ed651bea2b2d8a89a8708115e9477322291d4b2b29448a96135ef4c4
-Homepage: https://magertron.com
-Description: Magertron Czartup command line
- The Czartup verbs from the terminal: login, describe, setup, build, update,
- verify, status. Signs in through your browser with your own Magertron
- account, exactly like Cursor does.
-
-Package: czartup
-Architecture: all
 Version: 0.2.187
 Priority: optional
 Section: utils
@@ -87,6 +68,25 @@ MD5sum: abbdc317e1cf9e7952ccf97c483b272d
 SHA1: d7690ec349539b2dcc3b5f595d96e243956f46e9
 SHA256: 574c4f1a222e0176ecba33730509f5acc62518c41bee57df6806dc9fd78e6554
 SHA512: d207a96b114d5c7454817d402b2291e6e6888a0adabfa91476333dc026ae9dd57a5a1b50cf26e7f72db8486e623ee99d95829a20d1279f2ca7324e292d48d903
+Homepage: https://magertron.com
+Description: Magertron Czartup command line
+ The Czartup verbs from the terminal: login, describe, setup, build, update,
+ verify, status. Signs in through your browser with your own Magertron
+ account, exactly like Cursor does.
+
+Package: czartup
+Architecture: all
+Version: 0.2.193
+Priority: optional
+Section: utils
+Maintainer: Magertron, LLC <support@magertron.com>
+Depends: python3 (>= 3.8)
+Filename: pool/main/c/czartup/czartup_0.2.193_all.deb
+Size: 11890
+MD5sum: 71d30bd2170f4fd23aa95b5613251b77
+SHA1: 74a3878847b19c391cb6f0083f75832f32cf321a
+SHA256: 7f87de3f1f69edd3b4b361265843fb153e253f9c804f8fa9fcb471bfc301a006
+SHA512: 4e3b7968d63bb2ac893fb29c442c497754f5f2eda5b03379271a6ca4467ec87f59f6c01fc070ae54782fe7777dccadc96f64b60da68a91e95beacc8f40e1d5d6
 Homepage: https://magertron.com
 Description: Magertron Czartup command line
  The Czartup verbs from the terminal: login, describe, setup, build, update,
