@@ -41,7 +41,6 @@
 
 <meta name="keywords" content="MCP, Model Context Protocol, MCP orchestrator, MCP gateway, MCP server management, AI control plane, MCP control plane, Kubernetes, Helm chart, AI infrastructure, AI governance, Envoy, xDS, enterprise AI">
 <meta name="author" content="Magertron">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
 <script type="application/ld+json">
 {
@@ -783,6 +782,54 @@ body { overflow-x: clip; }
 .nav-drop-menu .mag-sol-group ~ .mag-sol-group { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
 .footer-col h4.mag-foot-sub { margin-top: 24px; }
 </style>
+
+<style id="preview-layout">
+/* index-preview.html only: layout for the Apple-style homepage. Colors, fonts and buttons come from the site's CSS above. */
+.pv-hero { padding: 150px 0 0; }
+.pv-hero h1 { margin-bottom: 22px; }
+.pv-hero .pv-lede { font-size: clamp(19px, 2vw, 23px); color: var(--text); max-width: 760px; margin: 0 auto 36px; line-height: 1.4; }
+.pv-actions { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; animation: fadeUp 0.6s ease-out 0.3s both; }
+.pv-textlink { font-size: 16px; color: var(--accent-text); }
+.pv-fine { font-size: 13px; color: var(--text-secondary); margin-top: 18px; }
+.pv-shot { padding: 72px 0 0; }
+.pv-shot .live-demo { max-width: none; margin: 0; }
+.pv-caption { text-align: center; font-size: 15px; color: var(--text-secondary); margin-top: 18px; }
+.pv-section { padding: 140px 0 0; }
+.pv-aud { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; }
+.pv-aud > div { padding: 64px 32px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-card); }
+.pv-aud h2, .pv-feat h2, .pv-cta h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; }
+.pv-aud h2 { font-size: clamp(32px, 3.6vw, 48px); margin-bottom: 14px; }
+.pv-aud p { font-size: 19px; color: var(--text-secondary); margin-bottom: 22px; }
+.pv-aud a, .pv-feat a { font-size: 17px; }
+.pv-feat { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; min-height: 72vh; }
+.pv-feat.flip { grid-template-columns: 7fr 5fr; }
+.pv-feat.flip .pv-feat-text { order: 2; }
+.pv-feat .section-label { margin-bottom: 18px; }
+.pv-feat h2 { font-size: clamp(38px, 4.6vw, 64px); margin-bottom: 22px; }
+.pv-feat p { font-size: 19px; color: var(--text-secondary); line-height: 1.5; max-width: 460px; }
+.pv-feat img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--border);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(37, 99, 235, 0.1); }
+.pv-band { text-align: center; padding: 56px 32px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pv-band h3 { font-family: var(--serif); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+.pv-band h3 span { color: var(--accent-text); }
+.pv-band p { font-size: 16px; color: var(--text-secondary); }
+.pv-cta { text-align: center; padding: 160px 0 140px; }
+.pv-cta h2 { font-size: clamp(42px, 6vw, 74px); margin-bottom: 36px; }
+.pv-cta h2 em { font-style: normal; background: linear-gradient(135deg, var(--accent-text), #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.pv-cta .pv-actions { gap: 16px; }
+.pv-terms { margin-top: 28px; font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+@media (max-width: 860px) {
+  .pv-hero { padding-top: 112px; }
+  .pv-section { padding-top: 96px; }
+  .pv-aud { grid-template-columns: 1fr; }
+  .pv-aud > div { padding: 48px 24px; }
+  .pv-feat, .pv-feat.flip { grid-template-columns: 1fr; gap: 32px; min-height: 0; text-align: center; }
+  .pv-feat.flip .pv-feat-text { order: 0; }
+  .pv-feat p { margin: 0 auto; }
+  .pv-cta { padding: 110px 0 96px; }
+}
+</style>
 </head>
 <body>
 
@@ -862,62 +909,28 @@ body { overflow-x: clip; }
   </div>
 </nav>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="container">
-    <div class="hero-badge">
-      <span class="dot"></span>
-      Now available — v4.5.37
-    </div>
-    <span class="hero-badge" style="margin-left: 8px; border-color: var(--border-accent); background: var(--accent-glow); color: var(--accent-text);">
-      <span style="font-weight: 600; letter-spacing: 0.04em;">Quantum-safe</span>
-      &mdash; in transit
-    </span>
-    <h1>Command your <em>AI Estate</em>.</h1>
-    <!-- was: <h1>Govern every agent. Prove every action. Control every dollar.</h1> -->
-    <!-- was: <h1>The <em>AI spend</em> plane<br>for the token economy.</h1> (for the CFO section) -->
-    <p>Your EDR sees the agent on the laptop. Magertron™ governs everything it reaches, from the MCP server to the data, and proves what it did and what it cost.</p>
-    <p style="font-size: 13px; color: var(--text-secondary); margin-top: -8px;">Free self-hosted, up to 20 servers, no signup, no credit card.</p>
 
-<!-- Two doors (2026-11-27): one card per buyer, under the hero headline -->
-<section class="doors">
-  <div class="container">
-    <div class="doors-grid">
-      <div class="door">
-        <div class="door-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6.5" width="12" height="8.5" rx="1.2"/><path d="M4 17.5h16"/></g></svg></div>
-        <div class="section-label">For Endpoint Security</div>
-        <h2>Discover. Register. Govern.</h2>
-        <p>Employees and developers run AI agents on their laptops, connected to tools and servers without approval. Now you can command them.</p>
-        <div class="door-actions">
-          <a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
-          <a href="agentcolonel.html" class="btn-secondary">See AgentColonel&trade;</a>
-        </div>
-        <div class="door-note">Runs in our cloud, no setup. Free for 14 days, no credit card.</div>
-        <div class="door-note">OS-level blocking on Linux today. Desktop-agent discovery on Macs and Linux. Watch and Protect for coding agents on Windows.</div>
-      </div>
-      <div class="door">
-        <div class="door-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="5.5" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5 5.5 9 12 12.5 18.5 9z"/><path d="M5.5 12.5 12 16l6.5-3.5"/><path d="M5.5 15.5 12 19l6.5-3.5"/></g></svg></div>
-        <div class="section-label">For AI Platform</div>
-        <h2>One Control Plane.</h2>
-        <p>For platform teams running MCP servers, LLMs, streaming events and APIs. Command and control.</p>
-        <p><strong>Everything in Endpoint, plus</strong> the AI orchestrator, model routing, cost reporting &amp; chargeback, SSO, SCIM and governance policies.</p>
-        <div class="door-actions">
-          <a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
-          <a href="platform.html" class="btn-secondary">See the Platform</a>
-          <a href="platform.html#install" class="btn-secondary">Self-host</a>
-        </div>
-        <div class="door-note">Runs in our cloud, no setup. Free for 14 days, no credit card.</div>
-      </div>
-    </div>
-  </div>
+<!-- Hero -->
+<section class="hero pv-hero">
+<div class="hero-glow" aria-hidden="true"></div>
+<div class="container">
+<div class="hero-badge">
+<span class="dot"></span>
+Now available — v4.5.43
+</div>
+<h1>Command your <em>AI Estate</em>.</h1>
+<p class="pv-lede">Your EDR sees the agent on the laptop. Magertron&trade; governs everything it reaches.</p>
+<div class="pv-actions">
+<a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
+<a href="platform.html#install" class="pv-textlink">or self-host free &rarr;</a>
+</div>
+<p class="pv-fine">Free for 14 days. No credit card.</p>
+</div>
 </section>
 
-    <div style="text-align:center; font-size:16px; font-weight:500; line-height:1.4; margin:28px 0 12px; color:var(--text-secondary);">Walk through the Magertron&#8482; console.</div>
-
-    <!-- Live console: the real Magertron UI on a simulated company (/explore/).
-         Poster first (no heavy load above the fold); a click loads the console
-         in place, scaled to fit. Phones open it full screen. -->
+<!-- Product shot -->
+<section class="pv-shot">
+<div class="container">
     <div class="live-demo" id="live-demo">
       <div class="live-demo-frame">
         <img class="live-demo-poster" src="screenshots/agent-galaxy.png" alt="Magertron console - Agent Galaxy: which people and AI agents can reach which tools and models">
@@ -966,40 +979,105 @@ body { overflow-x: clip; }
   window.addEventListener('pageshow',function(e){ if(e.persisted) reset(); });
 })();
 </script>
-
-<section id="mag-logos" class="mag-logos" aria-label="Trusted by">
-  <p class="mag-logos-label">Trusted by</p>
-  <div class="mag-logos-window">
-    <ul class="mag-logos-track">
-      <li class="mag-logo"><img src="img/logos/genboot.png" alt="Genboot" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/tenir.png" alt="TENIR" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/ocp.png" alt="Open Compute Project" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/zeroday.png" alt="Zero Day" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/judara.svg" alt="Judara" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/genboot.png" alt="" data-alt="Genboot" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/tenir.png" alt="" data-alt="TENIR" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/ocp.png" alt="" data-alt="Open Compute Project" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/zeroday.png" alt="" data-alt="Zero Day" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/judara.svg" alt="" data-alt="Judara" loading="lazy"></li>
-    </ul>
-    <ul class="mag-logos-track" aria-hidden="true">
-      <li class="mag-logo"><img src="img/logos/genboot.png" alt="" data-alt="Genboot" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/tenir.png" alt="" data-alt="TENIR" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/ocp.png" alt="" data-alt="Open Compute Project" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/zeroday.png" alt="" data-alt="Zero Day" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/judara.svg" alt="" data-alt="Judara" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/genboot.png" alt="" data-alt="" data-alt="" data-alt="Genboot" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/tenir.png" alt="" data-alt="" data-alt="" data-alt="TENIR" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/ocp.png" alt="" data-alt="" data-alt="" data-alt="Open Compute Project" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/zeroday.png" alt="" data-alt="" data-alt="" data-alt="Zero Day" loading="lazy"></li>
-      <li class="mag-logo"><img src="img/logos/judara.svg" alt="" data-alt="Judara" loading="lazy"></li>
-    </ul>
-  </div>
+<p class="pv-caption">Walk through the Magertron&trade; console.</p>
+</div>
 </section>
 
-  </div>
+<!-- Two audiences -->
+<section class="pv-section">
+<div class="container">
+<div class="pv-aud">
+<div>
+<h2>Discover. Register. Govern.</h2>
+<p>For endpoint security.</p>
+<a href="agentcolonel.html">See AgentColonel&trade; &rarr;</a>
+</div>
+<div>
+<h2>One Control Plane.</h2>
+<p>For AI platform teams.</p>
+<a href="platform.html">See the Platform &rarr;</a>
+</div>
+</div>
+</div>
 </section>
 
+<!-- Four scroll sections -->
+<section class="pv-section">
+<div class="container">
+<div class="pv-feat">
+<div class="pv-feat-text">
+<div class="section-label">Discover</div>
+<h2>Every agent. Every server. Found.</h2>
+<p>The MCP servers and agents your people already run, in one list.</p>
+</div>
+<img src="screenshots/home-discover.png" alt="Magertron console: the AI Estate map - people, laptops, agents, models, MCP servers and data" loading="lazy">
+</div>
+</div>
+</section>
+
+<section class="pv-section">
+<div class="container">
+<div class="pv-feat flip">
+<div class="pv-feat-text">
+<div class="section-label">Govern</div>
+<h2>Nothing runs until someone says what it's for.</h2>
+<p>Every MCP server, LLM and agent gets a purpose, an owner and a rule before it runs.</p>
+</div>
+<img src="screenshots/governance.png" alt="Magertron console: governance policies" loading="lazy">
+</div>
+</div>
+</section>
+
+<section class="pv-section">
+<div class="container">
+<div class="pv-feat">
+<div class="pv-feat-text">
+<div class="section-label">Prove</div>
+<h2>Every call, on the record.</h2>
+<p>Who asked, which agent acted, what it reached and what was decided.</p>
+</div>
+<img src="screenshots/home-prove.png" alt="Magertron console: every agent decision on the record - allowed and denied" loading="lazy">
+</div>
+</div>
+</section>
+
+<section class="pv-section">
+<div class="container">
+<div class="pv-feat flip">
+<div class="pv-feat-text">
+<div class="section-label">Cost</div>
+<h2>Know what every agent costs.</h2>
+<p>Spend by person, team and agent, ready to charge back.</p>
+</div>
+<img src="screenshots/ai-cost-dashboard.png" alt="Magertron console: AI cost dashboard" loading="lazy">
+</div>
+</div>
+</section>
+
+<!-- Quantum-safe -->
+<section class="pv-section">
+<div class="container">
+<div class="pv-band">
+<h3><span>Quantum-safe</span>, in transit.</h3>
+<p>Agent traffic stays private, today and after quantum.</p>
+</div>
+</div>
+</section>
+
+<!-- Closing CTA -->
+<section class="pv-cta">
+<div class="container">
+<h2>Command your <em>AI Estate</em>.</h2>
+<div class="pv-actions">
+<a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
+<a href="platform.html#install" class="btn-secondary">Self-host</a>
+</div>
+<div class="pv-terms">
+Free for 14 days in our cloud, no setup, no credit card. Self-hosted is free up to 20 servers.<br>
+OS-level blocking on Linux. Desktop-agent discovery on Mac and Linux. Watch and Protect for coding agents on Windows.
+</div>
+</div>
+</section>
 
 <!-- Footer -->
 <footer>
