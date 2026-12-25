@@ -790,7 +790,9 @@ body { overflow-x: clip; }
 .pv-hero .pv-lede { font-size: clamp(19px, 2vw, 23px); color: var(--text); max-width: 760px; margin: 0 auto 36px; line-height: 1.4; }
 .pv-actions { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; animation: fadeUp 0.6s ease-out 0.3s both; }
 .pv-textlink { font-size: 16px; color: var(--accent-text); }
-.pv-fine { font-size: 13px; color: var(--text-secondary); margin-top: 18px; }
+.pv-ctacol { display: flex; flex-direction: column; align-items: center; }
+/* .hero in front: ".hero p" would otherwise win and undo the size and the space above. */
+.hero .pv-fine { font-size: 13px; color: var(--text-secondary); letter-spacing: normal; margin-top: 16px; }
 .pv-shot { padding: 72px 0 0; }
 .pv-shot .live-demo { max-width: none; margin: 0; }
 .pv-caption { text-align: center; font-size: 15px; color: var(--text-secondary); margin-top: 18px; }
@@ -828,6 +830,11 @@ body { overflow-x: clip; }
   .pv-feat.flip .pv-feat-text { order: 0; }
   .pv-feat p { margin: 0 auto; }
   .pv-cta { padding: 110px 0 96px; }
+}
+@media (max-width: 768px) { .hero .pv-fine { margin-top: 14px; } }
+@media (max-width: 480px) {
+  .pv-ctacol .pv-actions { flex-direction: column; gap: 14px; }
+  .hero .pv-fine { margin-top: 12px; }
 }
 </style>
 </head>
@@ -920,11 +927,13 @@ Now available — v4.5.47
 </div>
 <h1>Command your <em>AI Estate</em>.</h1>
 <p class="pv-lede">Your EDR sees the agent on the laptop. Magertron&trade; governs everything it reaches.</p>
+<div class="pv-ctacol">
 <div class="pv-actions">
 <a href="https://signup.magertron.com/" class="btn-primary">Start free trial</a>
 <a href="platform.html#install" class="pv-textlink">or self-host free &rarr;</a>
 </div>
 <p class="pv-fine">Free for 14 days. No credit card.</p>
+</div>
 </div>
 </section>
 
