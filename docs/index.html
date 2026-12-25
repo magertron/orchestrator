@@ -797,17 +797,18 @@ body { overflow-x: clip; }
 .pv-shot .live-demo { max-width: none; margin: 0; }
 .pv-caption { text-align: center; font-size: 15px; color: var(--text-secondary); margin-top: 18px; }
 .pv-section { padding: 140px 0 0; }
-/* Discover, Govern, Prove, Cost: one even gap between them. */
-.pv-section.feat { padding-top: 112px; }
 .pv-aud { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; }
 .pv-aud > div { padding: 64px 32px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-card); }
 .pv-aud h2, .pv-feat h2, .pv-cta h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; }
 .pv-aud h2 { font-size: clamp(32px, 3.6vw, 48px); margin-bottom: 14px; }
 .pv-aud p { font-size: 19px; color: var(--text-secondary); margin-bottom: 22px; }
 .pv-aud a, .pv-feat a { font-size: 17px; }
-.pv-feat { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; }
+.pv-feat { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; min-height: 72vh; }
 .pv-feat.flip { grid-template-columns: 7fr 5fr; }
 .pv-feat.flip .pv-feat-text { order: 2; }
+/* A longer headline (Govern): a wider text column and a smaller size keep it to two lines at desktop. */
+@media (min-width: 861px) { .pv-feat.flip.long { grid-template-columns: 6fr 7fr; } }
+.pv-feat.long h2 { font-size: clamp(30px, 2.4vw, 34px); text-wrap: balance; }
 .pv-feat .section-label { margin-bottom: 18px; }
 .pv-feat h2 { font-size: clamp(38px, 4.6vw, 64px); margin-bottom: 22px; }
 .pv-feat p { font-size: 19px; color: var(--text-secondary); line-height: 1.5; max-width: 460px; }
@@ -826,10 +827,9 @@ body { overflow-x: clip; }
 @media (max-width: 860px) {
   .pv-hero { padding-top: 112px; }
   .pv-section { padding-top: 96px; }
-  .pv-section.feat { padding-top: 64px; }
   .pv-aud { grid-template-columns: 1fr; }
   .pv-aud > div { padding: 48px 24px; }
-  .pv-feat, .pv-feat.flip { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+  .pv-feat, .pv-feat.flip { grid-template-columns: 1fr; gap: 32px; min-height: 0; text-align: center; }
   .pv-feat.flip .pv-feat-text { order: 0; }
   .pv-feat p { margin: 0 auto; }
   .pv-cta { padding: 110px 0 96px; }
@@ -1014,7 +1014,7 @@ Now available — v4.5.47
 </section>
 
 <!-- Four scroll sections -->
-<section class="pv-section feat">
+<section class="pv-section">
 <div class="container">
 <div class="pv-feat">
 <div class="pv-feat-text">
@@ -1027,12 +1027,12 @@ Now available — v4.5.47
 </div>
 </section>
 
-<section class="pv-section feat">
+<section class="pv-section">
 <div class="container">
-<div class="pv-feat flip">
+<div class="pv-feat flip long">
 <div class="pv-feat-text">
 <div class="section-label">Govern</div>
-<h2>No approved purpose.<br>No access.</h2>
+<h2>Nothing runs until an agent's purpose is declared and approved.</h2>
 <p>Every MCP server, LLM and agent gets an owner and a rule.</p>
 </div>
 <img src="screenshots/governance.png" alt="Magertron console: governance policies" loading="lazy">
@@ -1040,7 +1040,7 @@ Now available — v4.5.47
 </div>
 </section>
 
-<section class="pv-section feat">
+<section class="pv-section">
 <div class="container">
 <div class="pv-feat">
 <div class="pv-feat-text">
@@ -1053,7 +1053,7 @@ Now available — v4.5.47
 </div>
 </section>
 
-<section class="pv-section feat">
+<section class="pv-section">
 <div class="container">
 <div class="pv-feat flip">
 <div class="pv-feat-text">
