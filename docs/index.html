@@ -806,6 +806,9 @@ body { overflow-x: clip; }
 .pv-feat { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; min-height: 72vh; }
 .pv-feat.flip { grid-template-columns: 7fr 5fr; }
 .pv-feat.flip .pv-feat-text { order: 2; }
+/* A longer headline (Govern): a wider text column and a smaller size keep it to two lines at desktop. */
+@media (min-width: 861px) { .pv-feat.flip.long { grid-template-columns: 6fr 7fr; } }
+.pv-feat.long h2 { font-size: clamp(30px, 2.4vw, 34px); text-wrap: balance; }
 .pv-feat .section-label { margin-bottom: 18px; }
 .pv-feat h2 { font-size: clamp(38px, 4.6vw, 64px); margin-bottom: 22px; }
 .pv-feat p { font-size: 19px; color: var(--text-secondary); line-height: 1.5; max-width: 460px; }
@@ -1026,11 +1029,11 @@ Now available — v4.5.47
 
 <section class="pv-section">
 <div class="container">
-<div class="pv-feat flip">
+<div class="pv-feat flip long">
 <div class="pv-feat-text">
 <div class="section-label">Govern</div>
-<h2>Nothing runs until someone says what it's for.</h2>
-<p>Every MCP server, LLM and agent gets a purpose, an owner and a rule before it runs.</p>
+<h2>Nothing runs until an agent's purpose is declared and approved.</h2>
+<p>Every MCP server, LLM and agent gets an owner and a rule.</p>
 </div>
 <img src="screenshots/governance.png" alt="Magertron console: governance policies" loading="lazy">
 </div>
