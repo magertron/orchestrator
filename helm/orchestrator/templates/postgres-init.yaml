@@ -3091,19 +3091,13 @@ data:
     -- Evidence reader. Held by mcp-evidence-agent so the evidence MCP server
     -- can read authority records and audit history as itself.
     --
-    -- ⚠ THE Deploy BIT (actions 5 = Read|Deploy) IS LOAD-BEARING AND MISNAMED.
-    -- handle_turn_evidence() gates on Action::Deploy as the platform's stand-in
-    -- for "this is an operator action", the same way ~41 other handlers do.
-    -- Removing it does not narrow this credential, it breaks it — and the
-    -- symptom is a 403 that reads like a bug in the MCP server.
-    --
-    -- 257 on AuditLog is Read|AuditRead.
-    --
-    -- PER RESOURCE (2026-12-16, 4.5.15): without "resource" the loader applied Read|Deploy to every
-    -- type, so this credential could deploy groups. Installed systems: DbClient::migrate_seeded_roles.
+    -- THE AUDIT LOG ONLY (2026-12-25): AuditLog AuditRead. The evidence-turn routes the server calls
+    -- (GET /api/v1/evidence/turns[/{id}]) ask AuditRead, like every /api/v1/evidence route; they asked
+    -- MCPServer Deploy before, which is why this role held Read|Deploy on servers. Installed systems:
+    -- DbClient::migrate_seeded_roles narrows a row still equal to the 4.5.15 seed (mcp/seeded_roles.hpp).
     INSERT INTO roles (id, name, description, permissions, allowed_namespaces, system_role) VALUES
     ('system:evidence-reader', 'Evidence reader', 'Read authority records and audit history; deploys nothing.',
-     '[{"resource":"MCPServer","actions":["Read","Deploy"]},{"resource":"AuditLog","actions":["Read","AuditRead"]}]',
+     '[{"resource":"AuditLog","actions":["AuditRead"]}]',
      '["*"]', TRUE)
     ON CONFLICT (id) DO NOTHING;
 
