@@ -806,9 +806,12 @@ body { overflow-x: clip; }
 .pv-feat { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; min-height: 72vh; }
 .pv-feat.flip { grid-template-columns: 7fr 5fr; }
 .pv-feat.flip .pv-feat-text { order: 2; }
-/* A longer headline (Govern): a wider text column and a smaller size keep it to two lines at desktop. */
-@media (min-width: 861px) { .pv-feat.flip.long { grid-template-columns: 6fr 7fr; } }
-.pv-feat.long h2 { font-size: clamp(30px, 2.4vw, 34px); text-wrap: balance; }
+/* Govern only: about 25% less of its own space above and below. Desktop: padding-top 140 -> 105, and
+   the space min-height leaves around its content cut by a quarter (min = 0.75 x 72vh + 0.25 x its
+   412px content). Phone: padding-top 96 -> 72. */
+.pv-section.gov { padding-top: 105px; }
+@media (min-width: 861px) { .pv-section.gov .pv-feat { min-height: calc(54vh + 103px); } }
+@media (max-width: 860px) { .pv-section.gov { padding-top: 72px; } }
 .pv-feat .section-label { margin-bottom: 18px; }
 .pv-feat h2 { font-size: clamp(38px, 4.6vw, 64px); margin-bottom: 22px; }
 .pv-feat p { font-size: 19px; color: var(--text-secondary); line-height: 1.5; max-width: 460px; }
@@ -1019,7 +1022,7 @@ Now available — v4.5.47
 <div class="pv-feat">
 <div class="pv-feat-text">
 <div class="section-label">Discover</div>
-<h2>Every agent. Every server. Found.</h2>
+<h2>Every agent, traced end to end.</h2>
 <p>The MCP servers and agents your people already run, in one list.</p>
 </div>
 <img src="screenshots/home-discover.png" alt="Magertron console: the AI Estate map - people, laptops, agents, models, MCP servers and data" loading="lazy">
@@ -1027,12 +1030,12 @@ Now available — v4.5.47
 </div>
 </section>
 
-<section class="pv-section">
+<section class="pv-section gov">
 <div class="container">
-<div class="pv-feat flip long">
+<div class="pv-feat flip">
 <div class="pv-feat-text">
 <div class="section-label">Govern</div>
-<h2>Nothing runs until an agent's purpose is declared and approved.</h2>
+<h2>Each agent requires a purpose.</h2>
 <p>Every MCP server, LLM and agent gets an owner and a rule.</p>
 </div>
 <img src="screenshots/governance.png" alt="Magertron console: governance policies" loading="lazy">
