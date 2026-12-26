@@ -709,7 +709,6 @@ body { overflow-x: clip; }
           <div class="mag-plat-col">
             <div class="mag-sol-group">Capabilities</div>
             <a href="/agent-idp.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="13" rx="2"/><path d="M10.5 4.5h3"/><circle cx="12" cy="11" r="1.8"/><path d="M8.8 16.2c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3"/></g></svg><span>Agent IdP</span></a>
-            <a href="magertron-mode.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 8.5 3.5 3.5-3.5 3.5"/><path d="M12.5 16h5"/></g></svg><span>Magertron™ Mode</span></a>
             <a href="/test-and-detect" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.6v3M12 17.4v3M3.6 12h3M17.4 12h3"/><circle cx="12" cy="12" r=".6" fill="#fff"/></g></svg><span>Red Team</span></a>
             <a href="data-reach.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7.5" rx="4" ry="1.6"/><path d="M5 7.5v8c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-8"/><path d="M5 11.5c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6"/><path d="M14.5 6.5c3 1 4.5 3.4 4.3 6.2"/><circle cx="18.8" cy="15" r="1.3" fill="#fff"/></g></svg><span>AI Data Reach</span></a>
             <a href="ai-assistant.html" class="mag-pm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#2563eb"/><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l1.7 4.3 4.3 1.7-4.3 1.7L12 16.5l-1.7-4.3-4.3-1.7 4.3-1.7z"/><path d="M17.5 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#fff"/></g></svg><span>AI Assistant</span></a>
@@ -767,15 +766,15 @@ body { overflow-x: clip; }
 <section class="hero">
   <div class="container">
     <div style="font-size: 14px; font-weight: 700; letter-spacing: .06em; opacity: .75; margin-bottom: 14px;">Magertron ToolScout™</div>
-    <h1 style="font-size: clamp(34px, 5vw, 56px);">Discover agents on every laptop<span class="sol-sub" style="display: block; font-size: 0.42em; margin-top: 14px;"><em>Then apply governance</em></span></h1>
-    <p class="lede" style="max-width: 660px; margin: 18px auto 0;">ToolScout™ discovers agents and MCP servers on every laptop, approved or not, and holds every agent action to your enterprise rules before it happens.</p>
-    <figure class="hs" aria-label="Magertron ToolScout governing an AI agent on a laptop">
+    <h1 style="font-size: clamp(34px, 5vw, 56px);">Find every MCP server on every laptop<span class="sol-sub" style="display: block; font-size: 0.42em; margin-top: 14px;"><em>Then apply governance</em></span></h1>
+    <p class="lede" style="max-width: 660px; margin: 18px auto 0;">ToolScout™ finds every MCP server and tool on every laptop, approved or not. AgentColonel™ finds the AI agents and holds them to your rules.</p>
+    <figure class="hs" aria-label="Magertron governing an AI agent on a laptop">
       <div class="hs-laptop">
         <div class="hs-lid"><img src="screenshots/toolscout-hero-cursor.png" alt="Cursor on a developer laptop: the agent is asked to read .env and run cat .env, and refuses both under Magertron policy: secrets files are off limits to AI agents." width="1249" height="796"></div>
         <div class="hs-base"></div>
       </div>
       <div class="hs-card">
-        <div class="hs-card-bar"><i></i>Magertron ToolScout&trade;</div>
+        <div class="hs-card-bar"><i></i>Magertron AgentColonel&trade;</div>
         <img src="screenshots/toolscout-hero-activity.png" alt="Magertron Agent Activity: Cursor's git push --force was asked for approval under the force-push rule; Cursor and Claude Code reads of .env were denied under the secrets-files rule." width="1081" height="333" loading="eager">
       </div>
     </figure>
@@ -864,7 +863,7 @@ body { overflow-x: clip; }
   <div class="cta-box">
     <div style="font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#60a5fa;margin-bottom:12px;position:relative">Magertron AgentColonel&trade;</div>
     <h2 style="font-size:clamp(28px,3.4vw,40px);margin:0">Then make the rules hold</h2>
-    <p style="max-width:640px;margin:14px auto 28px;text-align:center">Finding every agent is half the job. AgentColonel&trade; enforces your policy at the operating system, below every agent, so no prompt or workaround gets past it.</p>
+    <p style="max-width:640px;margin:14px auto 28px;text-align:center">Finding every MCP server is half the job. AgentColonel&trade; finds the AI agents and holds them to your rules. On Linux it guards at the operating system, below every agent.</p>
     <div class="cta-actions">
       <a href="agentcolonel.html" class="btn-primary" style="background:#2563eb;color:#fff;border-color:#2563eb">See AgentColonel&trade; &rarr;</a>
     </div>
@@ -928,7 +927,6 @@ body { overflow-x: clip; }
         <h4 class="mag-foot-sub">Capabilities</h4>
         <ul>
           <li><a href="/agent-idp.html">Agent IdP</a></li>
-          <li><a href="/magertron-mode.html">Magertron™ Mode</a></li>
           <li><a href="/test-and-detect">Red Team</a></li>
           <li><a href="/data-reach.html">AI Data Reach</a></li>
           <li><a href="/ai-assistant.html">AI Assistant</a></li>
