@@ -39,8 +39,71 @@ entries:
         \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
+    appVersion: 4.5.52-dev.67cad7ce
+    created: '2026-12-25T21:08:52.258440701-05:00'
+    description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
+      — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
+    digest: 1352afae2aaab044c24d512aa46c1ee965792f45bd934ffdc1c7e419fe1920e4
+    home: https://magertron.com
+    icon: https://magertron.com/logo-mark.png
+    keywords:
+    - mcp
+    - model-context-protocol
+    - orchestrator
+    - kubernetes
+    - ai
+    - llm
+    maintainers:
+    - email: sales@magertron.com
+      name: Magertron
+      url: https://magertron.com
+    name: mcp-orchestrator
+    sources:
+    - https://github.com/magertron/orchestrator
+    type: application
+    urls:
+    - https://magertron.com/charts-dev/mcp-orchestrator-4.5.52-dev.g67cad7ce.tgz
+    version: 4.5.52-dev.g67cad7ce
+  - annotations:
+      artifacthub.io/category: security
+      artifacthub.io/changes: "- kind: security\n  description: \"PostgreSQL now ships\
+        \ as a Magertron build of postgres:17-alpine with gosu removed. gosu carried\
+        \ 25 HIGH/CRITICAL CVEs (Trivy); the image now scans clean.\"\n- kind: security\n\
+        \  description: \"PostgreSQL runs as non-root (uid 70) with pod fsGroup 70.\
+        \ No privilege drop at startup is needed, so the root-to-postgres helper is\
+        \ gone entirely.\"\n- kind: security\n  description: \"mcp-sync: golang.org/x/net\
+        \ upgraded to v0.60.0 (CVE-2026-78669, HTTP/2 SETTINGS denial of service).\
+        \ Image scans clean.\"\n- kind: changed\n  description: \"Init-container wait\
+        \ image bumped from busybox 1.36 to 1.37.\"\n- kind: added\n  description:\
+        \ \"Dashboard Tokens tab: LLM spend, calls, cost per call, cache hit rate\
+        \ and dollars saved by prompt caching, with a daily token/cost chart and top\
+        \ model x caller x server rows.\"\n- kind: fixed\n  description: \"In-console\
+        \ assistant calls routed through the LLM proxy were metered twice (once by\
+        \ the proxy, once by the assistant). The assistant now skips its own metering\
+        \ when the proxy has already recorded the call.\"\n"
+      artifacthub.io/containsSecurityUpdates: 'true'
+      artifacthub.io/displayName: Magertron™ AI Orchestrator (dev build)
+      artifacthub.io/keywords: ai orchestrator, ai gateway, llm gateway, mcp, model
+        context protocol, mcp gateway, ai governance, agent governance, ai cost governance,
+        finops, metering, chargeback, audit, kubernetes, envoy, ext_authz, rbac, sso,
+        oidc, saml, scim, multi-tenant, ocsf, siem, helm chart
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: "- name: Website\n  url: https://magertron.com\n- name:\
+        \ Security & Threat Model\n  url: https://magertron.com/security.html\n- name:\
+        \ SIEM Integration Guide\n  url: https://magertron.com/siem-integration.html\n\
+        - name: About\n  url: https://magertron.com/about.html\n- name: Source Code\n\
+        \  url: https://github.com/magertron/orchestrator\n- name: Documentation\n\
+        \  url: https://github.com/magertron/orchestrator#readme\n"
+      artifacthub.io/maintainers: "- name: Magertron\n  email: sales@magertron.com\n"
+      artifacthub.io/operator: 'false'
+      artifacthub.io/prerelease: 'true'
+      artifacthub.io/screenshots: "- title: Dashboard — MCP servers running in your\
+        \ cluster\n  url: https://magertron.com/screenshots/dashboard.png\n- title:\
+        \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
+        - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
+    apiVersion: v2
     appVersion: 4.5.51-dev.1ad08726
-    created: '2026-12-25T17:41:59.101847052-05:00'
+    created: '2026-12-25T21:08:52.252346943-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: 3c7cb053ebcb960aa8d26ed81b6612278106954545610223f516de5ad090f6df
@@ -103,7 +166,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.50-dev.83eb55a9
-    created: '2026-12-25T17:41:59.096375571-05:00'
+    created: '2026-12-25T21:08:52.247883265-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: a65ba9678e2af7dfec819b47aebc1c4e8b1d4e36d86faf335f01a0c6c1a9e460
@@ -166,7 +229,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.48-dev.67140ecd
-    created: '2026-12-25T17:41:59.091770049-05:00'
+    created: '2026-12-25T21:08:52.242617957-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: ea0929bc9331e5d187fe6d94dfec9aafe569d63a21de4bb233887b387692aab1
@@ -229,7 +292,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.47-dev.46291b41
-    created: '2026-12-25T17:41:59.085873918-05:00'
+    created: '2026-12-25T21:08:52.238025316-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: 49e2b61fb15bb05a35556870f2522fac94632e3fa71d30c530f18290ffcbaaa5
@@ -292,7 +355,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.46-dev.fccec6b7
-    created: '2026-12-25T17:41:59.081362404-05:00'
+    created: '2026-12-25T21:08:52.232953292-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: 0d7aebf4f6441587722709c5149f0406ecfa076e3dfde9ca334bbcb143ccd7d2
@@ -355,7 +418,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.45-dev.fccec6b7
-    created: '2026-12-25T17:41:59.076996775-05:00'
+    created: '2026-12-25T21:08:52.228571438-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: e481ae385012300e733aca74090e192792455e8acafc09e944797bb17a62ec3f
@@ -418,7 +481,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.44-dev.9843caa1
-    created: '2026-12-25T17:41:59.071759344-05:00'
+    created: '2026-12-25T21:08:52.223360131-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 83ff1329ed265d330fa8f84390edb19ca5fb9d87f7df6fd95d1fe242224d7c45
@@ -481,7 +544,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.43-dev.745d94a2
-    created: '2026-12-25T17:41:59.067138284-05:00'
+    created: '2026-12-25T21:08:52.219098754-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: d3ea0021e30663aef9c62342dead288f0a1f1a313a41ac848d874750195cac15
@@ -544,7 +607,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.42-dev.9587d5f1
-    created: '2026-12-25T17:41:59.062027852-05:00'
+    created: '2026-12-25T21:08:52.214283875-05:00'
     description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
       — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
     digest: a8f7b10e13c3bfe6dc69a340264fb65f58a823b64c07143e61dac6882ae9c0a0
@@ -586,69 +649,6 @@ entries:
         \ the proxy, once by the assistant). The assistant now skips its own metering\
         \ when the proxy has already recorded the call.\"\n"
       artifacthub.io/containsSecurityUpdates: 'true'
-      artifacthub.io/displayName: Magertron™ AI Orchestrator (dev build)
-      artifacthub.io/keywords: ai orchestrator, ai gateway, llm gateway, mcp, model
-        context protocol, mcp gateway, ai governance, agent governance, ai cost governance,
-        finops, metering, chargeback, audit, kubernetes, envoy, ext_authz, rbac, sso,
-        oidc, saml, scim, multi-tenant, ocsf, siem, helm chart
-      artifacthub.io/license: Apache-2.0
-      artifacthub.io/links: "- name: Website\n  url: https://magertron.com\n- name:\
-        \ Security & Threat Model\n  url: https://magertron.com/security.html\n- name:\
-        \ SIEM Integration Guide\n  url: https://magertron.com/siem-integration.html\n\
-        - name: About\n  url: https://magertron.com/about.html\n- name: Source Code\n\
-        \  url: https://github.com/magertron/orchestrator\n- name: Documentation\n\
-        \  url: https://github.com/magertron/orchestrator#readme\n"
-      artifacthub.io/maintainers: "- name: Magertron\n  email: sales@magertron.com\n"
-      artifacthub.io/operator: 'false'
-      artifacthub.io/prerelease: 'true'
-      artifacthub.io/screenshots: "- title: Dashboard — MCP servers running in your\
-        \ cluster\n  url: https://magertron.com/screenshots/dashboard.png\n- title:\
-        \ Server detail — live metrics, logs, one-click rollback\n  url: https://magertron.com/screenshots/server-detail.png\n\
-        - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
-    apiVersion: v2
-    appVersion: 4.5.41-dev.75dfa7d9
-    created: '2026-12-25T17:41:59.057618981-05:00'
-    description: Unreleased dev build, not for production. Magertron™ AI Orchestrator
-      — Kubernetes-native governance, metering and audit for LLM, MCP and API traffic
-    digest: 6568a88abd1d7b3b403fabc89b2278fdc49576da56c98167f6132a094ab6abfd
-    home: https://magertron.com
-    icon: https://magertron.com/logo-mark.png
-    keywords:
-    - mcp
-    - model-context-protocol
-    - orchestrator
-    - kubernetes
-    - ai
-    - llm
-    maintainers:
-    - email: sales@magertron.com
-      name: Magertron
-      url: https://magertron.com
-    name: mcp-orchestrator
-    sources:
-    - https://github.com/magertron/orchestrator
-    type: application
-    urls:
-    - https://magertron.com/charts-dev/mcp-orchestrator-4.5.41-dev.g75dfa7d9.tgz
-    version: 4.5.41-dev.g75dfa7d9
-  - annotations:
-      artifacthub.io/category: security
-      artifacthub.io/changes: "- kind: security\n  description: \"PostgreSQL now ships\
-        \ as a Magertron build of postgres:17-alpine with gosu removed. gosu carried\
-        \ 25 HIGH/CRITICAL CVEs (Trivy); the image now scans clean.\"\n- kind: security\n\
-        \  description: \"PostgreSQL runs as non-root (uid 70) with pod fsGroup 70.\
-        \ No privilege drop at startup is needed, so the root-to-postgres helper is\
-        \ gone entirely.\"\n- kind: security\n  description: \"mcp-sync: golang.org/x/net\
-        \ upgraded to v0.60.0 (CVE-2026-78669, HTTP/2 SETTINGS denial of service).\
-        \ Image scans clean.\"\n- kind: changed\n  description: \"Init-container wait\
-        \ image bumped from busybox 1.36 to 1.37.\"\n- kind: added\n  description:\
-        \ \"Dashboard Tokens tab: LLM spend, calls, cost per call, cache hit rate\
-        \ and dollars saved by prompt caching, with a daily token/cost chart and top\
-        \ model x caller x server rows.\"\n- kind: fixed\n  description: \"In-console\
-        \ assistant calls routed through the LLM proxy were metered twice (once by\
-        \ the proxy, once by the assistant). The assistant now skips its own metering\
-        \ when the proxy has already recorded the call.\"\n"
-      artifacthub.io/containsSecurityUpdates: 'true'
       artifacthub.io/displayName: Magertron™ AI Orchestrator
       artifacthub.io/keywords: ai orchestrator, ai gateway, llm gateway, mcp, model
         context protocol, mcp gateway, ai governance, agent governance, ai cost governance,
@@ -670,7 +670,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.24
-    created: '2026-12-25T17:41:59.04768109-05:00'
+    created: '2026-12-25T21:08:52.205466726-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 354596ce871fb226944ef295f0431f302032a673049ff8661ba7e2b652d956ca
@@ -733,7 +733,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.21
-    created: '2026-12-25T17:41:59.0428584-05:00'
+    created: '2026-12-25T21:08:52.200339107-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: c3c8a024c57b36e1944071d95d02a6b2898701f3d8355fa9f73eb894a0300a4d
@@ -796,7 +796,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.19
-    created: '2026-12-25T17:41:59.037967642-05:00'
+    created: '2026-12-25T21:08:52.195904394-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d0d2a9b140fb18717f1a8c545c50fd1b1d629a9d4769bbad819c6b9b7e4853e6
@@ -859,7 +859,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.18
-    created: '2026-12-25T17:41:59.033442593-05:00'
+    created: '2026-12-25T21:08:52.190856175-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 081c11bc6d108c6b6ae8c0d45054123a36d8347b258dc36d78c313b9e07d8b3f
@@ -922,7 +922,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.16
-    created: '2026-12-25T17:41:59.028535604-05:00'
+    created: '2026-12-25T21:08:52.186354034-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 627bcfe955907d80b5b62fae15ac8a82ad527f31e984ffc71d75f440592c28e2
@@ -985,7 +985,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.15
-    created: '2026-12-25T17:41:59.024044669-05:00'
+    created: '2026-12-25T21:08:52.18077763-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7ff0c5f72f71cf5b7d6eef626b41ca6bd946d85d9b7d115dad7b023126d03497
@@ -1048,7 +1048,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.14
-    created: '2026-12-25T17:41:59.018818319-05:00'
+    created: '2026-12-25T21:08:52.176340101-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 811caa5146fc1fbd906aca77e965ac7307d0a3d57fb4eb8e0657f70f01263d15
@@ -1111,7 +1111,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.13
-    created: '2026-12-25T17:41:59.014259105-05:00'
+    created: '2026-12-25T21:08:52.17101488-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2ee448d6a3a13b65c7b2f0fb5de581b649da1f84f14b4058eca370c5491c6904
@@ -1174,7 +1174,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.12
-    created: '2026-12-25T17:41:59.009465119-05:00'
+    created: '2026-12-25T21:08:52.166930046-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2ab49a42c9a9eb2ea51ddba9f043815d5fcb0977e3283ab896d0a0f1534eb7b4
@@ -1237,7 +1237,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.11
-    created: '2026-12-25T17:41:59.005394365-05:00'
+    created: '2026-12-25T21:08:52.162774879-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5b7fff3c934d622743edf92ec2e57c2345933268f21e4a446f765c4b2295c820
@@ -1300,7 +1300,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.10
-    created: '2026-12-25T17:41:59.001314654-05:00'
+    created: '2026-12-25T21:08:52.157767657-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: bd122f734c46ce991a0a39523b300d1057ac8464dd4f94c4ad058671377dedf8
@@ -1363,7 +1363,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.09
-    created: '2026-12-25T17:41:58.996105666-05:00'
+    created: '2026-12-25T21:08:52.153232244-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: afdfac17e33b37b88bc510321953a7cc08a657014d8143eb5be6c18159477763
@@ -1426,7 +1426,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.08
-    created: '2026-12-25T17:41:58.991929884-05:00'
+    created: '2026-12-25T21:08:52.148226515-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 600d692f8007529687dc6b04f2aa94117822347f23c68dd5b1f59da4d6f90216
@@ -1489,7 +1489,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.07
-    created: '2026-12-25T17:41:58.986944698-05:00'
+    created: '2026-12-25T21:08:52.142752784-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7d646c210f52f70c32878e79e941681aec41551451f977e828356031961fc3d3
@@ -1552,7 +1552,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.06
-    created: '2026-12-25T17:41:58.98261142-05:00'
+    created: '2026-12-25T21:08:52.136662312-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9bfd29e4cd054d87fb061e319afde77d568e827259f0d73e741e6b2e5291690f
@@ -1615,7 +1615,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.03
-    created: '2026-12-25T17:41:58.977552595-05:00'
+    created: '2026-12-25T21:08:52.132314522-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: eecb4910697e3e16ec82a98d03b7a508ad100f2c65e2128a53712deee0cbfd2f
@@ -1678,7 +1678,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.02
-    created: '2026-12-25T17:41:58.973255655-05:00'
+    created: '2026-12-25T21:08:52.127700831-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3bb46768a8ba065654e17d5efafb8c65ab2d9c157cabb374dc184b400045edf9
@@ -1741,7 +1741,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.5.00
-    created: '2026-12-25T17:41:58.968658159-05:00'
+    created: '2026-12-25T21:08:52.122474046-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7841dc4c5f6fb729d8102cd9bb7a4b3887608c30eb30c64252d55e180026d5dc
@@ -1804,7 +1804,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.99
-    created: '2026-12-25T17:41:58.963456736-05:00'
+    created: '2026-12-25T21:08:52.118324159-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f4408142d6d576b905822265a65d108233c5fa2b8413ac89c889f144da92a893
@@ -1867,7 +1867,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.97
-    created: '2026-12-25T17:41:58.95860971-05:00'
+    created: '2026-12-25T21:08:52.113479854-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: c849dec8cd2d1a4371c8bb567c6d9e84f995affbdab593960752f5702e83a3f1
@@ -1930,7 +1930,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.96
-    created: '2026-12-25T17:41:58.953041687-05:00'
+    created: '2026-12-25T21:08:52.109051773-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2fa8f9c6de0ef39fabef618d48ede60df985da5c0262fd0c47a863b9b3cbf169
@@ -1993,7 +1993,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.95
-    created: '2026-12-25T17:41:58.948756499-05:00'
+    created: '2026-12-25T21:08:52.103592149-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 54321b9109da35da34739fdfd37493269cff89f86c5eabb54157eac60702c5a0
@@ -2056,7 +2056,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.94
-    created: '2026-12-25T17:41:58.944326328-05:00'
+    created: '2026-12-25T21:08:52.099031418-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ac2b5469ce687ede20daab121d32073bfaa96b3db642f6d16895b92bd1b60ed1
@@ -2119,7 +2119,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.92
-    created: '2026-12-25T17:41:58.93938772-05:00'
+    created: '2026-12-25T21:08:52.094410894-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1248629ae530ff533f38f133b47aea3bc59b26bae03b6861c576ed085b707b38
@@ -2182,7 +2182,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.91
-    created: '2026-12-25T17:41:58.935025347-05:00'
+    created: '2026-12-25T21:08:52.089657571-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b66b744855535742d5a4aee61f9eb5a2744877c948d643f88c5202d68851b365
@@ -2245,7 +2245,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.90
-    created: '2026-12-25T17:41:58.930287546-05:00'
+    created: '2026-12-25T21:08:52.085269575-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 19ac38ab0f58b21a11a05c0a979bc3e39c2fa801bf1d252bf1d2c7d89996ab30
@@ -2308,7 +2308,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.89
-    created: '2026-12-25T17:41:58.926104861-05:00'
+    created: '2026-12-25T21:08:52.080584069-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 618f7c03df2de1a77d8dbedd0a5cc4c1cb5197c5ff71bcdec6ab4a5e46b44a01
@@ -2371,7 +2371,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.88
-    created: '2026-12-25T17:41:58.921259609-05:00'
+    created: '2026-12-25T21:08:52.07648586-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f955ae187e18952495944232e6249c36e2373f2d4aa97dea7aca7835b54872d8
@@ -2434,7 +2434,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.87
-    created: '2026-12-25T17:41:58.917026409-05:00'
+    created: '2026-12-25T21:08:52.071632457-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 97403c87fdcc559aa92576e7c7f5bd10c0c36a2e1d07d3d9e3fdcebe4a170cbe
@@ -2497,7 +2497,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.86
-    created: '2026-12-25T17:41:58.911847849-05:00'
+    created: '2026-12-25T21:08:52.067413791-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3c6cac97dd8495473bb5ae56ebe4096320b2867ba954bee439cd5f7d3ffb1834
@@ -2560,7 +2560,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.85
-    created: '2026-12-25T17:41:58.907833611-05:00'
+    created: '2026-12-25T21:08:52.062666749-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f593242e8c38562a6ed246482e03f92f39636a1450449263fd0406a0e2163374
@@ -2623,7 +2623,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.84
-    created: '2026-12-25T17:41:58.903675382-05:00'
+    created: '2026-12-25T21:08:52.058016309-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 958fa1cd837e56155b5b12c4b0a0dcba4175fea62bd7e5e611ee7234f41f431a
@@ -2686,7 +2686,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.83
-    created: '2026-12-25T17:41:58.898794342-05:00'
+    created: '2026-12-25T21:08:52.052959434-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e2181573d313765ba817b1ee1c9fee2da3504abd29fa49307766a7c1d71e9321
@@ -2749,7 +2749,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.82
-    created: '2026-12-25T17:41:58.894049108-05:00'
+    created: '2026-12-25T21:08:52.048824956-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 203ef34e63685559d77d1e022b676a64631b2cd5e174045e00c810a51e1a6165
@@ -2812,7 +2812,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.81
-    created: '2026-12-25T17:41:58.88918493-05:00'
+    created: '2026-12-25T21:08:52.044106037-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3e70b3651519d52a29f51ed525b60106216956e1b37e85d1a5bbdfc72722f0d3
@@ -2875,7 +2875,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.80
-    created: '2026-12-25T17:41:58.884921834-05:00'
+    created: '2026-12-25T21:08:52.039961029-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9b31abb527b9aa1e59180258b62363099e7c2892b79be9e2d6c9b8253b73e393
@@ -2938,7 +2938,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.79
-    created: '2026-12-25T17:41:58.879732143-05:00'
+    created: '2026-12-25T21:08:52.035638457-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b984a068e171fce97ef6a8c5e153bd07da5a953f955616e71359701f34c6007d
@@ -3001,7 +3001,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.78
-    created: '2026-12-25T17:41:58.875481279-05:00'
+    created: '2026-12-25T21:08:52.030524534-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b035e28aea2a7e4ba8a4e336f23050c61394d66abd0d4d5c7e6631408bedee2f
@@ -3064,7 +3064,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.77
-    created: '2026-12-25T17:41:58.871204157-05:00'
+    created: '2026-12-25T21:08:52.025602072-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1fac96383255fd3627b648811d4e0beb4706fcd022fa25837dee4788b6a87d4e
@@ -3127,7 +3127,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.75
-    created: '2026-12-25T17:41:58.865760878-05:00'
+    created: '2026-12-25T21:08:52.020341472-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 4ec56edb9f6da5eba475be7522fd06b7f623374573982220cd58dae1c126d706
@@ -3190,7 +3190,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.74
-    created: '2026-12-25T17:41:58.861015073-05:00'
+    created: '2026-12-25T21:08:52.014885616-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 6cef25434556b136616441ed3c0c88e05ed2482c2fab310c039317db5acd5526
@@ -3253,7 +3253,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.72
-    created: '2026-12-25T17:41:58.855765339-05:00'
+    created: '2026-12-25T21:08:52.008889831-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: dfdead92b045208ae712a45fafa8b1a1ea95c62ad5d79cd812b9ed4e79d6d049
@@ -3316,7 +3316,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.70
-    created: '2026-12-25T17:41:58.851078104-05:00'
+    created: '2026-12-25T21:08:52.004872144-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3b77ce31f4a45e0944cab051c7f8f16e4e3ba36e741100ad84ea583d34711dcd
@@ -3379,7 +3379,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.68
-    created: '2026-12-25T17:41:58.84615767-05:00'
+    created: '2026-12-25T21:08:52.000311633-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e31907b2b0845f9879a44c08b302f18e11c52607a71bfd146334e17f32fa1146
@@ -3442,7 +3442,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.67
-    created: '2026-12-25T17:41:58.841686031-05:00'
+    created: '2026-12-25T21:08:51.99621146-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b32240440ad9ded29938b208faff59d6cf09f17af7ea2c2ea97f24d6f6c9bc9f
@@ -3505,7 +3505,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.66
-    created: '2026-12-25T17:41:58.837522111-05:00'
+    created: '2026-12-25T21:08:51.991381231-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 4e9698e507b7d8172de2ebba9ebfde5f724daec88feb27beef01f4bcf2e5fc04
@@ -3568,7 +3568,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.65
-    created: '2026-12-25T17:41:58.832415086-05:00'
+    created: '2026-12-25T21:08:51.986797958-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3c1a995d1f62e150fd24b7d654d18b45db1ea71bb4a106fe22e1987a1825945e
@@ -3631,7 +3631,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.64
-    created: '2026-12-25T17:41:58.827352925-05:00'
+    created: '2026-12-25T21:08:51.982409331-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 47bb40144dfaffa1c6d1c9a8e9b52cfc3869f4385d33c4e0be8f44f6c097e501
@@ -3694,7 +3694,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.63
-    created: '2026-12-25T17:41:58.823056606-05:00'
+    created: '2026-12-25T21:08:51.977028485-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a157047ca7366b2d8ee9ea54f3932ffeff91cd8373e3947fc7a3a389b6e403d6
@@ -3757,7 +3757,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.61
-    created: '2026-12-25T17:41:58.818354764-05:00'
+    created: '2026-12-25T21:08:51.972517959-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: bc1a6dc6277f5c4278fa58b4722b1704956aae5c4fc3f6f5e0b25b3eff493a9d
@@ -3820,7 +3820,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.60
-    created: '2026-12-25T17:41:58.813614599-05:00'
+    created: '2026-12-25T21:08:51.967554199-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ad1fe3bf5f775cf791393d59cd36552778834f6c2abdd8356117c5c67115935a
@@ -3883,7 +3883,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.59
-    created: '2026-12-25T17:41:58.80878697-05:00'
+    created: '2026-12-25T21:08:51.963148129-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e9a274edf9f0672a76513394364cca61e0b0831dedc3277f52514118971bbc62
@@ -3946,7 +3946,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.58
-    created: '2026-12-25T17:41:58.80371501-05:00'
+    created: '2026-12-25T21:08:51.957943145-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5aca5ce2fd759a6103991566d1e3ed968a9d9020077e1142e3a77952a32952ff
@@ -4009,7 +4009,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.57
-    created: '2026-12-25T17:41:58.798686683-05:00'
+    created: '2026-12-25T21:08:51.953798017-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 55992716d81d303de29e9ba1142a612f6094a268d675b9297dd747883a9257b1
@@ -4072,7 +4072,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.56
-    created: '2026-12-25T17:41:58.794535979-05:00'
+    created: '2026-12-25T21:08:51.949507445-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 93cee395285409affe0f86633da4ea596a4d37e12d5e4c4e16b4dd33c94b365b
@@ -4135,7 +4135,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.55
-    created: '2026-12-25T17:41:58.790370246-05:00'
+    created: '2026-12-25T21:08:51.944356162-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d94cfc8f5acb1a7de2dd341da3115d7092a0c421b5a85f3780fbad444042aa96
@@ -4198,7 +4198,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.54
-    created: '2026-12-25T17:41:58.78536398-05:00'
+    created: '2026-12-25T21:08:51.939675765-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 254a7a2c5ac805867ccc82d583aafceb4fd123e9f21e7db81b8d696fea4594cf
@@ -4261,7 +4261,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.53
-    created: '2026-12-25T17:41:58.780913952-05:00'
+    created: '2026-12-25T21:08:51.934706214-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: cd5ad4061228705cef6d2203aea06603b6e2099480f883d81c743e9f6964be46
@@ -4324,7 +4324,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.51
-    created: '2026-12-25T17:41:58.775473649-05:00'
+    created: '2026-12-25T21:08:51.93027657-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7c313c76b38eb01436bf49540a6e900ba04fa6912d545ba2031fa4df19b638d1
@@ -4387,7 +4387,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.49
-    created: '2026-12-25T17:41:58.771353882-05:00'
+    created: '2026-12-25T21:08:51.925446472-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 228ab06e8d9b65dd3061c45e4071e97df2e6b4a2d4dedf7cebddbb4ebe02edeb
@@ -4450,7 +4450,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.48
-    created: '2026-12-25T17:41:58.76668928-05:00'
+    created: '2026-12-25T21:08:51.920911941-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 31e312276694c5b6120b97dc3580d14f382559d49f8c934d16ef33b6effaa641
@@ -4513,7 +4513,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.47
-    created: '2026-12-25T17:41:58.76258346-05:00'
+    created: '2026-12-25T21:08:51.915898417-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 28746f4493b3cf56faff619755fa5ce5d0140b18d1defc0e501ff178676a9545
@@ -4576,7 +4576,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.46
-    created: '2026-12-25T17:41:58.75790959-05:00'
+    created: '2026-12-25T21:08:51.91177535-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e042eee03ffe461a9fbe5a7952398d3db2a0fbe4ba79b15f56f1f2ae52ce7747
@@ -4639,7 +4639,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.45
-    created: '2026-12-25T17:41:58.753295202-05:00'
+    created: '2026-12-25T21:08:51.907066911-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2a37ac6ee3a9fe93707cdf3382e3211568625dbad5dab75bd38921080f7e6284
@@ -4702,7 +4702,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.44
-    created: '2026-12-25T17:41:58.749210231-05:00'
+    created: '2026-12-25T21:08:51.902263263-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5bbb1659ac20d8d673c9ccd048f3abb6433503765784ca17c620b387bcb8bbcc
@@ -4765,7 +4765,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.41
-    created: '2026-12-25T17:41:58.743964535-05:00'
+    created: '2026-12-25T21:08:51.897954937-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 18076251658c3d1d00258ab1df2ee3d863d300d929765fe279e909bf6f3c866c
@@ -4828,7 +4828,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.38
-    created: '2026-12-25T17:41:58.739840851-05:00'
+    created: '2026-12-25T21:08:51.892985256-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b9db98e382531cf3b90c550af0487750444deec5fb9f8b023cb1a52d47aad8e3
@@ -4891,7 +4891,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.37
-    created: '2026-12-25T17:41:58.735114352-05:00'
+    created: '2026-12-25T21:08:51.888717066-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d25be23613da6b05f311fad6775234e7145241fa74f4f6b794ff0707e03a9ca6
@@ -4954,7 +4954,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.35
-    created: '2026-12-25T17:41:58.731005346-05:00'
+    created: '2026-12-25T21:08:51.883901055-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: fbf8e0653186897b93822dcacf19dc7e9275e1cf7b9627205e9e2f120c7bc645
@@ -5017,7 +5017,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.34
-    created: '2026-12-25T17:41:58.726273186-05:00'
+    created: '2026-12-25T21:08:51.879876203-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: bceac0592e63b97b51ad9ddbb451432bc1f4aad5a9fa1addbe560e618f00adde
@@ -5080,7 +5080,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.32
-    created: '2026-12-25T17:41:58.722179839-05:00'
+    created: '2026-12-25T21:08:51.875162744-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 90f6ecf87021819233a153d343f636f473331e783fae21109081bb9dbdee9ce0
@@ -5143,7 +5143,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.31
-    created: '2026-12-25T17:41:58.718072396-05:00'
+    created: '2026-12-25T21:08:51.871195151-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 23d3549161db5571f2ad8c9a415763f073d6eef9d145e25f8f5505b7bcc0880e
@@ -5206,7 +5206,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.27
-    created: '2026-12-25T17:41:58.713087821-05:00'
+    created: '2026-12-25T21:08:51.867008555-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 52e8ed4288a8b09fe0df1aa0cf1b35fa70e5590f9080b36a8e6f66ab6a33c5a5
@@ -5269,7 +5269,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.26
-    created: '2026-12-25T17:41:58.708980448-05:00'
+    created: '2026-12-25T21:08:51.862219754-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 937054fb12d16a0ec5388dd19c2047c48a164faab80828dba3c0739c41a4bd13
@@ -5332,7 +5332,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.25
-    created: '2026-12-25T17:41:58.704566638-05:00'
+    created: '2026-12-25T21:08:51.857947687-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: c352e52cbf289e7926fdcdc52bcc2b15016df80b16b2649268db4f895a5b3cd7
@@ -5395,7 +5395,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.23
-    created: '2026-12-25T17:41:58.700454376-05:00'
+    created: '2026-12-25T21:08:51.853143968-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d6ce624b7e9a32721c21a181aa7aea3face33d5ca74877d134ef14410a0028b3
@@ -5458,7 +5458,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.22
-    created: '2026-12-25T17:41:58.695384811-05:00'
+    created: '2026-12-25T21:08:51.848923448-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5f6388492104e57978c902098aa7b48358f76603154e1185cb25b697daa6699e
@@ -5521,7 +5521,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.21
-    created: '2026-12-25T17:41:58.69110906-05:00'
+    created: '2026-12-25T21:08:51.843850813-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: c732e23b5e23fe78d83b111904f4bbddd3904cf92d4ba3015b0df2cc501cd193
@@ -5584,7 +5584,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.19
-    created: '2026-12-25T17:41:58.68636575-05:00'
+    created: '2026-12-25T21:08:51.839913016-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 297faeca439faaf736670b55df601690f50d2ae750e439b908fc3e3bcc6c23c5
@@ -5647,7 +5647,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.18
-    created: '2026-12-25T17:41:58.681513394-05:00'
+    created: '2026-12-25T21:08:51.835901029-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 26aa68e3099b82bee377aadd90df0b9acdc38b6044854e98a507198c8f6ef3b8
@@ -5710,7 +5710,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.17
-    created: '2026-12-25T17:41:58.677621747-05:00'
+    created: '2026-12-25T21:08:51.83106036-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 6ae7270436fb16f39d506ea8e6826cd7983516d07c7b05e4704d958ef67436b4
@@ -5773,7 +5773,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.16
-    created: '2026-12-25T17:41:58.67297605-05:00'
+    created: '2026-12-25T21:08:51.826902438-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9476152877d3326b18c9fa8118d2d630bb44d88551ca8ffb2e35518e233cb54c
@@ -5836,7 +5836,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.15
-    created: '2026-12-25T17:41:58.668750705-05:00'
+    created: '2026-12-25T21:08:51.822002248-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0a40f8ae7b6b3ebe35b368e127a5c99fdf8fd499b0494fd9ce8111aaf919cdcf
@@ -5899,7 +5899,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.12
-    created: '2026-12-25T17:41:58.663501492-05:00'
+    created: '2026-12-25T21:08:51.817700665-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9c44fcc2578fd2b9f7e7c37db6e67105ed3d86d61e0672d6ac3d7b658eab0ee2
@@ -5962,7 +5962,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.10
-    created: '2026-12-25T17:41:58.659587443-05:00'
+    created: '2026-12-25T21:08:51.812452389-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b38cd1be4ae50e146d9210c7a9942d8b653a4a30cac98aeedf049f0dbbc7a238
@@ -6025,7 +6025,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.01
-    created: '2026-12-25T17:41:58.654995497-05:00'
+    created: '2026-12-25T21:08:51.808377664-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: dbccd19fa38cee0ce3aac90e51865c78bd0b8d15be7af8cea994709df700c54c
@@ -6088,7 +6088,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.4.00
-    created: '2026-12-25T17:41:58.65112477-05:00'
+    created: '2026-12-25T21:08:51.803556883-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ef991107dd222b9097896b36e609b84ef2184a6c0a4435d0d8eb7f3dc4760ab4
@@ -6151,7 +6151,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.98
-    created: '2026-12-25T17:41:58.64580816-05:00'
+    created: '2026-12-25T21:08:51.799560505-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 75212f8e6fa7023033a5dce39bef4ce75c9cfe2af4b8035e5a4b0466bc796c49
@@ -6214,7 +6214,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.96
-    created: '2026-12-25T17:41:58.641847643-05:00'
+    created: '2026-12-25T21:08:51.794694098-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 836904d9c9cbd5bf0cf4eb0c79140cff63c5994da2af633091089bea40b5a8a0
@@ -6277,7 +6277,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.94
-    created: '2026-12-25T17:41:58.637311041-05:00'
+    created: '2026-12-25T21:08:51.79029909-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: fa8682cf27891575668a829b9b7e194758b923fdb3e074696357c34ef14b0b88
@@ -6340,7 +6340,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.82
-    created: '2026-12-25T17:41:58.632952936-05:00'
+    created: '2026-12-25T21:08:51.785747686-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 47daabbaf4a75fc6d2cd2681664125038e31886907cdd8f734a83821e5ef4b45
@@ -6403,7 +6403,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.72
-    created: '2026-12-25T17:41:58.628867985-05:00'
+    created: '2026-12-25T21:08:51.781869612-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0117cadb8a61bad005e1db486fcfd04f292edf7151236d1d585fadbec5da3d4d
@@ -6466,7 +6466,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.71
-    created: '2026-12-25T17:41:58.624254229-05:00'
+    created: '2026-12-25T21:08:51.777933537-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d1f9e25f2ab7831ce5338bc60a2a5f5cf7d79dcd96cbb73e3c8b6f627cc301fc
@@ -6529,7 +6529,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.69
-    created: '2026-12-25T17:41:58.620383581-05:00'
+    created: '2026-12-25T21:08:51.773245136-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1c277a7389ff7ee95ed34836e7f05beef8eb710e1194bdcfd3cca3ec41fdb03b
@@ -6592,7 +6592,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.68
-    created: '2026-12-25T17:41:58.615653796-05:00'
+    created: '2026-12-25T21:08:51.769240532-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: c0147899cfb78bf7b27d491b4a328692f35ef8f234ebe0f1e60995ff0fdad81d
@@ -6655,7 +6655,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.67
-    created: '2026-12-25T17:41:58.611636983-05:00'
+    created: '2026-12-25T21:08:51.764231076-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0fd0c2cabb908ab40121b99a85e01812fd9640160e73e19185d87d956eb68f8d
@@ -6718,7 +6718,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.66
-    created: '2026-12-25T17:41:58.606973173-05:00'
+    created: '2026-12-25T21:08:51.760091349-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 060b09594d7398a2bf8ed13936c4562836e5ff0cd8429002e16abd9f527db0ec
@@ -6781,7 +6781,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.62
-    created: '2026-12-25T17:41:58.602979764-05:00'
+    created: '2026-12-25T21:08:51.755061965-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: be32af033e384b5b0426a5f55381bba4dc00dcdf73595bd9478d2bc9e0a09b2d
@@ -6844,7 +6844,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.58
-    created: '2026-12-25T17:41:58.597536966-05:00'
+    created: '2026-12-25T21:08:51.750152637-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0c7f58dbe7d85aa8ebd3a34b7afdc0bfb631d09012643c61c9906457804dc40f
@@ -6907,7 +6907,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.57
-    created: '2026-12-25T17:41:58.5930721-05:00'
+    created: '2026-12-25T21:08:51.74518487-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 8fc589b2194889bc07d4ce7c4c2497dcb6a7e3ae6210d049dbd421c5b3bca91c
@@ -6970,7 +6970,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.56
-    created: '2026-12-25T17:41:58.5884883-05:00'
+    created: '2026-12-25T21:08:51.741296014-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b27500bd73105fff63e5702910f3a18429f0a610989c41c7e306492ecf6dfcd5
@@ -7033,7 +7033,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.55
-    created: '2026-12-25T17:41:58.584057197-05:00'
+    created: '2026-12-25T21:08:51.736811016-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 00a9f6f41ef2509d037afc3a92bd2258a5b8012004e3083ae5f73c7bb41042cf
@@ -7096,7 +7096,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.53
-    created: '2026-12-25T17:41:58.579966145-05:00'
+    created: '2026-12-25T21:08:51.732894899-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 57a6bfdfcefc914bf79d939c9628e1fcff90e22507f50b1c8e4d6f9c6411ef9c
@@ -7159,7 +7159,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.52
-    created: '2026-12-25T17:41:58.57523115-05:00'
+    created: '2026-12-25T21:08:51.728486185-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9a5a5ab7285e401167b1d409fb603f64f7c54f4f41fa99a2547548fa47fb70fb
@@ -7222,7 +7222,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.49
-    created: '2026-12-25T17:41:58.571174462-05:00'
+    created: '2026-12-25T21:08:51.724071559-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2a432bc6c973173b4392f8a54ce3e836caafe940b30d2d0b0e0ac9a00c8a0d93
@@ -7285,7 +7285,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.47
-    created: '2026-12-25T17:41:58.566263566-05:00'
+    created: '2026-12-25T21:08:51.719561033-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: bd5f3eb064d731d54c5b4e6b59ec7275adaa9f385f4889107b8903b12e768535
@@ -7348,7 +7348,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.46
-    created: '2026-12-25T17:41:58.562156624-05:00'
+    created: '2026-12-25T21:08:51.715347857-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 392306a508982a037ee9886d2fde320e0c77d0ff97bd65de81d65a123fe1ab24
@@ -7411,7 +7411,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.45
-    created: '2026-12-25T17:41:58.557501499-05:00'
+    created: '2026-12-25T21:08:51.711247974-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ce5a6e81a452e479478e7dec4017cdaf36c43ef96fc426caa5f7abbcdc8310d1
@@ -7474,7 +7474,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.44
-    created: '2026-12-25T17:41:58.552980046-05:00'
+    created: '2026-12-25T21:08:51.706401475-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ff5cfa9080a3393ede392c15c423227c3b50b58b71d15836327decbcc5cfe44a
@@ -7537,7 +7537,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.41
-    created: '2026-12-25T17:41:58.548793704-05:00'
+    created: '2026-12-25T21:08:51.702030622-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9cd30ce2ce503e388b2cf7779308731263663e1a27abef06424492eebb37cc98
@@ -7600,7 +7600,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.40
-    created: '2026-12-25T17:41:58.543965544-05:00'
+    created: '2026-12-25T21:08:51.697142644-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: b95c7ba4fd3e43d6d2d4ee4418ec8a36aaf45adae89cc2c65aa73acbf28ad72c
@@ -7663,7 +7663,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.38
-    created: '2026-12-25T17:41:58.539830609-05:00'
+    created: '2026-12-25T21:08:51.692961348-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e88e4cbc785929da0fcb4c7bb091a49f416e08493d8008ab1c7ecbe737f60399
@@ -7726,7 +7726,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.37
-    created: '2026-12-25T17:41:58.535120732-05:00'
+    created: '2026-12-25T21:08:51.68829576-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 2e4eb98db30f6367acb67346e6218c619b7b56980bd2558cd24ee7eb70030678
@@ -7789,7 +7789,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.36
-    created: '2026-12-25T17:41:58.530949388-05:00'
+    created: '2026-12-25T21:08:51.684139511-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 85abfb8d154f75745cc8e96e850f6c07bd8b8562645e1db2ca9007c6964d0a5b
@@ -7852,7 +7852,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.29
-    created: '2026-12-25T17:41:58.526189045-05:00'
+    created: '2026-12-25T21:08:51.679553061-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3e3674e6b641e92e5cb95dc5e3d89fdcb8d51186b3f645945a4083f9abb1597f
@@ -7915,7 +7915,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.28
-    created: '2026-12-25T17:41:58.52189999-05:00'
+    created: '2026-12-25T21:08:51.674964608-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a350ea500d1cf4832faa8d7de0f01931ce77c8a31e9a8a0ad4ab178bb1b9af62
@@ -7978,7 +7978,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.26
-    created: '2026-12-25T17:41:58.517388867-05:00'
+    created: '2026-12-25T21:08:51.67019843-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: db6b822c053c298203846b41dbdaa2713c271da7a0459ea2638c96b056193a50
@@ -8041,7 +8041,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.18
-    created: '2026-12-25T17:41:58.512763819-05:00'
+    created: '2026-12-25T21:08:51.666120559-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: fc0a465363289f5354576daf6eefadc850b6418481c21972b863f978b3a0906e
@@ -8104,7 +8104,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.17
-    created: '2026-12-25T17:41:58.508421583-05:00'
+    created: '2026-12-25T21:08:51.661546333-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0f2ec28f05dcb8edc80d2b92a134e99587b33790bbcf09682ab18fe98a297d34
@@ -8167,7 +8167,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.14
-    created: '2026-12-25T17:41:58.50295461-05:00'
+    created: '2026-12-25T21:08:51.657314171-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ea68cd5b1c7d5e53706b65431e2120c7050ec79f4c88ecce0278aabb24c2d23c
@@ -8230,7 +8230,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.13
-    created: '2026-12-25T17:41:58.498851395-05:00'
+    created: '2026-12-25T21:08:51.652760573-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5878f91a8a1f2b77a6cac5215211972c67002782822d70cb13565227dd662388
@@ -8293,7 +8293,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.11
-    created: '2026-12-25T17:41:58.493624404-05:00'
+    created: '2026-12-25T21:08:51.64761468-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 8a23b03b8cbd416162b6513887a32d483dd5c415200d744ecfdf49a5737a5d22
@@ -8356,7 +8356,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.10
-    created: '2026-12-25T17:41:58.489684957-05:00'
+    created: '2026-12-25T21:08:51.643775038-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: cb9fa2b214076ba136d1c61baf31848d68d6c087e2bf79ab710bcd2b8c72dc0f
@@ -8419,7 +8419,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.08
-    created: '2026-12-25T17:41:58.485716014-05:00'
+    created: '2026-12-25T21:08:51.63882307-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e7c2f091c55cb09b0ee5d1831037f125c7151c58724b8e58409437291213da91
@@ -8482,7 +8482,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.07
-    created: '2026-12-25T17:41:58.481094493-05:00'
+    created: '2026-12-25T21:08:51.634790524-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7aefc662d4de46fb8e34847873794703ce0e0427337c370feb8faefccb074c7b
@@ -8545,7 +8545,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.06
-    created: '2026-12-25T17:41:58.477166117-05:00'
+    created: '2026-12-25T21:08:51.630140815-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 57246401d5d144f3e282ae7e6a79ec67333155496ad22ad294037a35ecaf610f
@@ -8608,7 +8608,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.04
-    created: '2026-12-25T17:41:58.472693426-05:00'
+    created: '2026-12-25T21:08:51.625910607-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0c76c90e60e2b2c40202a8c7be8da7324dfb1187ec42b81a93d8314117b390c7
@@ -8671,7 +8671,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.3.03
-    created: '2026-12-25T17:41:58.468342334-05:00'
+    created: '2026-12-25T21:08:51.621004255-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5af37994661fd77e7d3af26f4697ebed005bd65c9f6ae0d751af6975ca3edfc7
@@ -8734,7 +8734,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.99
-    created: '2026-12-25T17:41:58.46342214-05:00'
+    created: '2026-12-25T21:08:51.617192936-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 71808a84c66804128d9cd654cad712687647ce13607cbd3090e300007762d835
@@ -8797,7 +8797,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.97
-    created: '2026-12-25T17:41:58.459658374-05:00'
+    created: '2026-12-25T21:08:51.613268664-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5367e34a981a2e8b0f4d1922ae0419f1a79f2c178e6b1b59ca952151643704af
@@ -8860,7 +8860,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.96
-    created: '2026-12-25T17:41:58.455207574-05:00'
+    created: '2026-12-25T21:08:51.608044052-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ad2a62671fb205a6dbd9147956c993616fc6e7b5436f369cfdf50ce649276230
@@ -8923,7 +8923,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.95
-    created: '2026-12-25T17:41:58.451175563-05:00'
+    created: '2026-12-25T21:08:51.603872134-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: cbf10afa9701f9986d33be18aaa97a09ed4a1012c05fb4e6b63333081f99bb5a
@@ -8986,7 +8986,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.93
-    created: '2026-12-25T17:41:58.447060024-05:00'
+    created: '2026-12-25T21:08:51.59926181-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 138ad3317fac078ae370a7d87425a370af4da77717c57c4e6fd94adfdea18ee7
@@ -9049,7 +9049,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.92
-    created: '2026-12-25T17:41:58.442408326-05:00'
+    created: '2026-12-25T21:08:51.595092296-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3293bdc94af4eeb9b051d395d5f7a08aa5d8304be7437641cec1bd404f855eef
@@ -9112,7 +9112,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.91
-    created: '2026-12-25T17:41:58.43832584-05:00'
+    created: '2026-12-25T21:08:51.590331678-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 33a151593638c56fffc579ba8f2a7df8b74aa5386befac1f708088a4ec6a9b70
@@ -9175,7 +9175,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.90
-    created: '2026-12-25T17:41:58.433528989-05:00'
+    created: '2026-12-25T21:08:51.586340049-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1f10b6154ea1f4afe2645f3c404cada326ff869eaaaa4e1ef80426e330b92daa
@@ -9238,7 +9238,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.89
-    created: '2026-12-25T17:41:58.42983295-05:00'
+    created: '2026-12-25T21:08:51.581622693-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: fd16f83f689ecff605320b6d383cf0c429e163f5cda781527a858fd73e488287
@@ -9301,7 +9301,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.88
-    created: '2026-12-25T17:41:58.425664331-05:00'
+    created: '2026-12-25T21:08:51.577423524-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 427f5f3d1492e37c1966a75d3427ee1d6a5bad5480cc2f3a07ed75643615dd16
@@ -9364,7 +9364,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.82
-    created: '2026-12-25T17:41:58.421808361-05:00'
+    created: '2026-12-25T21:08:51.572522291-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 93b6ad2d9b9635a5bfb57cb705a332d89da3e8ed198ed3529910f1118256e529
@@ -9427,7 +9427,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.80
-    created: '2026-12-25T17:41:58.417140292-05:00'
+    created: '2026-12-25T21:08:51.568624309-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7bcaf26814e6677a515156dc09bbbac0091976a76a26476e3bdfd9905b78f7c0
@@ -9490,7 +9490,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.78
-    created: '2026-12-25T17:41:58.413046385-05:00'
+    created: '2026-12-25T21:08:51.564481475-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: df69492c8037e1b68a00e38533b859d08854df9334a139cfc8b1d126d6d90d80
@@ -9553,7 +9553,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.75
-    created: '2026-12-25T17:41:58.408352157-05:00'
+    created: '2026-12-25T21:08:51.560108808-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 110a9156f18df345fdbb28f77407e3d3c358c479d7f951d1799cb22926e61ebb
@@ -9616,7 +9616,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.72
-    created: '2026-12-25T17:41:58.404687156-05:00'
+    created: '2026-12-25T21:08:51.556150613-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: cae1b6427494dcee58e2dbedda908639a9e5cb4d07c18f590f66d9e109e733f0
@@ -9679,7 +9679,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.70
-    created: '2026-12-25T17:41:58.400926496-05:00'
+    created: '2026-12-25T21:08:51.551888835-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7bfbb115b0498621a861ab11d75b7c3713b32a2b4011b5e4d9f9117c7872bd78
@@ -9742,7 +9742,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.69
-    created: '2026-12-25T17:41:58.396512535-05:00'
+    created: '2026-12-25T21:08:51.548055133-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 315996643dd7f2f898038f6b7c67d0887c3bfcbee4adbac6f8fa18635fe201c6
@@ -9805,7 +9805,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.63
-    created: '2026-12-25T17:41:58.392630196-05:00'
+    created: '2026-12-25T21:08:51.543335112-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3ac4b39903ef769ecc30af320578ba5acc77fc704f81355d7389742b30890baa
@@ -9868,7 +9868,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.60
-    created: '2026-12-25T17:41:58.38801161-05:00'
+    created: '2026-12-25T21:08:51.539072934-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1868bc598fe6260880f7066f40b3e3ca1ae366b71a4c92c92b850a4c7b67d209
@@ -9931,7 +9931,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.57
-    created: '2026-12-25T17:41:58.384050392-05:00'
+    created: '2026-12-25T21:08:51.534433535-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3553cb5c096b72cb952337acce4d56639e5fa1e4c2ee02cc364c9183c0df73eb
@@ -9994,7 +9994,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.55
-    created: '2026-12-25T17:41:58.379443178-05:00'
+    created: '2026-12-25T21:08:51.530451815-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f745a75a4615a14fbad4a07f9740cf7efc983463c8fd2093304dd650caa56639
@@ -10057,7 +10057,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.52
-    created: '2026-12-25T17:41:58.375864199-05:00'
+    created: '2026-12-25T21:08:51.526201869-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 114ff34fb5ec4f4f7c13ce1ecad48efb12b4ecbbaf21daa18e786e0aaea79d98
@@ -10120,7 +10120,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.50
-    created: '2026-12-25T17:41:58.371776523-05:00'
+    created: '2026-12-25T21:08:51.521086614-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ccdf9d5de0d1d50f116fcd6a226ed2cf4654b6870ac28cb058315cee5ea0f437
@@ -10183,7 +10183,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.48
-    created: '2026-12-25T17:41:58.368155786-05:00'
+    created: '2026-12-25T21:08:51.517068515-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5d666d708c87a32d242d6ec773b21ff8f332b32080b0a789982c623db321af6a
@@ -10246,7 +10246,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.47
-    created: '2026-12-25T17:41:58.363995774-05:00'
+    created: '2026-12-25T21:08:51.512243276-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7f36ad057979e84c283088cc5ec249090ffb50992504bc0f71a0d8d2e346fdf0
@@ -10309,7 +10309,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.46
-    created: '2026-12-25T17:41:58.359967129-05:00'
+    created: '2026-12-25T21:08:51.508335435-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0d2a3cfbc93b535673fb1ff4d72fdbb75903e0a7b16efdeb59d1a6b6ae3ba706
@@ -10372,7 +10372,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.44
-    created: '2026-12-25T17:41:58.355855277-05:00'
+    created: '2026-12-25T21:08:51.503567053-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 167bfd5c9374a85268a022ecdde3f1ebb336c6782d7b4caf3f67c88127d27d96
@@ -10435,7 +10435,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.43
-    created: '2026-12-25T17:41:58.352261271-05:00'
+    created: '2026-12-25T21:08:51.499624106-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: daa16321e60910b5f53aa537b768c53c0a420a104114665756a7358bb2b08ecf
@@ -10498,7 +10498,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.42
-    created: '2026-12-25T17:41:58.348113982-05:00'
+    created: '2026-12-25T21:08:51.494369608-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f4803cb0aa15ebb6bcc2a8830c74101215c7e3cb93c00a92e9ea35d0e1dd5f99
@@ -10561,7 +10561,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.40
-    created: '2026-12-25T17:41:58.343772689-05:00'
+    created: '2026-12-25T21:08:51.49040521-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: de4c3db9346207746c33eac52839fe3c3231231e9bd303c404fecdd56791b95e
@@ -10624,7 +10624,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.38
-    created: '2026-12-25T17:41:58.33874881-05:00'
+    created: '2026-12-25T21:08:51.486389045-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a82ae706684c4d4555da6c72ab2a779aa06ff4beca4a83eb1a270bd25018831b
@@ -10687,7 +10687,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.36
-    created: '2026-12-25T17:41:58.335103607-05:00'
+    created: '2026-12-25T21:08:51.481775455-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ff579c084353bee266ed24dc217d127772f0d1eb37c9b529e59d206670914509
@@ -10750,7 +10750,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.34
-    created: '2026-12-25T17:41:58.330592764-05:00'
+    created: '2026-12-25T21:08:51.477735144-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 871d062a182c957c4939e5e51b029e2aecd2500f44ee9ca6557dd33c535384c0
@@ -10813,7 +10813,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.33
-    created: '2026-12-25T17:41:58.326611498-05:00'
+    created: '2026-12-25T21:08:51.473249635-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d3bc3a93d5c260ded5484f5323aa164e61ce1a0223e8573f5ca2f85d2ae61242
@@ -10876,7 +10876,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.31
-    created: '2026-12-25T17:41:58.321828994-05:00'
+    created: '2026-12-25T21:08:51.469611181-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 9b13237c197fe84bc3cd9f46c3b9d3a05e1bb13c9a1b0a0c6c5059ea6938dff1
@@ -10939,7 +10939,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.28
-    created: '2026-12-25T17:41:58.318137724-05:00'
+    created: '2026-12-25T21:08:51.465591099-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 31a6139d58daa579f8382a8e979038dc0cbb9ae063d378dcdadf84f08ada4990
@@ -11002,7 +11002,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.27
-    created: '2026-12-25T17:41:58.313495203-05:00'
+    created: '2026-12-25T21:08:51.461945171-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 33d1513d46eb0e214a69cd5d7c9fab35740a8b6924118152d0c26747d226a23d
@@ -11065,7 +11065,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.26
-    created: '2026-12-25T17:41:58.309664191-05:00'
+    created: '2026-12-25T21:08:51.457877779-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1e70a6bb8888d429c62ab52ae637950bfbc71d3221575a709071476bf48a88f4
@@ -11128,7 +11128,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.25
-    created: '2026-12-25T17:41:58.305130485-05:00'
+    created: '2026-12-25T21:08:51.454194051-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a6a36fe84eeb828125733645cfea8e42b57a3aa5ab0cd2c2fb802faef7961769
@@ -11191,7 +11191,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.22
-    created: '2026-12-25T17:41:58.301258405-05:00'
+    created: '2026-12-25T21:08:51.450167586-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 168562493ab8728c0411fbf300796ada830b8011d8daedc4a387e8972df03b8b
@@ -11254,7 +11254,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.21
-    created: '2026-12-25T17:41:58.297244016-05:00'
+    created: '2026-12-25T21:08:51.446441557-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5e771ede7a1af9116511a69feaccf25b9587017d1bd20b50b73dec6481de5e2d
@@ -11317,7 +11317,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.20
-    created: '2026-12-25T17:41:58.292166026-05:00'
+    created: '2026-12-25T21:08:51.442134635-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f154ba2a0d786a19a3007a6371fd8b531fd87c2ac41284faf727bc84acedccee
@@ -11380,7 +11380,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.19
-    created: '2026-12-25T17:41:58.288098107-05:00'
+    created: '2026-12-25T21:08:51.437988324-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 432222ac27bfc8946ca0ceb168dd1fdf722d7c4688e44dc263cab4963fbf38fd
@@ -11443,7 +11443,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.17
-    created: '2026-12-25T17:41:58.282992224-05:00'
+    created: '2026-12-25T21:08:51.433207449-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 7584dc90b693cab8ddeefd5e3d7629c7087080cdf2db3ad109f16419747e8116
@@ -11506,7 +11506,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.16
-    created: '2026-12-25T17:41:58.279254737-05:00'
+    created: '2026-12-25T21:08:51.429272457-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5cc0a809de1716f5ac6b18432851d4901bf3e0b443b128e2c42baaeb8f88d525
@@ -11569,7 +11569,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.12
-    created: '2026-12-25T17:41:58.275341459-05:00'
+    created: '2026-12-25T21:08:51.424677742-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 78ebddc32af86ca82892e4faf718fcf87aa712b76c2fa83edf032a43aa95c78d
@@ -11632,7 +11632,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.04
-    created: '2026-12-25T17:41:58.271376374-05:00'
+    created: '2026-12-25T21:08:51.42036626-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 0b85cb28a55ff37a2e049733e1cf3ec61334098ede0346facfb39fba55d57ce4
@@ -11695,7 +11695,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.2.00
-    created: '2026-12-25T17:41:58.267011616-05:00'
+    created: '2026-12-25T21:08:51.416312264-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 8a3ffb5b6ad6602387061cdd7e69d7311cc2bfbcc8d72d8f0b36b4c32fc5eff2
@@ -11758,7 +11758,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.96
-    created: '2026-12-25T17:41:58.263058012-05:00'
+    created: '2026-12-25T21:08:51.411800355-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 85a6af419eb68aa19e41d54e760b65d1070bb8f8432938bc1c7a60f6997e2c01
@@ -11821,7 +11821,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.92
-    created: '2026-12-25T17:41:58.258839159-05:00'
+    created: '2026-12-25T21:08:51.408114051-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 395f84f093c551ffa34ab08149797752a5f0d56ef4af5f85145cbf9ac8579b89
@@ -11884,7 +11884,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.88
-    created: '2026-12-25T17:41:58.254138619-05:00'
+    created: '2026-12-25T21:08:51.402731292-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1bf9a7956482dc64efbed76fd3296bd3d2bbf574d12250c8c646560a16a192dd
@@ -11947,7 +11947,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.83
-    created: '2026-12-25T17:41:58.250671121-05:00'
+    created: '2026-12-25T21:08:51.398701371-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 5c29487aa4ce07b7e8c2284561507e31b3dda6ee60f22d6b01e2727e3e168848
@@ -12010,7 +12010,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.81
-    created: '2026-12-25T17:41:58.246667052-05:00'
+    created: '2026-12-25T21:08:51.393911078-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a2ec6a68866e4d0f2775a00886b0986498af143a6bab36a42d968ae667b7d4d6
@@ -12073,7 +12073,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.79
-    created: '2026-12-25T17:41:58.243010708-05:00'
+    created: '2026-12-25T21:08:51.39029155-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 08004d994a1829bb9e094922e027c0b00735930f60ad45a2dcdafc3af50f0e75
@@ -12136,7 +12136,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.75
-    created: '2026-12-25T17:41:58.238440814-05:00'
+    created: '2026-12-25T21:08:51.386685307-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: d362019614a4affd4d2c2fe586f656d8ca4c66c536c39e51d817b2758531e9cf
@@ -12199,7 +12199,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.73
-    created: '2026-12-25T17:41:58.234519962-05:00'
+    created: '2026-12-25T21:08:51.382585113-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 36617eff189198cf1147fe14f73c00809202c471fcf499c0a46dbe0663104770
@@ -12262,7 +12262,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.71
-    created: '2026-12-25T17:41:58.229631588-05:00'
+    created: '2026-12-25T21:08:51.379173787-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: e9dce6a95c5038e9b213d62487e04f2ff424d987ec8d60696026d08d655f75ac
@@ -12325,7 +12325,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.70
-    created: '2026-12-25T17:41:58.225926362-05:00'
+    created: '2026-12-25T21:08:51.375303738-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 815147d0bdcdf9f3efb50017c1b953f056500045ef631741acc2f453f0d877c2
@@ -12388,7 +12388,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.69
-    created: '2026-12-25T17:41:58.221310712-05:00'
+    created: '2026-12-25T21:08:51.371768849-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3dbe9518d416eb122a036c7acb57e4adb40093a574a8c40ece0c8ffec1ea8e44
@@ -12451,7 +12451,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.68
-    created: '2026-12-25T17:41:58.217502602-05:00'
+    created: '2026-12-25T21:08:51.367727296-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 1e8c6c6963dd29342d9ac0f36d002653882a51b0c590e300e50253a45eac337f
@@ -12514,7 +12514,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.67
-    created: '2026-12-25T17:41:58.213110273-05:00'
+    created: '2026-12-25T21:08:51.363623696-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: fadf3f7f7afa0e288e1a86116553c94c33d6a7f2b4b091ad533be3f09d9d9d24
@@ -12577,7 +12577,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.65
-    created: '2026-12-25T17:41:58.209224226-05:00'
+    created: '2026-12-25T21:08:51.359092221-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 6a4b8f693e1a5518d3ee4bd232d3928146f749160e4ded56216c7565863d29a6
@@ -12640,7 +12640,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.59
-    created: '2026-12-25T17:41:58.204298572-05:00'
+    created: '2026-12-25T21:08:51.355036932-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: db2955802b641fededcce4d1723b467008203ccf33e7072b15a9bd79d1a85f63
@@ -12703,7 +12703,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.55
-    created: '2026-12-25T17:41:58.200772464-05:00'
+    created: '2026-12-25T21:08:51.35054494-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a95f51ec6ab705b1c244276ece3994de48b19eae44537f48fb3f24cd31da0f11
@@ -12766,7 +12766,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.54
-    created: '2026-12-25T17:41:58.19716948-05:00'
+    created: '2026-12-25T21:08:51.345702579-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 87588a8d05bd0f2397b3dcb985dfe7bcd8214725e15969dba16745bbcf86f566
@@ -12829,7 +12829,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.53
-    created: '2026-12-25T17:41:58.192348914-05:00'
+    created: '2026-12-25T21:08:51.342026144-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 42c3452dac49fcf5d094ae668ac759c95fe38d8b218b2461b5d6810539b05169
@@ -12892,7 +12892,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.50
-    created: '2026-12-25T17:41:58.188589896-05:00'
+    created: '2026-12-25T21:08:51.337633209-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 93274524a1f041fc239708eb16c5986bf740b378d1e3bdb349237c5b5d06b4ec
@@ -12955,7 +12955,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.49
-    created: '2026-12-25T17:41:58.184048526-05:00'
+    created: '2026-12-25T21:08:51.333536502-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 30a96c2c85a9d0cfe59285674acf80427ba07bd260bebd972bd74e60439175b2
@@ -13018,7 +13018,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.42
-    created: '2026-12-25T17:41:58.179798635-05:00'
+    created: '2026-12-25T21:08:51.328713026-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 174ed782b96fb941e8cd7bd8bc67a8e0ba6eeb7ab5d84148a430d85ca1cb829a
@@ -13081,7 +13081,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.41
-    created: '2026-12-25T17:41:58.175384063-05:00'
+    created: '2026-12-25T21:08:51.324638091-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ca71cf632c6d855403bc38d3df3f1e345d7b4c000edf7dae8b61b8c693b628a3
@@ -13144,7 +13144,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.39
-    created: '2026-12-25T17:41:58.171765049-05:00'
+    created: '2026-12-25T21:08:51.320419584-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 505e266bd7e1e33e2beb9c4436c3742bc2c3e2e04eebdf39cc4ba77d207a5e48
@@ -13207,7 +13207,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.38
-    created: '2026-12-25T17:41:58.167076201-05:00'
+    created: '2026-12-25T21:08:51.316477028-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: f7cf4f70e42561315b904ce77c25ab86184f974389886b27e9d2ffa8c9d818c4
@@ -13270,7 +13270,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.30
-    created: '2026-12-25T17:41:58.162972836-05:00'
+    created: '2026-12-25T21:08:51.312904749-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: df05d42c7253ea18e04bd432050ece4213e3be974e26e4863e8f30d8840cb7cd
@@ -13333,7 +13333,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.26
-    created: '2026-12-25T17:41:58.159178813-05:00'
+    created: '2026-12-25T21:08:51.308777525-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 317af1d9825a859e30e9a44f5ea54e4ad91015544093797d1a49f046dba03209
@@ -13396,7 +13396,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.23
-    created: '2026-12-25T17:41:58.154815798-05:00'
+    created: '2026-12-25T21:08:51.305193934-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: ba581d5bde74a4ce8b0d13f5ca2b86946035a06fc9c06219ca0d3b401ddae09c
@@ -13459,7 +13459,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.22
-    created: '2026-12-25T17:41:58.150795068-05:00'
+    created: '2026-12-25T21:08:51.301101786-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 110fa26a9f34585e8c4f658ef26d6d8bf6179bfa7808977758b188bff3baac33
@@ -13522,7 +13522,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.20
-    created: '2026-12-25T17:41:58.146103124-05:00'
+    created: '2026-12-25T21:08:51.29742479-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 07ef8e838ac914b42547115adc0dde310eeab6e0614ad1d7893a3dd367bcded7
@@ -13585,7 +13585,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.17
-    created: '2026-12-25T17:41:58.142510791-05:00'
+    created: '2026-12-25T21:08:51.293424094-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 117f2f69024b48962c48e8d75d65e465311cce822860e19eac114a4679c9daa9
@@ -13648,7 +13648,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.16
-    created: '2026-12-25T17:41:58.138358062-05:00'
+    created: '2026-12-25T21:08:51.289913922-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 77397920c56f63a3046a73af8d394d787372f5ddbe7d472bd1d0e9203138055a
@@ -13711,7 +13711,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.13
-    created: '2026-12-25T17:41:58.134810303-05:00'
+    created: '2026-12-25T21:08:51.285943763-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 3a255e0ac7459b58fc669aff205d4c04e6ce5f228f711bea9d4746792182296a
@@ -13774,7 +13774,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.1.09
-    created: '2026-12-25T17:41:58.13024115-05:00'
+    created: '2026-12-25T21:08:51.282483375-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: 944dfcd6c57d8ff0aa1d2d76dd425d6164337421eca066b563cc54a0cf4e61c5
@@ -13837,7 +13837,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.91
-    created: '2026-12-25T17:41:58.125972162-05:00'
+    created: '2026-12-25T21:08:51.278932466-05:00'
     description: Magertron™ AI Orchestrator — Kubernetes-native governance, metering
       and audit for LLM, MCP and API traffic
     digest: a9b188b0ff010699bebb8b498fa8edbdc70649eac532ec58edde6808c2c86b79
@@ -14083,7 +14083,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.87
-    created: '2026-12-25T17:41:58.121204396-05:00'
+    created: '2026-12-25T21:08:51.274833085-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: cbf86a64ffa7e9d3a87eb89449b9f55e83db44d6f04b019bc759b18ce22e1343
@@ -14329,7 +14329,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.86
-    created: '2026-12-25T17:41:58.116487665-05:00'
+    created: '2026-12-25T21:08:51.270915746-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: e86795d2e4e1f13caff19d58e2a0804c5394e1322d5723e33a90be311334847b
@@ -14575,7 +14575,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.78
-    created: '2026-12-25T17:41:58.112527369-05:00'
+    created: '2026-12-25T21:08:51.26567277-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 98563fbf578396e2ceef4bd5f5492f4e2de9688a03beec4a3accdfa701d045a5
@@ -14821,7 +14821,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.73
-    created: '2026-12-25T17:41:58.107556871-05:00'
+    created: '2026-12-25T21:08:51.261379523-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: cd85bc240af41d1cb0ea64b76fc5cc660c19822ce3f5a3a53ff9fd6506ad5701
@@ -15067,7 +15067,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.72
-    created: '2026-12-25T17:41:58.103136859-05:00'
+    created: '2026-12-25T21:08:51.256447142-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: d278ea8a7c15a01703c642298acae75e8285a9ded565698f4c7916061ab19c62
@@ -15313,7 +15313,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.70
-    created: '2026-12-25T17:41:58.099023544-05:00'
+    created: '2026-12-25T21:08:51.252234006-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: b7b661ceb7759243aa9c4321c5b31c30d9bc76e38b2fb39272efe3f11092ec3b
@@ -15559,7 +15559,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.66
-    created: '2026-12-25T17:41:58.094590148-05:00'
+    created: '2026-12-25T21:08:51.247679496-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 454de99926a7daf5b5c3053e3584c45a0c412e707e5b59b007a3749190a0c7ff
@@ -15805,7 +15805,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.65
-    created: '2026-12-25T17:41:58.09030002-05:00'
+    created: '2026-12-25T21:08:51.243559947-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 84c81fb8f8c16c0f5737c5a3c781daf78a87ad95144f4f47b32f4c1c7b99037f
@@ -16051,7 +16051,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.61
-    created: '2026-12-25T17:41:58.085466219-05:00'
+    created: '2026-12-25T21:08:51.238854703-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: ae32456773f8d372b003ee755ed67516ffd3eec541fc5b0bd13c8c40d26c323d
@@ -16297,7 +16297,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.59
-    created: '2026-12-25T17:41:58.081717862-05:00'
+    created: '2026-12-25T21:08:51.235223323-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 14f3cd8bdb76e74c42cd9a4d0d65f5362834acd8da0719e43d780af99d9a8160
@@ -16543,7 +16543,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.55
-    created: '2026-12-25T17:41:58.07775972-05:00'
+    created: '2026-12-25T21:08:51.230320338-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 8eb48d655766956d8e93b57cf619c4ce3fa404a817c5290e2a55d49eb643a7a0
@@ -16789,7 +16789,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.20
-    created: '2026-12-25T17:41:58.073748618-05:00'
+    created: '2026-12-25T21:08:51.225921251-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 7160845aa54734a0c05f913bea38bb118df4fca5f98f5d4fdafbda846e7dfe7b
@@ -17035,7 +17035,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.13
-    created: '2026-12-25T17:41:58.070072867-05:00'
+    created: '2026-12-25T21:08:51.221242458-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 5ff5552569fb2c32aed4b4e1f6a3236652b2cebf744e4a8fd9aa0002d158798c
@@ -17281,7 +17281,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.12
-    created: '2026-12-25T17:41:58.065926591-05:00'
+    created: '2026-12-25T21:08:51.21710286-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 6eb5fe4dd7d994886c538105614398f9232078a150c242c3d184f8f0f76ce3db
@@ -17527,7 +17527,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.09
-    created: '2026-12-25T17:41:58.06169277-05:00'
+    created: '2026-12-25T21:08:51.213267886-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: d542bc008f2154ba1bbe091b9ba22d82ac7b40499a5a10e9f7f3a3b210fa12b3
@@ -17773,7 +17773,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 4.0.08
-    created: '2026-12-25T17:41:58.057783409-05:00'
+    created: '2026-12-25T21:08:51.20951657-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 2edfa1bfdf666b9666feeb70139b2278c6b17e01b63140f9e5cdb75901347e27
@@ -18019,7 +18019,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.98
-    created: '2026-12-25T17:41:58.053781755-05:00'
+    created: '2026-12-25T21:08:51.205334563-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 253cc71847b5f641e89f38a314f561c55a8e469242c80a4c2178662648bc6305
@@ -18265,7 +18265,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.95
-    created: '2026-12-25T17:41:58.04925373-05:00'
+    created: '2026-12-25T21:08:51.201488258-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: b5e39324405ee8133c3b50b24ee2419e91868cf4885932af9b155f334177f00c
@@ -18511,7 +18511,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.88
-    created: '2026-12-25T17:41:58.045269238-05:00'
+    created: '2026-12-25T21:08:51.196924521-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 29ca794814ab8296f2ac1f5d97e3b708b667dbb4d04ca764e3d291c4147ec480
@@ -18757,7 +18757,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.75
-    created: '2026-12-25T17:41:58.041066475-05:00'
+    created: '2026-12-25T21:08:51.192162932-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 05100efae276c85ea13c4532aa524061c52b36d334ad9a0141e176ca76a8e8f5
@@ -19003,7 +19003,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.74
-    created: '2026-12-25T17:41:58.036915169-05:00'
+    created: '2026-12-25T21:08:51.188651147-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: b2ad2e60c2539af6e7fba9ba987d96b966135a260c447fb2ac471506c4497fd2
@@ -19249,7 +19249,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.71
-    created: '2026-12-25T17:41:58.032968779-05:00'
+    created: '2026-12-25T21:08:51.184937451-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 4176c1d7f255791d8f24f7ec8fe3147185bfefd5ff474f9678dea0d24d22dcf3
@@ -19495,7 +19495,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.69
-    created: '2026-12-25T17:41:58.028529391-05:00'
+    created: '2026-12-25T21:08:51.180550929-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 38aa239eac0e5589f743aa00c39ab1f33dd29dbb8fe7c492452a72ef7ff3627f
@@ -19741,7 +19741,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.68
-    created: '2026-12-25T17:41:58.024007046-05:00'
+    created: '2026-12-25T21:08:51.176785305-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 4ebdf1e6962707a9c4ee36f52ce0e7810641b7cfbc7d9498554e3fdaf5c51837
@@ -19987,7 +19987,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.65
-    created: '2026-12-25T17:41:58.018948242-05:00'
+    created: '2026-12-25T21:08:51.172220026-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: a08f67b039ce2d1f103f4ac06b17e27a48f67da889eaee9ed9cd0f1cbcb9b433
@@ -20233,7 +20233,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.63
-    created: '2026-12-25T17:41:58.015185778-05:00'
+    created: '2026-12-25T21:08:51.168047176-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: c0b22fe44c759bf21db5f01fd8ffbdd4202898bfed326e0d11ed349a1df4f76f
@@ -20479,7 +20479,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.54
-    created: '2026-12-25T17:41:58.010991201-05:00'
+    created: '2026-12-25T21:08:51.163602002-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 1d696088e63a26f6387990254c335fe701066d07f4eccaaf836ac173b77fbd68
@@ -20725,7 +20725,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.40
-    created: '2026-12-25T17:41:58.00712949-05:00'
+    created: '2026-12-25T21:08:51.158888564-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 0c0ed20e4f9fe1ba4d9064a16ca1417377c2770cfe84a1ee42de315d4660e191
@@ -20971,7 +20971,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.39
-    created: '2026-12-25T17:41:58.003037876-05:00'
+    created: '2026-12-25T21:08:51.15457548-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 78d59f2854fc5f775615b85cd3d63235280abeaffc890ce66b7352ef2e69d02d
@@ -21217,7 +21217,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.35
-    created: '2026-12-25T17:41:57.998649945-05:00'
+    created: '2026-12-25T21:08:51.149797199-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 5f2794e33ba56ae8cfd411d3a03458c85dad167041830d548095b67dbc81c4ba
@@ -21463,7 +21463,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.27
-    created: '2026-12-25T17:41:57.993814611-05:00'
+    created: '2026-12-25T21:08:51.14563599-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 2c13b79dea4b145116466650d0a13dcb5d39480f5bd32d3907911d017749c10a
@@ -21709,7 +21709,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.23
-    created: '2026-12-25T17:41:57.98988363-05:00'
+    created: '2026-12-25T21:08:51.141127428-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 6efe18b9d34feba266ccda3535971b56703b1c33de8cb435b728b0fd6ef4bda8
@@ -21955,7 +21955,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.18
-    created: '2026-12-25T17:41:57.985421689-05:00'
+    created: '2026-12-25T21:08:51.137169693-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: e0abab6b0df3e763a12b5da354da38f2482a5c50cb2a1ffcc6bce06723ef8cb8
@@ -22201,7 +22201,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.16
-    created: '2026-12-25T17:41:57.982024994-05:00'
+    created: '2026-12-25T21:08:51.132680697-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 26e606aee3b19a894542cd499c19ccaf949234847487e0d9c46ec8c4c4452312
@@ -22447,7 +22447,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.9.12
-    created: '2026-12-25T17:41:57.977525383-05:00'
+    created: '2026-12-25T21:08:51.129238393-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: c19dee06decc5f88d95abdbf4c5eb4f265112860eb873c936c20fb6e0a49651d
@@ -22693,7 +22693,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.97
-    created: '2026-12-25T17:41:57.973831828-05:00'
+    created: '2026-12-25T21:08:51.125131607-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: f553be8c9c54142e964f77e2697bbe26eea61549bbd35a9d251210476dd3a6d8
@@ -22939,7 +22939,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.92
-    created: '2026-12-25T17:41:57.969453705-05:00'
+    created: '2026-12-25T21:08:51.121281545-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: fe9a868e992d2d270f39a9621b6de7fa6888f7628a9d5d0e6f784ada3ee7fb0d
@@ -23185,7 +23185,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.71
-    created: '2026-12-25T17:41:57.965671464-05:00'
+    created: '2026-12-25T21:08:51.117199906-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 6d2d10986cceaa9ae1acac9ad883cc76585e6a929c4cfb1e5143eb9fcc3f2bbe
@@ -23431,7 +23431,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.63
-    created: '2026-12-25T17:41:57.961083286-05:00'
+    created: '2026-12-25T21:08:51.11351741-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 8b3d02d44878579ae612ae2fa5da9cb77585200a3ba338beb2ba50f4bca03123
@@ -23677,7 +23677,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.62
-    created: '2026-12-25T17:41:57.956877998-05:00'
+    created: '2026-12-25T21:08:51.108588536-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 746bad080632aa8361c90fa01697d4130e330474735f7df7b6be4ad4c10af636
@@ -23923,7 +23923,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.52
-    created: '2026-12-25T17:41:57.951856103-05:00'
+    created: '2026-12-25T21:08:51.10412603-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 22b1f67be0a3fc79ee3d647acd976e48bf21369cec9cdeb89908a0302769855e
@@ -24169,7 +24169,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.28
-    created: '2026-12-25T17:41:57.948048835-05:00'
+    created: '2026-12-25T21:08:51.10022972-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 43b975969d9f51408620703e45f76a3fec2f6a9432170757a812b426595664a8
@@ -24415,7 +24415,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.8.26
-    created: '2026-12-25T17:41:57.943487788-05:00'
+    created: '2026-12-25T21:08:51.095731848-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 26081cc040c8753fe8a04b08c0de8ca9604182246a09a8b5547f2e1075bccde2
@@ -24661,7 +24661,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.95
-    created: '2026-12-25T17:41:57.939623382-05:00'
+    created: '2026-12-25T21:08:51.092155251-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: cebdf7396da2d4b76aa958daedf5a51c089e32bbe6fc5de96ac7f06ae5f46540
@@ -24907,7 +24907,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.89
-    created: '2026-12-25T17:41:57.935503726-05:00'
+    created: '2026-12-25T21:08:51.087704427-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: a931564131014e70675af946aa4156c9559cef6e7eded6d4b4cf71dd0ffc8be1
@@ -25153,7 +25153,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.86
-    created: '2026-12-25T17:41:57.931285895-05:00'
+    created: '2026-12-25T21:08:51.083845748-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 000e19ad740318c0a628db9714898f40481b8480ad74ba3beb2f967be24fcf6c
@@ -25399,7 +25399,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.85
-    created: '2026-12-25T17:41:57.927494095-05:00'
+    created: '2026-12-25T21:08:51.079139193-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 382514cec1172389acbc825d1d2acf0d171b2c7f0b0dc142a144a7445479b7f9
@@ -25645,7 +25645,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.84
-    created: '2026-12-25T17:41:57.922331365-05:00'
+    created: '2026-12-25T21:08:51.075223697-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: a040ed0b42588c5eec67deacdbc1d001ea00bfcc2e6fff3616db2f18c9743ba5
@@ -25891,7 +25891,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.80
-    created: '2026-12-25T17:41:57.918102814-05:00'
+    created: '2026-12-25T21:08:51.070412324-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 5c7fa9bd7a673fd2e73341e40692d5b4a5bdbec1da7e4504cb0407494b6f54fa
@@ -26137,7 +26137,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.79
-    created: '2026-12-25T17:41:57.913837684-05:00'
+    created: '2026-12-25T21:08:51.066596346-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 9ea4daf68f578e73dc7f106f034b35b45739eb5d48461b9d87ee03f2e8d94747
@@ -26383,7 +26383,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.57
-    created: '2026-12-25T17:41:57.910056805-05:00'
+    created: '2026-12-25T21:08:51.06225017-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 249db443f1bedf8e1f158183a8650c982a7034ee1d973944ffb3b8e18e3f2478
@@ -26629,7 +26629,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.55
-    created: '2026-12-25T17:41:57.905829947-05:00'
+    created: '2026-12-25T21:08:51.05838581-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 8417f677a3f920bec0f3e361fb41f15d2cb907566918c2615263cb4a47e6f4ac
@@ -26875,7 +26875,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.54
-    created: '2026-12-25T17:41:57.901746038-05:00'
+    created: '2026-12-25T21:08:51.053700575-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 18210df83aeb37688ce95966b79883fd108b6f1507affcbb174ef26add8e2185
@@ -27121,7 +27121,7 @@ entries:
         - title: Governance — namespace-scoped policies for prod vs dev\n  url: https://magertron.com/screenshots/governance.png\n"
     apiVersion: v2
     appVersion: 3.7.09
-    created: '2026-12-25T17:41:57.897932598-05:00'
+    created: '2026-12-25T21:08:51.049138381-05:00'
     description: MCP Orchestrator — Kubernetes-native control plane for managing MCP
       servers
     digest: 44fbcba3f57a0815b2f3e1159648709b7cb787d48d6a4de0fffd1bfee5db314f
@@ -27145,4 +27145,4 @@ entries:
     urls:
     - https://magertron.com/charts-dev/mcp-orchestrator-3.7.10.tgz
     version: 3.7.10
-generated: '2026-12-25T22:41:59.731412+00:00'
+generated: '2026-12-26T02:08:52.890501+00:00'
