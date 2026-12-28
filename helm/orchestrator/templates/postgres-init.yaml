@@ -2267,6 +2267,9 @@ data:
         consumed_request_id TEXT        NOT NULL DEFAULT ''
     );
     CREATE INDEX IF NOT EXISTS magertron_holds_fp ON magertron_holds (fingerprint, state);
+    -- The rule that held the call, by id and name (2026-12-28).
+    ALTER TABLE magertron_holds ADD COLUMN IF NOT EXISTS rule_id   TEXT NOT NULL DEFAULT '';
+    ALTER TABLE magertron_holds ADD COLUMN IF NOT EXISTS rule_name TEXT NOT NULL DEFAULT '';
     CREATE INDEX IF NOT EXISTS magertron_holds_ns ON magertron_holds (namespace, created_at DESC);
 
     -- ── Agent registry (Agent IdP 6b, 2026-11-30) ────────────────────────────────

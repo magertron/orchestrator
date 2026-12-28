@@ -340,6 +340,18 @@ spec:
             # the version needs to change at release time — no code edits.
             - name: MCP_VERSION
               value: {{ .Chart.AppVersion | quote }}
+            # What the PlatformUpgraded audit row says (2026-12-28): the chart, and who ran
+            # install.sh and when. Empty by/at = "who ran it isn't recorded".
+            - name: MCP_CHART_VERSION
+              value: {{ .Chart.Version | quote }}
+            {{- $install := .Values.orchestrator.install | default dict }}
+            - name: MCP_INSTALLED_BY
+              value: {{ $install.by | default "" | quote }}
+            - name: MCP_INSTALLED_AT
+              value: {{ $install.at | default "" | quote }}
+            # Service accounts that may say who they act for (X-Magertron-Acting-For).
+            - name: MCP_ACTING_FOR_ACCOUNTS
+              value: {{ .Values.orchestrator.env.actingForAccounts | default "" | quote }}
             # ── JWT verify-only keys (Agent IdP, 2026-11-29) ───────────────
             # Tokens signed by these are accepted too, so a signing-key rotation
             # does not cut off tokens already issued. See jwt.verifyKeysSecret.
