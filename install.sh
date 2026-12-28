@@ -630,6 +630,7 @@ Common options:
   --by <name>                 Who is running this install or upgrade, for the audit
                               log's PlatformUpgraded row. Default: this machine's
                               signed-in user (with sudo, the user who ran sudo).
+                              A script can set MAGERTRON_DEPLOY_BY instead.
   --postgres-tls <mode>       Encrypt every database connection (TLS 1.3):
                                 off      no TLS
                                 prefer   TLS on; clients use it when offered
@@ -1662,7 +1663,7 @@ HELM_VALUES+=( --set "envoy.v3.nodePort=$NODE_PORT" --set "envoy.v3.inventoryNod
 # Who ran this, for the audit row the orchestrator writes when its version changes
 # (PlatformUpgraded). The time says which run the name belongs to: values kept by a later
 # hand-run `helm upgrade --reuse-values` carry the old time, and the name is then not used.
-INSTALLED_BY="${INSTALLED_BY:-${SUDO_USER:-$(id -un 2>/dev/null || true)}}"
+INSTALLED_BY="${INSTALLED_BY:-${MAGERTRON_DEPLOY_BY:-${SUDO_USER:-$(id -un 2>/dev/null || true)}}}"
 if [[ "$INSTALLED_BY" =~ ^[A-Za-z0-9._@+-]{1,128}$ ]]; then
     HELM_VALUES+=( --set-string "orchestrator.install.by=$INSTALLED_BY"
                    --set-string "orchestrator.install.at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" )
