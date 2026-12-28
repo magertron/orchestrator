@@ -289,6 +289,10 @@ orchestrator:
     #   Origin header from a built app before adding (e.g. "tauri://localhost").
     # Empty = only apiPublicUrl's origin is allowed.
     corsExtraOrigins: ""
+    # Service accounts (comma list of subjects) trusted to say which person they make a change
+    # for, in the header X-Magertron-Acting-For. The audit row then reads "<account> for <person>".
+    # Empty = none. From any other caller the header is ignored.
+    actingForAccounts: ""
     # Inventory reconcile cadence in ticks (60 s each). 5 = production.
     # Set "1" on dev/test clusters (peppy) so reconcile-gated tests run fast.
     reconcileEveryTicks: "5"
