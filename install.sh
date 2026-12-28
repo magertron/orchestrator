@@ -627,6 +627,9 @@ Common options:
                               `helm upgrade --set` are lost). Repeatable; later
                               files win. This script's own options win over a
                               file, so don't set the same thing in both.
+  --by <name>                 Who is running this install or upgrade, for the audit
+                              log's PlatformUpgraded row. Default: this machine's
+                              signed-in user (with sudo, the user who ran sudo).
   --postgres-tls <mode>       Encrypt every database connection (TLS 1.3):
                                 off      no TLS
                                 prefer   TLS on; clients use it when offered
@@ -839,6 +842,7 @@ while [ $# -gt 0 ]; do
         --allow-undrained-orphans) ALLOW_UNDRAINED_ORPHANS=1; shift ;;
         --skip-disk-check) SKIP_DISK_CHECK=1; shift ;;
         --non-interactive) NON_INTERACTIVE=1; shift ;;
+        --by)              INSTALLED_BY="$2"; shift 2 ;;
         -h|--help)         usage; exit 0 ;;
         *)
             echo "ERROR: unknown argument: $1" >&2
@@ -1654,6 +1658,17 @@ HELM_VALUES=(
 # pinned. Defaults (30444, 30348) render the same Service as before; a Magertron sharing a
 # cluster with another (a trial tenant) passes its own pair.
 HELM_VALUES+=( --set "envoy.v3.nodePort=$NODE_PORT" --set "envoy.v3.inventoryNodePort=$INVENTORY_NODE_PORT" )
+
+# Who ran this, for the audit row the orchestrator writes when its version changes
+# (PlatformUpgraded). The time says which run the name belongs to: values kept by a later
+# hand-run `helm upgrade --reuse-values` carry the old time, and the name is then not used.
+INSTALLED_BY="${INSTALLED_BY:-${SUDO_USER:-$(id -un 2>/dev/null || true)}}"
+if [[ "$INSTALLED_BY" =~ ^[A-Za-z0-9._@+-]{1,128}$ ]]; then
+    HELM_VALUES+=( --set-string "orchestrator.install.by=$INSTALLED_BY"
+                   --set-string "orchestrator.install.at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" )
+else
+    warn "Who ran this isn't recorded: --by takes letters, digits and . _ @ + -"
+fi
 
 # Only inject apiPublicUrl when set — otherwise let the chart's own default
 # (values.yaml) stand, rather than forcing an empty override.
