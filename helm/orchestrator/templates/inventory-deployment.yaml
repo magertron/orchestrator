@@ -189,10 +189,9 @@ spec:
             # that has not configured catalog ingest should not see it fail
             # every minute.
             #
-            # No token is mounted. The poller mints a five-minute JWT per cycle
-            # from MCP_INVENTORY_JWT_PRIVATE_KEY, which this pod already holds
-            # because it issues its own — so there is no second credential to
-            # rotate and nothing long-lived readable in `kubectl describe pod`.
+            # The poller's key is mounted as a file (MCP_SA_TOKEN_FILE below): a
+            # one-hour key the orchestrator renews every 20 minutes, read again
+            # on every cycle. Nothing to provision.
             {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
             - name: MCP_ORCH_API_BASE
               value: {{ .Values.inventory.catalogIngest.orchestratorApiBase | quote }}
@@ -204,14 +203,15 @@ spec:
             # sync_interval_seconds, so this is only the polling cadence.
             - name: MCP_CATALOG_POLL_SECONDS
               value: {{ .Values.inventory.catalogIngest.pollSeconds | default 60 | quote }}
-            # The PROVISIONED service-account token.
+            # The key of mcp-catalog-ingest-default, the account the
+            # orchestrator makes at startup.
             #
             # A file, not an env var: a token in the pod spec is readable by
             # anyone who can `kubectl describe pod`, and it lands in every
             # events dump after that.
             #
-            # It has to be provisioned rather than minted. Tokens here are not
-            # merely signed, they are REGISTERED — every valid one carries
+            # The poller must not mint its own. Tokens here are not merely
+            # signed, they are REGISTERED — every valid one carries
             # `jti` == `service_account_id` and resolves to a real
             # service-account row, which is what makes revocation by jti work.
             # A self-signed token names no account and fails validation whatever
@@ -277,9 +277,8 @@ spec:
       {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
         - name: catalog-ingest-token
           secret:
-            # Created out of band, because minting a service account is an
-            # authenticated API call and a chart cannot make one. See
-            # catalogIngest.tokenSecret in values.yaml for how.
+            # Made and kept fresh by the orchestrator, not by this chart. See
+            # catalogIngest.tokenSecret in values.yaml.
             #
             # optional: the pod still starts without it — the poller warns and
             # stays idle rather than crash-looping, so a missing credential

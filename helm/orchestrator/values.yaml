@@ -1809,17 +1809,14 @@ inventory:
   # every connector, so a new source cannot get them wrong because it never
   # makes the call.
   #
-  # OFF by default, deliberately: ingest reads customer credentials and talks to
-  # an external warehouse, and neither should begin because someone upgraded a
-  # chart.
+  # ON by default. It does nothing until somebody registers a catalog source in
+  # the console: no source, no credential read and no warehouse contacted.
   catalogIngest:
     # Enabling grants mcp-inventory `get` on secrets in this namespace (get
     # only, no list — the poller knows the name it wants) and starts a poller
     # that syncs any registered catalog source.
     #
-    # ON for this cluster. It stays OFF in the shipped defaults, because ingest
-    # reads customer credentials and talks to an external warehouse, and
-    # neither should begin because somebody upgraded a chart.
+    # Set it to false to stop the poller and drop that `get` rule.
     enabled: true
 
     # The orchestrator's REST base. The poller asks it what is due and POSTs
@@ -1830,9 +1827,7 @@ inventory:
     # HERE — "name" or "name/key", the key defaulting to "dsn". Empty uses the
     # release namespace.
     #
-    # No token is provisioned for the poller itself: it mints a five-minute JWT
-    # per cycle from the signing key this pod already holds, so there is no
-    # second credential to rotate and nothing long-lived on disk.
+    # The poller's own key is separate: see tokenSecret below.
     credentialNamespace: ""
 
     # How often to ASK what is due. Each source carries its own
@@ -1840,32 +1835,21 @@ inventory:
     # number costs almost nothing.
     pollSeconds: 60
 
-    # Secret holding the poller's service-account token, key `token`.
+    # Secret holding the poller's service-account key, key `token`. Mounted as a
+    # file, which the poller re-reads on every cycle.
     #
-    # Must be PROVISIONED, not minted. Tokens here are registered as well as
-    # signed: each carries `jti` == `service_account_id` and resolves to a real
-    # service-account row, which is what makes revoke-by-jti possible. A
-    # self-signed token names no account and fails validation whatever its
-    # audience — with a 401 that says nothing about why.
+    # Nothing to do here: the orchestrator makes the account
+    # (mcp-catalog-ingest-default) and this Secret at startup, and keeps the key
+    # fresh. It is a one-hour key, renewed every 20 minutes. Don't make an
+    # account or a key by hand. If the Secret is deleted, restart the
+    # orchestrator, or wait for the next renewal.
     #
-    # Create it once:
+    # The built-in role `system:catalog-ingest` opens only the two endpoints the
+    # poller calls (list the due sources, post what they hold) and is refused
+    # everywhere else. An account that syncs catalogs needs that role, never
+    # platform admin.
     #
-    #   ORG=$(curl -sk "$API/orgs" -H "Authorization: Bearer $ADMIN_JWT" \
-    #         | python3 -c 'import sys,json;print(json.load(sys.stdin)["organizations"][0]["id"])')
-    #
-    #   TOKEN=$(curl -sk -X POST "$API/service-accounts" \
-    #     -H "Authorization: Bearer $ADMIN_JWT" -H 'Content-Type: application/json' \
-    #     -d "{\"organization_id\":\"$ORG\",\"name\":\"Catalog Ingest\",
-    #          \"subject\":\"mcp-catalog-ingest\",
-    #          \"role_ids\":[\"system:platform-admin\"],\"scopes\":[],
-    #          \"ttl_seconds\":31536000,\"owner_email\":\"you@example.com\"}" \
-    #     | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
-    #
-    #   kubectl create secret generic mcp-catalog-ingest-token \
-    #     -n mcp-system --from-literal=token="$TOKEN"
-    #
-    # The token is shown ONCE at creation and cannot be recovered — capture it
-    # in the same command that makes it.
+    # Leave the name as it is: the orchestrator writes this one.
     tokenSecret: "mcp-catalog-ingest-token"
 
   image:
