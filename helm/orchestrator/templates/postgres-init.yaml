@@ -2296,6 +2296,31 @@ data:
     CREATE INDEX IF NOT EXISTS agent_registry_owner_idx  ON agent_registry (owner);
     CREATE INDEX IF NOT EXISTS agent_registry_review_idx ON agent_registry (review_by) WHERE state = 'active';
 
+    -- ── Agents approved to act alone (2026-12-31) ──────────────────────────────────
+    -- Same text as kSchema in mcp-platform-private include/mcp/acts_alone.hpp: change both.
+    -- Append-only: a new row approves or withdraws, a trigger refuses UPDATE and DELETE. A record, not enforcement.
+    CREATE TABLE IF NOT EXISTS agent_acts_alone (
+        id         bigserial   PRIMARY KEY,
+        at         timestamptz NOT NULL DEFAULT now(),
+        agent      text        NOT NULL,
+        action     text        NOT NULL CHECK (action IN ('approved', 'withdrawn')),
+        owner      text        NOT NULL DEFAULT '',
+        purpose    text        NOT NULL DEFAULT '',
+        review_by  date,
+        by_whom    text        NOT NULL,
+        reason     text        NOT NULL,
+        CHECK (action = 'withdrawn' OR (owner <> '' AND purpose <> '' AND review_by IS NOT NULL))
+    );
+    CREATE INDEX IF NOT EXISTS agent_acts_alone_agent_idx ON agent_acts_alone (agent, at);
+    CREATE OR REPLACE FUNCTION agent_acts_alone_insert_only() RETURNS trigger AS $$
+    BEGIN
+        RAISE EXCEPTION '% is insert-only: % denied', TG_TABLE_NAME, TG_OP;
+    END;
+    $$ LANGUAGE plpgsql;
+    DROP TRIGGER IF EXISTS agent_acts_alone_insert_only ON agent_acts_alone;
+    CREATE TRIGGER agent_acts_alone_insert_only BEFORE UPDATE OR DELETE ON agent_acts_alone
+        FOR EACH ROW EXECUTE FUNCTION agent_acts_alone_insert_only();
+
     -- ── Runtime detection (AI-DR, 2026-12-16; labels as training data 2026-12-19) ──────
     -- ⚠ Same text as kDetectionsSchema in mcp-platform-private src/core/db_client_detections.cpp,
     -- which runs it again on first use (every statement is idempotent): change both.
