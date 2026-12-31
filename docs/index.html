@@ -843,6 +843,40 @@ body { overflow-x: clip; }
   .hero .pv-fine { margin-top: 12px; }
 }
 </style>
+<style id="mag-city-hero">
+/* City flyover hero (2026-12-31). Sits above the existing hero, which now follows it as the intro. */
+.ch { position: relative; height: 100vh; min-height: 620px; overflow: hidden; background: #070b14; }
+.ch canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ch-shade { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 52%, rgba(7,11,20,.55), rgba(7,11,20,0) 70%),
+    linear-gradient(to bottom, rgba(7,11,20,.85) 0, rgba(7,11,20,0) 140px),
+    linear-gradient(to top, rgba(6,8,12,1) 0, rgba(6,8,12,0) 240px); }
+.ch-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; z-index: 2; padding: 64px 24px 0; }
+.ch-eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(245,247,251,.75); margin-bottom: 18px; }
+.ch h1 { font-family: var(--serif); font-size: clamp(56px, 10.5vw, 168px); font-weight: 700; letter-spacing: -.045em;
+  line-height: .95; color: #fff; text-shadow: 0 2px 40px rgba(0,0,0,.45); margin: 0; }
+.ch-tag { margin-top: 30px; font-size: clamp(17px, 1.6vw, 21px); color: #f5f7fb; }
+.ch-tag span { color: rgba(245,247,251,.62); }
+.ch-buttons { margin-top: 34px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.ch-btn { display: inline-block; padding: 13px 28px; border-radius: 999px; font-size: 16px; font-weight: 500;
+  text-decoration: none; transition: transform .15s ease, background .15s ease; }
+.ch-btn:hover { transform: translateY(-1px); text-decoration: none; }
+.ch-btn.solid { background: #fff; color: #0b0f19; }
+.ch-btn.solid:hover { color: #0b0f19; }
+.ch-btn.ghost { color: #fff; background: rgba(90,169,255,.12); border: 1px solid rgba(245,247,251,.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ch-btn.ghost:hover { background: rgba(90,169,255,.22); color: #fff; }
+.ch-chev { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 2;
+  width: 22px; height: 22px; opacity: .7; animation: chBob 2.4s ease-in-out infinite; }
+@keyframes chBob { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,6px); } }
+@media (prefers-reduced-motion: reduce) { .ch-chev { animation: none; } }
+/* The old hero now follows the flyover, so it needs less room above it. */
+.ch + .pv-hero { padding-top: 96px; }
+@media (max-width: 860px) { .ch + .pv-hero { padding-top: 72px; } }
+</style>
 </head>
 <body>
 
@@ -922,8 +956,256 @@ body { overflow-x: clip; }
 </nav>
 
 
+<!-- City flyover hero (2026-12-31) -->
+<section class="ch">
+  <canvas id="city" aria-hidden="true"></canvas>
+  <div class="ch-shade"></div>
+  <div class="ch-center">
+    <div class="ch-eyebrow">Magertron&trade;</div>
+    <h1>AI Orchestrator</h1>
+    <p class="ch-tag">The enterprise control plane for AI agents. <span>Now in 4.5.</span></p>
+    <div class="ch-buttons">
+      <a class="ch-btn solid" href="https://signup.magertron.com/">Try Magertron&trade;</a>
+      <a class="ch-btn ghost" href="#" onclick="openDemoModal(event)">Book a demo</a>
+    </div>
+  </div>
+  <a href="#intro" aria-label="Scroll down"><svg class="ch-chev" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+<script>
+(() => {
+  const cv = document.getElementById('city');
+  const ctx = cv.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1, f = 0, cx = 0, cy = 0;
+  const PITCH = 0.43, ca = Math.cos(PITCH), sa = Math.sin(PITCH);
+  const P = 14;              // block pitch (building + street)
+  const MAXD = 430;          // draw distance
+  const BG = [7, 11, 20];
+
+  let camX = 0, camY = 64, camZ = 0;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    f = Math.max(W, H * 1.3) * 0.62;
+    cx = W / 2; cy = H * 0.58;
+  }
+
+  function hash(i, j, k) {
+    let h = (i * 374761393 + j * 668265263 + (k || 0) * 2147483647) | 0;
+    h = (h ^ (h >>> 13)) * 1274126177 | 0;
+    h = h ^ (h >>> 16);
+    return (h >>> 0) / 4294967296;
+  }
+
+  function proj(x, y, z) {
+    const dx = x - camX, dy = y - camY, dz = z - camZ;
+    const zc = dz * ca - dy * sa;
+    if (zc < 0.8) return null;
+    const yc = dy * ca + dz * sa;
+    return [cx + dx * f / zc, cy - yc * f / zc, zc];
+  }
+
+  function fogged(c, zc) {
+    const t = Math.min(1, Math.pow(zc / MAXD, 1.15));
+    return `rgb(${Math.round(c[0] + (BG[0] - c[0]) * t)},${Math.round(c[1] + (BG[1] - c[1]) * t)},${Math.round(c[2] + (BG[2] - c[2]) * t)})`;
+  }
+
+  function quad(a, b, c, d, fill) {
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]);
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  }
+
+  function building(i, j) {
+    const r = hash(i, j);
+    if (r < 0.08) return null; // a park
+    const w = 6 + hash(i, j, 1) * 4, d = 6 + hash(i, j, 2) * 4;
+    const tall = hash(i, j, 3);
+    const h = 2 + Math.pow(tall, 3.0) * 34 + hash(i, j, 4) * 4;
+    const x0 = i * P - w / 2, z0 = j * P - d / 2;
+    return { x0, x1: x0 + w, z0, z1: z0 + d, h, i, j };
+  }
+
+  // light streams along the streets
+  const streams = [];
+  function seedStream(s, fresh) {
+    s.axis = Math.random() < 0.62 ? 'z' : 'x';
+    const warm = Math.random() < 0.14;
+    s.col = warm ? [255, 176, 92] : (Math.random() < 0.5 ? [90, 169, 255] : [120, 225, 255]);
+    s.speed = (18 + Math.random() * 30) * (Math.random() < 0.5 ? 1 : -1);
+    s.len = 6 + Math.random() * 10;
+    if (s.axis === 'z') {
+      s.lane = (Math.round((camX + (Math.random() - 0.5) * 420) / P) + 0.5) * P;
+      s.p = camZ + (fresh ? 20 + Math.random() * (MAXD - 20) : (s.speed > 0 ? 20 : MAXD));
+    } else {
+      s.lane = (Math.round((camZ + 20 + Math.random() * (MAXD - 40)) / P) + 0.5) * P;
+      s.p = camX + (Math.random() - 0.5) * 520;
+    }
+  }
+  for (let k = 0; k < 460; k++) { const s = {}; seedStream(s, true); streams.push(s); }
+
+  function drawSky() {
+    const hy = cy - f * Math.tan(PITCH);
+    const g = ctx.createLinearGradient(0, 0, 0, Math.max(hy + 60, 1));
+    g.addColorStop(0, '#04060c');
+    g.addColorStop(0.72, '#0e1830');
+    g.addColorStop(0.93, '#2a2440');
+    g.addColorStop(1, '#3b2a3c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(cx, hy, 0, cx, hy, W * 0.55);
+    glow.addColorStop(0, 'rgba(255,150,90,.18)');
+    glow.addColorStop(1, 'rgba(255,150,90,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    const gnd = ctx.createLinearGradient(0, hy, 0, H);
+    gnd.addColorStop(0, 'rgb(14,16,28)');
+    gnd.addColorStop(0.25, 'rgb(10,14,24)');
+    gnd.addColorStop(1, 'rgb(8,12,22)');
+    ctx.fillStyle = gnd; ctx.fillRect(0, hy, W, H - hy);
+  }
+
+  function drawCity() {
+    const jNear = Math.floor((camZ + 2) / P), jFar = Math.ceil((camZ + MAXD) / P);
+    for (let j = jFar; j >= jNear; j--) {
+      const zc = (j * P - camZ) * ca + camY * sa;
+      const hw = (W / 2) * zc / f + P * 2;
+      const iL = Math.floor((camX - hw) / P), iR = Math.ceil((camX + hw) / P);
+      const cols = [];
+      for (let i = iL; i <= iR; i++) cols.push(i);
+      cols.sort((a, b) => Math.abs(b * P - camX) - Math.abs(a * P - camX));
+      for (const i of cols) {
+        const b = building(i, j);
+        if (!b) continue;
+        const fl = proj(b.x0, 0, b.z0), fr = proj(b.x1, 0, b.z0);
+        const tl = proj(b.x0, b.h, b.z0), tr = proj(b.x1, b.h, b.z0);
+        const bl = proj(b.x0, b.h, b.z1), br = proj(b.x1, b.h, b.z1);
+        if (!fl || !fr || !tl || !tr || !bl || !br) continue;
+        if (fr[0] < -40 && br[0] < -40) continue;
+        if (fl[0] > W + 40 && bl[0] > W + 40) continue;
+        const z = fl[2];
+        const near = z < 200;
+        // side face toward the camera
+        if (near) {
+          if (b.x1 < camX) {
+            const sb = proj(b.x1, 0, b.z1);
+            if (sb) quad(fr, sb, br, tr, fogged([13, 18, 30], z));
+          } else if (b.x0 > camX) {
+            const sb = proj(b.x0, 0, b.z1);
+            if (sb) quad(fl, sb, bl, tl, fogged([13, 18, 30], z));
+          }
+        }
+        // front face
+        quad(fl, fr, tr, tl, fogged([19, 26, 42], z));
+        // roof
+        quad(tl, tr, br, bl, fogged([32, 43, 68], z));
+        if (near) {
+          ctx.strokeStyle = `rgba(110,180,255,${0.16 * (1 - z / 200)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(tl[0], tl[1]); ctx.lineTo(tr[0], tr[1]); ctx.lineTo(br[0], br[1]); ctx.lineTo(bl[0], bl[1]); ctx.closePath(); ctx.stroke();
+        }
+        // windows
+        if (near && b.h > 6) {
+          const rows = Math.floor(b.h / 3), cs = Math.floor((b.x1 - b.x0) / 2);
+          const s = Math.max(0.6, f / z * 0.55);
+          const a = 1 - z / 200;
+          for (let rr = 1; rr < rows; rr++) {
+            for (let c = 0; c < cs; c++) {
+              const lit = hash(b.i * 31 + c, b.j * 17 + rr, 7);
+              if (lit > 0.32) continue;
+              const p = proj(b.x0 + 1 + c * 2, rr * 3, b.z0 - 0.01);
+              if (!p) continue;
+              ctx.fillStyle = lit < 0.06 ? `rgba(255,190,120,${0.75 * a})` : `rgba(150,200,255,${0.55 * a})`;
+              ctx.fillRect(p[0] - s / 2, p[1] - s / 2, s, s * 0.8);
+            }
+          }
+        }
+        // the odd rooftop beacon on tall towers
+        if (b.h > 24) {
+          const c = proj((b.x0 + b.x1) / 2, b.h + 0.5, (b.z0 + b.z1) / 2);
+          if (c) {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2 + b.i * 1.7 + b.j);
+            ctx.fillStyle = `rgba(255,90,80,${(0.35 + 0.6 * pulse) * (1 - Math.min(1, z / MAXD))})`;
+            const s = Math.max(1, f / z * 0.7);
+            ctx.fillRect(c[0] - s / 2, c[1] - s / 2, s, s);
+          }
+        }
+      }
+      drawStreamsInRow(j);
+    }
+  }
+
+  // streams are drawn between rows so buildings in front hide them
+  let streamRows = new Map();
+  function bucketStreams() {
+    streamRows = new Map();
+    for (const s of streams) {
+      const z = s.axis === 'z' ? s.p : s.lane;
+      const j = Math.floor((z + P / 2) / P);
+      if (!streamRows.has(j)) streamRows.set(j, []);
+      streamRows.get(j).push(s);
+    }
+  }
+  function drawStreamsInRow(j) {
+    const list = streamRows.get(j);
+    if (!list) return;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (const s of list) {
+      const dir = Math.sign(s.speed);
+      let a, b;
+      if (s.axis === 'z') { a = proj(s.lane, 0.3, s.p); b = proj(s.lane, 0.3, s.p - dir * s.len); }
+      else { a = proj(s.p, 0.3, s.lane); b = proj(s.p - dir * s.len, 0.3, s.lane); }
+      if (!a || !b) continue;
+      const fade = 1 - Math.min(1, a[2] / MAXD);
+      const g = ctx.createLinearGradient(b[0], b[1], a[0], a[1]);
+      g.addColorStop(0, `rgba(${s.col[0]},${s.col[1]},${s.col[2]},0)`);
+      g.addColorStop(1, `rgba(${s.col[0]},${s.col[1]},${s.col[2]},${0.9 * fade})`);
+      const lw = Math.max(0.8, f / a[2] * 0.6);
+      ctx.strokeStyle = g;
+      ctx.globalAlpha = 0.28; ctx.lineWidth = lw * 4;
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function step(dt) {
+    camZ += dt * 7.5;
+    camX = Math.sin(t * 0.045) * 26;
+    camY = 64 + Math.sin(t * 0.07) * 4;
+    for (const s of streams) {
+      s.p += s.speed * dt;
+      if (s.axis === 'z') {
+        if (s.p < camZ + 4 || s.p > camZ + MAXD) seedStream(s, false);
+      } else {
+        if (Math.abs(s.p - camX) > 300 || s.lane < camZ + 4) seedStream(s, true);
+      }
+    }
+  }
+
+  let t = 0, last = 0;
+  function frame(ts) {
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
+    last = ts; t += dt;
+    step(dt);
+    drawSky();
+    bucketStreams();
+    drawCity();
+    if (!reduce) requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', () => { resize(); if (reduce) frame(0); });
+  resize();
+  if (reduce) { t = 40; step(0); frame(0); } else requestAnimationFrame(frame);
+})();
+</script>
+</section>
+
 <!-- Hero -->
-<section class="hero pv-hero">
+<section class="hero pv-hero" id="intro">
 <div class="hero-glow" aria-hidden="true"></div>
 <div class="container">
 <div class="hero-badge">
