@@ -614,6 +614,27 @@ spec:
             # values flag.
             - name: MCP_NETWORK_POLICY_ENABLED
               value: {{ .Values.networkPolicy.enabled | default true | quote }}
+            # ── Proxy-only egress (2026-12-31, templates/egress-proxy.yaml) ──
+            {{- $eg := .Values.networkPolicy.egress | default dict }}
+            {{- $egDns := $eg.dns | default dict }}
+            - name: MCP_EGRESS_MODE
+              value: {{ $eg.mode | default "proxyOnly" | quote }}
+            {{- if and .Values.networkPolicy.enabled (eq ($eg.mode | default "proxyOnly") "proxyOnly") }}
+            - name: MCP_EGRESS_PROXY_URL
+              value: "http://{{ include "mcp.fullname" . }}-egress-proxy.{{ include "mcp.namespace" . }}.svc.cluster.local:{{ ($eg.proxy | default dict).port | default 3128 | int }}"
+            - name: MCP_EGRESS_PROXY_PORT
+              value: {{ ($eg.proxy | default dict).port | default 3128 | int | quote }}
+            - name: MCP_EGRESS_GATEWAY_PORT
+              value: {{ .Values.envoy.v3.listenerPort | int | quote }}
+            - name: MCP_EGRESS_PROXY_ONLY_NAMESPACES
+              value: {{ join "," ($eg.proxyOnlyNamespaces | default list) | quote }}
+            - name: MCP_EGRESS_DNS_NAMESPACE
+              value: {{ $egDns.namespace | default "kube-system" | quote }}
+            - name: MCP_EGRESS_DNS_LABELS
+              value: {{ $l := list }}{{ range $k, $v := ($egDns.podLabels | default (dict "k8s-app" "kube-dns")) }}{{ $l = append $l (printf "%s=%s" $k $v) }}{{ end }}{{ join "," $l | quote }}
+            - name: MCP_EGRESS_DNS_PORTS
+              value: {{ $p := list }}{{ range ($egDns.ports | default (list 53)) }}{{ $p = append $p (. | int | toString) }}{{ end }}{{ join "," $p | quote }}
+            {{- end }}
             # ── Pass 2: inventory admin client wiring ──────────────────────
             # The orchestrator's inventory token mint/list/revoke handlers
             # proxy to mcp-inventory's /inventory/v1/_admin/* endpoints

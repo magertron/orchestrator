@@ -1018,6 +1018,8 @@ knobs you'll commonly override:
 | `postgresql.storage.storageClassName` | (default) | Pick a storage class if needed |
 | `namespaces` | `[mcp-prod, mcp-staging, mcp-dev]` | MCP server namespaces to create |
 | `networkPolicy.enabled` | `true` | NetworkPolicy creation |
+| `networkPolicy.egress.mode` | `proxyOnly` | `proxyOnly`: namespaces with Proxy-only egress on (Agents > Protection) reach the internet only through the egress proxy. `open`: no proxy, outbound access open everywhere |
+| `networkPolicy.egress.proxyOnlyNamespaces` | `[]` | Namespaces proxy-only from the first start |
 | `secrets.dbPassword` | (auto) | PostgreSQL password |
 | `license.secretName` | `mcp-license` | Name of the license Secret |
 | `retention.auditEventsDays` | 90 | Daily prune threshold for `audit_events` |

@@ -2400,6 +2400,40 @@ namespaces:
 networkPolicy:
   enabled: true
 
+  # Outbound traffic from the namespaces your MCP servers run in (2026-12-31).
+  egress:
+    # proxyOnly  Runs the egress proxy, and enforces "Proxy-only egress" in the
+    #            namespaces it is turned on for (console: Agents > Protection;
+    #            part of Bank-grade). There, every pod may reach DNS, the proxy
+    #            and the gateway, nothing else, and a server reaches only the
+    #            external hosts on its own list.
+    #            A namespace it is NOT turned on for keeps open outbound access.
+    # open       No egress proxy. Outbound access is open everywhere, and
+    #            namespaces that were proxy-only are opened again.
+    mode: proxyOnly
+
+    # Namespaces proxy-only from the first start. Read until somebody changes
+    # the setting in the console; after that the console's list is the one.
+    # ⚠ Servers there lose direct internet access. List each one's hosts first.
+    proxyOnlyNamespaces: []
+
+    proxy:
+      replicaCount: 2
+      port: 3128
+      # The proxy refuses private addresses, so that a public name can't lead
+      # into the cluster or your network. Ranges listed here are let through,
+      # for APIs on your own network, e.g. ["10.20.0.0/16"].
+      allowPrivateCidrs: []
+      # resources: {}
+
+    # Your cluster's DNS pods. OpenShift: namespace openshift-dns, podLabels
+    # {dns.operator.openshift.io/daemonset-dns: default}, ports [5353].
+    dns:
+      namespace: kube-system
+      podLabels:
+        k8s-app: kube-dns
+      ports: [53]
+
 # ─── Secrets ─────────────────────────────────────────────────────────────────
 # If createSecrets is true, the chart creates a Secret from these values.
 # For production, set createSecrets=false and create the Secret externally.

@@ -1,0 +1,241 @@
+{{- $eg := (.Values.networkPolicy.egress | default dict) }}
+{{- if and .Values.networkPolicy.enabled (eq ($eg.mode | default "proxyOnly") "proxyOnly") }}
+{{- $px := $eg.proxy | default dict }}
+{{- $port := $px.port | default 3128 | int }}
+{{- $dns := $eg.dns | default dict }}
+# ─── The egress proxy (2026-12-31) ──────────────────────────────────────────
+# In a proxy-only namespace (console: Agents > Protection) this is the only way
+# out: the NetworkPolicies there allow DNS, this and the gateway, nothing else.
+#
+# Envoy as a forward proxy (CONNECT for https, plain http where a host is listed
+# with :80). It asks the orchestrator (ext_authz, port 9097) about every
+# connection; the orchestrator knows the caller by its pod's address and answers
+# from that server's own list of hosts. No answer = refused.
+#
+# TLS is not opened here: the proxy sees the host name, never the content.
+#
+# Its own NetworkPolicy keeps it from being a way INTO the cluster: a public name
+# that resolves to a private address goes nowhere. allowPrivateCidrs opens ranges
+# for APIs on your own network.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mcp.fullname" . }}-egress-proxy
+  namespace: {{ include "mcp.namespace" . }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: egress-proxy
+data:
+  bootstrap.yaml: |
+    node: { id: egress-proxy, cluster: egress-proxy }
+    admin:
+      address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
+    overload_manager:
+      refresh_interval: 0.25s
+      resource_monitors:
+        - name: envoy.resource_monitors.global_downstream_max_connections
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.resource_monitors.downstream_connections.v3.DownstreamConnectionsConfig
+            max_active_downstream_connections: 10000
+    static_resources:
+      listeners:
+        - name: egress
+          address: { socket_address: { address: 0.0.0.0, port_value: {{ $port }} } }
+          per_connection_buffer_limit_bytes: 65536
+          filter_chains:
+            - filters:
+                - name: envoy.filters.network.http_connection_manager
+                  typed_config:
+                    "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                    stat_prefix: egress
+                    codec_type: AUTO
+                    # The caller is the connection's own address. X-Forwarded-For is never believed.
+                    use_remote_address: true
+                    xff_num_trusted_hops: 0
+                    skip_xff_append: true
+                    generate_request_id: true
+                    stream_idle_timeout: 3600s
+                    http_protocol_options: { allow_absolute_url: true }
+                    upgrade_configs: [ { upgrade_type: CONNECT } ]
+                    route_config:
+                      name: egress
+                      virtual_hosts:
+                        - name: any
+                          domains: ["*"]
+                          request_headers_to_remove: ["proxy-authorization", "proxy-connection", "x-magertron-egress-source"]
+                          routes:
+                            - match: { connect_matcher: {} }
+                              route:
+                                cluster: outside
+                                timeout: 0s
+                                upgrade_configs: [ { upgrade_type: CONNECT, connect_config: {} } ]
+                            - match: { prefix: "/" }
+                              route: { cluster: outside, timeout: 0s }
+                    http_filters:
+                      # Whose pod is asking: the connection's own address, over anything the caller sent.
+                      - name: envoy.filters.http.header_mutation
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.header_mutation.v3.HeaderMutation
+                          mutations:
+                            request_mutations:
+                              - append:
+                                  header: { key: x-magertron-egress-source, value: "%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%" }
+                                  append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                      - name: envoy.filters.http.ext_authz
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+                          transport_api_version: V3
+                          failure_mode_allow: false
+                          status_on_error: { code: ServiceUnavailable }
+                          # The question carries the host and the method, not the request's own headers.
+                          allowed_headers: { patterns: [ { exact: ":authority" }, { exact: ":method" }, { exact: "x-request-id" }, { exact: "x-magertron-egress-source" } ] }
+                          grpc_service:
+                            envoy_grpc: { cluster_name: egress_authz }
+                            timeout: 5s
+                      - name: envoy.filters.http.dynamic_forward_proxy
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
+                          dns_cache_config: &dns
+                            name: outside
+                            dns_lookup_family: V4_ONLY
+                            max_hosts: 4096
+                      - name: envoy.filters.http.router
+                        typed_config:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+      clusters:
+        - name: outside
+          connect_timeout: 10s
+          lb_policy: CLUSTER_PROVIDED
+          cluster_type:
+            name: envoy.clusters.dynamic_forward_proxy
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.clusters.dynamic_forward_proxy.v3.ClusterConfig
+              dns_cache_config: *dns
+        # Every orchestrator pod answers (headless, as the gateway's ext_authz).
+        - name: egress_authz
+          connect_timeout: 1s
+          type: STRICT_DNS
+          lb_policy: ROUND_ROBIN
+          typed_extension_protocol_options:
+            envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+              "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+              common_http_protocol_options: { idle_timeout: 300s }
+              explicit_http_config: { http2_protocol_options: {} }
+          load_assignment:
+            cluster_name: egress_authz
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          address: {{ include "mcp.fullname" . }}-xds-headless.{{ include "mcp.namespace" . }}.svc.cluster.local
+                          port_value: 9097
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mcp.fullname" . }}-egress-proxy
+  namespace: {{ include "mcp.namespace" . }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: egress-proxy
+spec:
+  replicas: {{ $px.replicaCount | default 2 }}
+  selector:
+    matchLabels:
+      {{- include "mcp.selectorLabels" . | nindent 6 }}
+      component: egress-proxy
+  template:
+    metadata:
+      labels:
+        {{- include "mcp.selectorLabels" . | nindent 8 }}
+        component: egress-proxy
+      annotations:
+        checksum/bootstrap: {{ printf "%v-%v" $eg .Chart.Version | sha256sum }}
+    spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: envoy
+          image: "{{ .Values.envoy.v3.image.repository | default .Values.envoy.image.repository }}:{{ .Values.envoy.v3.image.tag | default .Values.envoy.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          args: ["-c", "/etc/envoy/bootstrap.yaml", "--concurrency", "2"]
+          ports:
+            - { name: proxy, containerPort: {{ $port }} }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            tcpSocket: { port: proxy }
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: proxy }
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          resources:
+            {{- toYaml ($px.resources | default (dict "requests" (dict "cpu" "50m" "memory" "64Mi") "limits" (dict "cpu" "1" "memory" "256Mi"))) | nindent 12 }}
+          volumeMounts:
+            - { name: bootstrap, mountPath: /etc/envoy, readOnly: true }
+      volumes:
+        - name: bootstrap
+          configMap: { name: {{ include "mcp.fullname" . }}-egress-proxy }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mcp.fullname" . }}-egress-proxy
+  namespace: {{ include "mcp.namespace" . }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+    component: egress-proxy
+spec:
+  selector:
+    {{- include "mcp.selectorLabels" . | nindent 4 }}
+    component: egress-proxy
+  ports:
+    - { name: proxy, port: {{ $port }}, targetPort: proxy }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "mcp.fullname" . }}-egress-proxy
+  namespace: {{ include "mcp.namespace" . }}
+  labels:
+    {{- include "mcp.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "mcp.selectorLabels" . | nindent 6 }}
+      component: egress-proxy
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from: [ { namespaceSelector: {} } ]
+      ports: [ { protocol: TCP, port: {{ $port }} } ]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: {{ $dns.namespace | default "kube-system" }} } }
+          podSelector: { matchLabels: {{ $dns.podLabels | default (dict "k8s-app" "kube-dns") | toJson }} }
+      ports:
+        {{- range ($dns.ports | default (list 53)) }}
+        - { protocol: UDP, port: {{ . }} }
+        - { protocol: TCP, port: {{ . }} }
+        {{- end }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "mcp.selectorLabels" . | nindent 14 }}
+              component: orchestrator
+      ports: [ { protocol: TCP, port: 9097 } ]
+    # The internet, not the inside: private, carrier, loopback, link-local, multicast.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "224.0.0.0/3"]
+    {{- range ($px.allowPrivateCidrs | default list) }}
+    - to: [ { ipBlock: { cidr: {{ . | quote }} } } ]
+    {{- end }}
+{{- end }}

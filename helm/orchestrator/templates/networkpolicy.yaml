@@ -38,6 +38,12 @@ manager labelled, and before this check a re-run install failed on it ("invalid
 ownership metadata ... must equal Helm: current value is mcp-orchestrator").
 Policies this release already owns (every existing install's) still render, so
 an upgrade changes and deletes nothing.
+
+Proxy-only namespaces (2026-12-31). Where the orchestrator has put its
+mcp-egress-proxy-only policy (console: Agents > Protection), this one renders
+with the same egress: DNS, the egress proxy, the gateway. Policies add up, so
+rendering 0.0.0.0/0 here would open the namespace on every upgrade until the
+orchestrator put it right.
 */}}
 {{- if .Values.networkPolicy.enabled }}
 {{- range .Values.namespaces }}
@@ -63,6 +69,10 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ include "mcp.namespace" $ }}
+  {{- $lock := lookup "networking.k8s.io/v1" "NetworkPolicy" . "mcp-egress-proxy-only" }}
+  {{- if and $lock (eq (($.Values.networkPolicy.egress | default dict).mode | default "proxyOnly") "proxyOnly") }}
+  egress: {{ $lock.spec.egress | toJson }}
+  {{- else }}
   egress:
     - to:
         - namespaceSelector: {}
@@ -74,6 +84,7 @@ spec:
             cidr: 0.0.0.0/0
             except:
               - 169.254.169.254/32
+  {{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
