@@ -632,6 +632,25 @@ spec:
 
             - name: MCP_INVENTORY_URL
               value: "http://{{ include "mcp.fullname" . }}-inventory:8090"
+            {{- if .Values.inventory.enabled }}
+            # Where the orchestrator publishes its PUBLIC signing key at startup, for
+            # mcp-inventory (secrets.yaml, inventory-deployment.yaml).
+            - name: MCP_JWT_PUBLIC_CONFIGMAP
+              value: {{ include "mcp.fullname" . }}-jwt-public
+            {{- if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}
+            # The Role whose Secret names the orchestrator keeps equal to the registered
+            # catalog sources' credentials, and the Secrets a source may never name:
+            # <release>-* and the reserved list (inventory-secret-rbac.yaml).
+            - name: MCP_CATALOG_CREDENTIAL_ROLE
+              value: {{ include "mcp.fullname" . }}-inventory-credentials
+            - name: MCP_CREDENTIAL_NAMESPACE
+              value: {{ include "mcp.inventory.credentialNamespace" . | quote }}
+            - name: MCP_CATALOG_CREDENTIAL_RELEASE
+              value: {{ include "mcp.fullname" . }}
+            - name: MCP_CATALOG_CREDENTIAL_RESERVED
+              value: {{ include "mcp.inventory.reservedSecrets" . | quote }}
+            {{- end }}
+            {{- end }}
            # MCP_INVENTORY_ADMIN_TOKEN — an OPERATOR OVERRIDE, not the
            # normal path.
            #

@@ -8,7 +8,7 @@
 #
 # Connection wiring at startup:
 #   • DB:   {{ include "mcp.fullname" . }}-inventory-postgres:5432 (ClusterIP, in-cluster)
-#   • Auth: MCP_JWT_PUBLIC_KEY from the existing orchestrator secret.
+#   • Auth: the platform's PUBLIC signing key, from ConfigMap <fullname>-jwt-public.
 #           Agent tokens validate against this key with audience
 #           "mcp-inventory" and scope "inventory:write".
 apiVersion: apps/v1
@@ -30,6 +30,9 @@ spec:
         app: {{ include "mcp.fullname" . }}-inventory
         component: inventory
     spec:
+      serviceAccountName: {{ include "mcp.inventory.serviceAccountName" . }}
+      # Only the catalog poller talks to Kubernetes.
+      automountServiceAccountToken: {{ if and .Values.inventory.catalogIngest .Values.inventory.catalogIngest.enabled }}true{{ else }}false{{ end }}
       {{- with .Values.inventory.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -101,27 +104,20 @@ spec:
             {{- end }}
 
             # ── Auth ────────────────────────────────────────────────────
-            # Same RS256 keypair the orchestrator uses for data-plane auth.
-            # Endpoint agents carry tokens with scope "inventory:write" and
-            # audience "mcp-inventory".
+            # Endpoint agents carry tokens the orchestrator signed, with scope
+            # "inventory:write" and audience "mcp-inventory". This pod only verifies
+            # them, so it gets the PUBLIC key and never the private one: whoever holds
+            # that can sign a platform admin token.
             #
-            # We pass BOTH the public and private key from the orchestrator's
-            # secret. The binary prefers MCP_INVENTORY_JWT_PUBLIC_KEY when it
-            # is non-empty; otherwise it derives the public key from
-            # MCP_INVENTORY_JWT_PRIVATE_KEY at startup. The chart's Free-tier
-            # auto-gen path produces only a private key (orchestrator derives
-            # the public at runtime), so the derivation fallback is the
-            # common case — not an edge case.
+            # The file is re-read as it changes. The env var is the same key for images
+            # older than 2026-12-31, which don't know the file.
+            - name: MCP_INVENTORY_JWT_PUBLIC_KEY_FILE
+              value: /etc/mcp-jwt-public/jwt-public.pem
             - name: MCP_INVENTORY_JWT_PUBLIC_KEY
               valueFrom:
-                secretKeyRef:
-                  name: {{ include "mcp.fullname" . }}-secrets
-                  key: MCP_JWT_PUBLIC_KEY
-            - name: MCP_INVENTORY_JWT_PRIVATE_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "mcp.fullname" . }}-secrets
-                  key: MCP_JWT_PRIVATE_KEY
+                configMapKeyRef:
+                  name: {{ include "mcp.fullname" . }}-jwt-public
+                  key: jwt-public.pem
             - name: MCP_INVENTORY_JWT_AUDIENCE
               value: "mcp-inventory"
             # Verify-only keys (Agent IdP, 2026-11-29): tokens signed by the previous key keep
@@ -221,6 +217,9 @@ spec:
             {{- end }}
 
           volumeMounts:
+            - name: jwt-public
+              mountPath: /etc/mcp-jwt-public
+              readOnly: true
             - name: jwt-verify-keys
               mountPath: /etc/mcp-jwt-verify-keys
               readOnly: true
@@ -261,6 +260,9 @@ spec:
             periodSeconds: 5
 
       volumes:
+        - name: jwt-public
+          configMap:
+            name: {{ include "mcp.fullname" . }}-jwt-public
         # JWT verify-only keys (Agent IdP, 2026-11-29). optional: no Secret = no extra keys.
         - name: jwt-verify-keys
           secret:

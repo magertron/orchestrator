@@ -87,6 +87,8 @@ spec:
         {{- include "mcp.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: ollama
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- with .Values.ollama.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

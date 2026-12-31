@@ -42,6 +42,8 @@ spec:
         app: {{ include "mcp.fullname" . }}-trivy-server
         component: scanning
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- with .Values.scanning.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -133,6 +135,8 @@ spec:
         app: {{ include "mcp.fullname" . }}-scanner-adapter
         component: scanning
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- with .Values.scanning.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

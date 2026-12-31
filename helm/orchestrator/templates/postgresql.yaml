@@ -52,6 +52,8 @@ spec:
       labels:
         app: {{ include "mcp.fullname" . }}-postgres
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       securityContext:
         fsGroup: 999
       {{- with .Values.postgresql.nodeSelector }}

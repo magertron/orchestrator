@@ -37,6 +37,8 @@ spec:
       labels:
         {{- include "probo.probodSelectorLabels" . | nindent 8 }}
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- with .Values.probo.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

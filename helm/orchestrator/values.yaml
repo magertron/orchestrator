@@ -1812,9 +1812,10 @@ inventory:
   # ON by default. It does nothing until somebody registers a catalog source in
   # the console: no source, no credential read and no warehouse contacted.
   catalogIngest:
-    # Enabling grants mcp-inventory `get` on secrets in this namespace (get
-    # only, no list — the poller knows the name it wants) and starts a poller
-    # that syncs any registered catalog source.
+    # Enabling lets mcp-inventory's own ServiceAccount `get` the credential
+    # Secrets of the registered catalog sources, by name and nothing else, and
+    # starts a poller that syncs them. The orchestrator keeps the names current
+    # (templates/inventory-secret-rbac.yaml).
     #
     # Set it to false to stop the poller and drop that `get` rule.
     enabled: true

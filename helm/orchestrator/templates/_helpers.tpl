@@ -132,3 +132,26 @@ app.kubernetes.io/instance: {{ .Release.Name }}
   readOnly: true
 {{- end }}
 {{- end }}
+
+{{/* ── mcp-inventory's identity (2026-12-31) ──────────────────────────────────
+     Its own ServiceAccount, never the namespace's `default`: every pod that names
+     no account runs as `default`, so a permission given to it goes to them all. */}}
+{{- define "mcp.inventory.serviceAccountName" -}}
+{{- $n := .Values.inventory.serviceAccountName | default "default" -}}
+{{- if eq $n "default" }}{{ include "mcp.fullname" . }}-inventory{{ else }}{{ $n }}{{ end -}}
+{{- end }}
+
+{{- define "mcp.inventory.credentialNamespace" -}}
+{{- (.Values.inventory.catalogIngest | default dict).credentialNamespace | default (include "mcp.namespace" .) -}}
+{{- end }}
+
+{{/* Magertron's own Secrets that don't start with the release's full name. A catalog
+     source may never name one as its warehouse credential. */}}
+{{- define "mcp.inventory.reservedSecrets" -}}
+{{- $l := list ((.Values.inventory.catalogIngest | default dict).tokenSecret | default "mcp-catalog-ingest-token")
+      .Values.tls.orchestratorSecretName .Values.tls.envoySecretName
+      (.Values.assistant | default dict).externalSecretName (.Values.chatDaemon | default dict).externalSecretName
+      (.Values.jwt.vault | default dict).tokenSecret
+      ((.Values.czartup | default dict).vault | default dict).tokenSecret -}}
+{{- compact $l | uniq | join "," -}}
+{{- end }}

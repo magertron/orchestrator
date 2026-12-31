@@ -29,6 +29,8 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: presidio
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       containers:
         - name: analyzer
           image: "{{ .Values.presidio.image.repository }}@{{ .Values.presidio.image.digest }}"

@@ -75,6 +75,8 @@ spec:
         app: {{ include "mcp.fullname" . }}-inventory-postgres
         component: inventory-postgresql
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       securityContext:
         fsGroup: 999
       {{- with .Values.inventory.postgresql.nodeSelector }}

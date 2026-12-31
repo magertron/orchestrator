@@ -102,6 +102,9 @@ spec:
     spec:
       {{- if $kmOn }}
       serviceAccountName: {{ $name }}
+      {{- else }}
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- end }}
       containers:
         - name: opa

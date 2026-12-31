@@ -40,6 +40,8 @@ spec:
         app: {{ $name }}
         app.kubernetes.io/part-of: magertron-samples
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       containers:
         - name: server
           image: "{{ $.Values.samples.image.repository }}:{{ $.Values.samples.image.tag }}"

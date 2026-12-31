@@ -37,6 +37,8 @@ spec:
         # a restart.
         checksum/bootstrap: {{ include (print $.Template.BasePath "/envoy-v3-bootstrap.yaml") . | sha256sum }}
     spec:
+      # Never calls the Kubernetes API, so it gets no token.
+      automountServiceAccountToken: false
       {{- with .Values.envoy.v3.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
