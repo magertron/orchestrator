@@ -821,8 +821,8 @@ body { overflow-x: clip; }
     <div class="section-desc" style="text-align: center; margin-left: auto; margin-right: auto;">Let us run it, or run it yourself. Magertron&trade; Cloud puts every agent on your developers' laptops under your rules in an afternoon. Self-hosted runs the whole platform in your own cluster. Servers are never metered on any tier.</div>
 
     <div class="mag-plan-switch" role="tablist" aria-label="How you run Magertron">
-      <button type="button" role="tab" data-plan="cloud">Magertron&trade; Cloud</button>
       <button type="button" role="tab" data-plan="self">Self-hosted</button>
+      <button type="button" role="tab" data-plan="cloud">Magertron&trade; Cloud</button>
     </div>
 
     <div class="pricing-grid mag-cloud-grid" data-show="cloud">
@@ -1011,7 +1011,7 @@ body { overflow-x: clip; }
       b.setAttribute('aria-selected', b.getAttribute('data-plan') === p ? 'true' : 'false');
     });
   }
-  set(/self/.test(location.hash) ? 'self' : 'cloud');
+  set(/cloud/.test(location.hash) ? 'cloud' : 'self');
   sec.querySelectorAll('.mag-plan-switch button').forEach(function (b) {
     b.addEventListener('click', function () {
       var p = b.getAttribute('data-plan');
