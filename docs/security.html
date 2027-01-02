@@ -116,6 +116,13 @@ nav .container { max-width: 1200px; display: flex; justify-content: space-betwee
 .page-hero::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(239,68,68,0.08) 0%, transparent 70%); pointer-events: none; }
 .page-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 100px; border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); font-size: 13px; color: #fca5a5; margin-bottom: 24px; }
 .page-hero h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(36px,5vw,64px); line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 20px; }
+.page-hero h1 .hero-sub {
+  /* Same as .hero-sub on test-and-detect.html */
+  display: block; font-size: 0.42em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2;
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--accent-text), #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
 .page-hero p { font-size: 18px; color: var(--text-secondary); max-width: 620px; margin: 0 auto; line-height: 1.7; }
 
 /* Galaxy showcase */
@@ -461,7 +468,7 @@ body { overflow-x: clip; }
 <section class="page-hero">
   <div class="container">
     <div class="page-badge">⚠ Enterprise Security</div>
-    <h1>Securing API, Streaming, MCP &amp; LLM Traffic<br>Inside Your Enterprise</h1>
+    <h1>Securing API, Streaming, MCP &amp; LLM Traffic<span class="hero-sub">Inside Your Enterprise</span></h1>
     <p>AI agents talking to MCP servers — and to LLM providers like Anthropic and self-hosted Ollama — create distinct threat vectors most enterprises haven't planned for. Here's how to think about them — and how to close the gaps.</p>
   </div>
 </section>
