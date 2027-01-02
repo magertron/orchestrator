@@ -436,7 +436,8 @@ body { overflow-x: clip; }
 .mag-pm svg { width: 22px; height: 22px; flex: none; }
 </style>
 <style id="mag-ide-page">
-@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }
+@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(7, 1fr); gap: 18px; } }
+@media (min-width: 769px) and (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } .footer-brand { grid-column: 1 / -1; } }
 .hero .cta-actions { margin-top: 24px; }
 .hero h1 .h1-tm { font-size: 0.32em; font-weight: 500; vertical-align: top; position: relative; top: 0.35em; margin-left: 2px; color: var(--text-secondary); }
 .doc { padding: 36px 0; border-top: 1px solid var(--border); }
@@ -466,7 +467,8 @@ body { overflow-x: clip; }
 .doc video { border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
 @media (max-width: 600px) { .doc td:first-child { white-space: normal; } }
 </style>
-<style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(7, 1fr); gap: 18px; } }
+@media (min-width: 769px) and (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } .footer-brand { grid-column: 1 / -1; } }</style>
 <style id="mag-platform-columns">
 /* Platform menu: Products and Capabilities side by side (2026-12-20) */
 .mag-plat-col { display: flex; flex-direction: column; }
@@ -687,7 +689,10 @@ claude</code></pre>
           <li><a href="/solutions-crm.html">Sales &amp; CRM</a></li>
           <li><a href="/solutions-network-operations.html">Network operations</a></li>
         </ul>
-        <h4 class="mag-foot-sub">Use cases</h4>
+      </div>
+
+      <div class="footer-col">
+        <h4>Use cases</h4>
         <ul>
           <li><a href="/solutions-desktop-agents.html">Desktop agents</a></li>
           <li><a href="/solutions-shadow-ai.html">Shadow AI discovery</a></li>

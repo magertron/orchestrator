@@ -328,7 +328,8 @@ body { overflow-x: clip; }
 .nav-drop-menu a.mag-pm { display: flex; align-items: center; gap: 11px; }
 .mag-pm svg { width: 22px; height: 22px; flex: none; }
 </style>
-<style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }</style>
+<style id="mag-footer-6col">@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(7, 1fr); gap: 18px; } }
+@media (min-width: 769px) and (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } .footer-brand { grid-column: 1 / -1; } }</style>
 <style id="mag-platform-columns">
 /* Platform menu: Products and Capabilities side by side (2026-12-20) */
 .mag-plat-col { display: flex; flex-direction: column; }
@@ -614,7 +615,10 @@ body { overflow-x: clip; }
           <li><a href="/solutions-crm.html">Sales &amp; CRM</a></li>
           <li><a href="/solutions-network-operations.html">Network operations</a></li>
         </ul>
-        <h4 class="mag-foot-sub">Use cases</h4>
+      </div>
+
+      <div class="footer-col">
+        <h4>Use cases</h4>
         <ul>
           <li><a href="/solutions-desktop-agents.html">Desktop agents</a></li>
           <li><a href="/solutions-shadow-ai.html">Shadow AI discovery</a></li>

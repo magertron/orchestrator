@@ -756,7 +756,8 @@ body { overflow-x: clip; }
 /* Both headlines take two lines' room, so the sentences under them line up. */
 @media (min-width: 901px) { .door h2 { min-height: 2.1em; } }
 @media (max-width: 900px) { .doors-grid { grid-template-columns: 1fr; } .door { padding: 26px 22px; } }
-@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(6, 1fr); gap: 28px; } }
+@media (min-width: 769px) { .footer-grid { grid-template-columns: 2fr repeat(7, 1fr); gap: 18px; } }
+@media (min-width: 769px) and (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } .footer-brand { grid-column: 1 / -1; } }
 .platform-band { padding: 56px 0 24px; border-top: 1px solid var(--border); }
 .band { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
 .band h3 { font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
@@ -1447,7 +1448,10 @@ OS-level blocking on Linux. Desktop-agent discovery on Mac and Linux. Watch and 
           <li><a href="solutions-crm.html">Sales &amp; CRM</a></li>
           <li><a href="solutions-network-operations.html">Network operations</a></li>
         </ul>
-        <h4 class="mag-foot-sub">Use cases</h4>
+      </div>
+
+      <div class="footer-col">
+        <h4>Use cases</h4>
         <ul>
           <li><a href="solutions-desktop-agents.html">Desktop agents</a></li>
           <li><a href="solutions-shadow-ai.html">Shadow AI discovery</a></li>
